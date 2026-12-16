@@ -31,7 +31,12 @@ describe("installedVersions (T-214)", () => {
     for (const file of [
       "tax-rules.js",
       "rules/de.js",
+      "rules/no.js",
+      "rules/dk.js",
+      "rules/se.js",
       "de-vat-rates.js",
+      "se-vat-rates.js",
+      "identifiers.js",
       "supported-jurisdictions.js",
     ]) {
       rules.update(readFileSync(path.join(PACKAGES, "einvoice-commerce/dist", file)));

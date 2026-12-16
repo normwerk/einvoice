@@ -300,10 +300,14 @@ export interface SellerParty {
   readonly identifier?: string | undefined;
   /** BT-30 Seller legal registration identifier */
   readonly legalRegistrationIdentifier?: string | undefined;
+  /** BT-30-1 Seller legal registration identifier identification scheme identifier (name not independently quoted in our extraction — see terms.mjs) */
+  readonly legalRegistrationIdentifierScheme?: string | undefined;
   /** BT-31 Seller VAT identifier */
   readonly vatIdentifier?: string | undefined;
   /** BT-32 Seller tax registration identifier */
   readonly taxRegistrationIdentifier?: string | undefined;
+  /** BT-33 Seller additional legal information (name not independently quoted in our extraction — see terms.mjs) */
+  readonly additionalLegalInformation?: string | undefined;
   /** BT-40 Seller country code */
   readonly countryCode: CountryCode;
   /** BT-34 Seller electronic address (name not independently quoted in our extraction — see terms.mjs) */

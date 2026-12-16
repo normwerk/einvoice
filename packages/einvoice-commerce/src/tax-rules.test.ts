@@ -541,4 +541,217 @@ describe("refusal codes (T-077)", () => {
       expect((error as TaxRuleError).ruleId).toBe("tax-semantics#3");
     }
   });
+
+  it("validates sellerJurisdiction consistency and rejects unsupported low rate in DE", () => {
+    expect(() =>
+      decideVatCategory({ ...BASE, sellerJurisdiction: { country: "NO", vatArea: "non-EU" } }),
+    ).toThrow(expect.objectContaining({ code: "SELLER_JURISDICTION_MISMATCH" }));
+    expect(() =>
+      decideVatCategory({ ...BASE, sellerJurisdiction: { country: "DE", vatArea: "non-EU" } }),
+    ).toThrow(expect.objectContaining({ code: "SELLER_JURISDICTION_MISMATCH" }));
+    const deDecision = decideVatCategory({
+      ...BASE,
+      sellerJurisdiction: { country: "DE", vatArea: "EU" },
+    });
+    expect(() => resolveLineRate(deDecision, BASE, "low")).toThrow(
+      expect.objectContaining({ code: "UNSUPPORTED_RATE_KIND" }),
+    );
+  });
+});
+
+describe("decideVatCategory & resolveLineRate — Norway (NO, non-EU EEA)", () => {
+  const NO_BASE: TaxContext = {
+    sellerCountry: "NO",
+    sellerJurisdiction: { country: "NO", vatArea: "non-EU" },
+    sellerVatId: "NO987654325MVA",
+    buyerCountry: "NO",
+    buyerIsBusiness: true,
+    ossRegistered: false,
+    supplyType: "goods",
+  };
+
+  it("resolves domestic S with 25%, 15%, 12% and refuses 11.11% raw fish", () => {
+    const decision = decideVatCategory(NO_BASE);
+    expect(decision.categoryCode).toBe("S");
+    expect(resolveLineRate(decision, NO_BASE, "standard")).toBe("25");
+    expect(resolveLineRate(decision, NO_BASE, "reduced")).toBe("15");
+    expect(resolveLineRate(decision, NO_BASE, "low")).toBe("12");
+    expect(() => resolveLineRate(decision, NO_BASE, undefined, "11.11")).toThrow(
+      expect.objectContaining({ code: "UNSUPPORTED_CHARGED_RATE" }),
+    );
+  });
+
+  it("classifies NO → EU and NO → non-EU goods as export G (never K)", () => {
+    for (const buyerCountry of ["SE", "DE", "US"] as const) {
+      const decision = decideVatCategory({ ...NO_BASE, buyerCountry });
+      expect(decision.categoryCode).toBe("G");
+      expect(decision.exemptionReasonCode).toBe("VATEX-EU-G");
+    }
+    expect(() =>
+      decideVatCategory({
+        ...NO_BASE,
+        buyerCountry: "SE",
+        regimeOverride: { kind: "intra-eu-confirmed", evidenceNote: "manual" },
+      }),
+    ).toThrow(expect.objectContaining({ code: "OVERRIDE_OUT_OF_SCOPE" }));
+  });
+
+  it("handles NO domestic AE/E/Z overrides and refuses cross-border B2B services without override", () => {
+    expect(
+      decideVatCategory({ ...NO_BASE, regimeOverride: { kind: "reverse-charge" } }).categoryCode,
+    ).toBe("AE");
+    expect(
+      decideVatCategory({
+        ...NO_BASE,
+        regimeOverride: { kind: "exempt", reasonText: "Helsetjenester (mval. § 3-2)" },
+      }).categoryCode,
+    ).toBe("E");
+    expect(
+      decideVatCategory({ ...NO_BASE, regimeOverride: { kind: "zero-rated" } }).categoryCode,
+    ).toBe("Z");
+    expect(() =>
+      decideVatCategory({ ...NO_BASE, buyerCountry: "SE", supplyType: "services" }),
+    ).toThrow(expect.objectContaining({ code: "CROSS_BORDER_SERVICE_UNDECLARED" }));
+    expect(() =>
+      decideVatCategory({ ...NO_BASE, buyerCountry: "US", supplyType: "services" }),
+    ).toThrow(expect.objectContaining({ code: "NON_EU_SERVICE_UNSUPPORTED" }));
+    expect(
+      decideVatCategory({
+        ...NO_BASE,
+        buyerCountry: "SE",
+        supplyType: "services",
+        regimeOverride: { kind: "reverse-charge-cross-border" },
+      }).categoryCode,
+    ).toBe("AE");
+  });
+});
+
+describe("decideVatCategory & resolveLineRate — Denmark (DK, EU)", () => {
+  const DK_BASE: TaxContext = {
+    sellerCountry: "DK",
+    sellerJurisdiction: { country: "DK", vatArea: "EU" },
+    sellerVatId: "DK12345674",
+    buyerCountry: "DK",
+    buyerIsBusiness: true,
+    ossRegistered: false,
+    supplyType: "goods",
+  };
+
+  it("supports single 25% standard rate and refuses reduced/low", () => {
+    const decision = decideVatCategory(DK_BASE);
+    expect(decision.categoryCode).toBe("S");
+    expect(resolveLineRate(decision, DK_BASE, "standard")).toBe("25");
+    expect(() => resolveLineRate(decision, DK_BASE, "reduced")).toThrow(
+      expect.objectContaining({ code: "UNSUPPORTED_RATE_KIND" }),
+    );
+    expect(() => resolveLineRate(decision, DK_BASE, "low")).toThrow(
+      expect.objectContaining({ code: "UNSUPPORTED_RATE_KIND" }),
+    );
+  });
+
+  it("handles DK intra-EU K (VIES-gated), export G, OSS, domestic AE/E/Z, and cross-border service", () => {
+    const euCtx: TaxContext = { ...DK_BASE, buyerCountry: "DE", buyerVatId: "DE123456789" };
+    expect(
+      decideVatCategory(euCtx, { vatId: "DE123456789", status: "valid", checkedAt: "2026-10-01" })
+        .categoryCode,
+    ).toBe("K");
+    expect(decideVatCategory({ ...DK_BASE, buyerCountry: "NO" }).categoryCode).toBe("G");
+    expect(
+      decideVatCategory({
+        ...DK_BASE,
+        buyerCountry: "SE",
+        buyerIsBusiness: false,
+        ossRegistered: true,
+        ossRateOverride: "25",
+      }).categoryCode,
+    ).toBe("S");
+    expect(
+      decideVatCategory({ ...DK_BASE, regimeOverride: { kind: "reverse-charge" } }).categoryCode,
+    ).toBe("AE");
+    expect(
+      decideVatCategory({
+        ...DK_BASE,
+        regimeOverride: { kind: "exempt", reasonText: "Momsloven § 13" },
+      }).categoryCode,
+    ).toBe("E");
+    expect(
+      decideVatCategory({ ...DK_BASE, regimeOverride: { kind: "zero-rated" } }).categoryCode,
+    ).toBe("Z");
+    expect(
+      decideVatCategory({
+        ...DK_BASE,
+        buyerCountry: "SE",
+        supplyType: "services",
+        regimeOverride: { kind: "reverse-charge-cross-border" },
+      }).categoryCode,
+    ).toBe("AE");
+  });
+});
+
+describe("decideVatCategory & resolveLineRate — Sweden (SE, EU)", () => {
+  const SE_BASE: TaxContext = {
+    sellerCountry: "SE",
+    sellerJurisdiction: { country: "SE", vatArea: "EU" },
+    sellerVatId: "SE556000000101",
+    buyerCountry: "SE",
+    buyerIsBusiness: true,
+    ossRegistered: false,
+    supplyType: "goods",
+  };
+
+  it("supports 25%, 12%, 6% domestic rates and enforces SE-R-006 on OSS rates", () => {
+    const decision = decideVatCategory(SE_BASE);
+    expect(resolveLineRate(decision, SE_BASE, "standard", undefined, "2026-05-01")).toBe("25");
+    expect(resolveLineRate(decision, SE_BASE, "reduced", undefined, "2026-05-01")).toBe("12");
+    expect(resolveLineRate(decision, SE_BASE, "low", undefined, "2026-05-01")).toBe("6");
+
+    // SE-R-006: OSS rate must be 25, 12, or 6 under Peppol BIS.
+    expect(
+      decideVatCategory({
+        ...SE_BASE,
+        buyerCountry: "DK",
+        buyerIsBusiness: false,
+        ossRegistered: true,
+        ossRateOverride: "25",
+      }).categoryCode,
+    ).toBe("S");
+    expect(() =>
+      decideVatCategory({
+        ...SE_BASE,
+        buyerCountry: "DE",
+        buyerIsBusiness: false,
+        ossRegistered: true,
+        ossRateOverride: "19",
+      }),
+    ).toThrow(expect.objectContaining({ code: "OSS_RATE_INVALID" }));
+  });
+
+  it("handles SE intra-EU K, export G, domestic AE/E/Z, and cross-border service", () => {
+    const euCtx: TaxContext = { ...SE_BASE, buyerCountry: "DK", buyerVatId: "DK12345674" };
+    expect(
+      decideVatCategory(euCtx, { vatId: "DK12345674", status: "valid", checkedAt: "2026-10-01" })
+        .categoryCode,
+    ).toBe("K");
+    expect(decideVatCategory({ ...SE_BASE, buyerCountry: "NO" }).categoryCode).toBe("G");
+    expect(
+      decideVatCategory({ ...SE_BASE, regimeOverride: { kind: "reverse-charge" } }).categoryCode,
+    ).toBe("AE");
+    expect(
+      decideVatCategory({
+        ...SE_BASE,
+        regimeOverride: { kind: "exempt", reasonText: "10 kap. 11 § ML" },
+      }).categoryCode,
+    ).toBe("E");
+    expect(
+      decideVatCategory({ ...SE_BASE, regimeOverride: { kind: "zero-rated" } }).categoryCode,
+    ).toBe("Z");
+    expect(
+      decideVatCategory({
+        ...SE_BASE,
+        buyerCountry: "DK",
+        supplyType: "services",
+        regimeOverride: { kind: "reverse-charge-cross-border" },
+      }).categoryCode,
+    ).toBe("AE");
+  });
 });

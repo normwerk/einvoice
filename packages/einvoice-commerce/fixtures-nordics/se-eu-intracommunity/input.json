@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "SE-2026-0003",
+    "issueDate": "2026-10-03",
+    "currency": "EUR"
+  },
+  "seller": {
+    "name": "Exempel AB",
+    "countryCode": "SE",
+    "addressLine1": "Kungsgatan 1",
+    "city": "Stockholm",
+    "postCode": "11143",
+    "vatIdentifier": "SE556000000101",
+    "taxRegistrationIdentifier": "Godkänd för F-skatt",
+    "legalRegistrationIdentifier": "5560000001",
+    "legalRegistrationIdentifierScheme": "0007",
+    "electronicAddress": "5560000001",
+    "electronicAddressScheme": "0007"
+  },
+  "buyer": {
+    "name": "Kunde ApS",
+    "countryCode": "DK",
+    "addressLine1": "Søndergade 10",
+    "city": "Aarhus C",
+    "postCode": "8000",
+    "vatIdentifier": "DK12345674",
+    "legalRegistrationIdentifier": "12345674",
+    "electronicAddress": "12345674",
+    "electronicAddressScheme": "0184"
+  },
+  "delivery": {
+    "actualDeliveryDate": "2026-10-03",
+    "deliverToCountryCode": "DK",
+    "deliverToCity": "Aarhus C",
+    "deliverToPostCode": "8000"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "4",
+      "unitCode": "C62",
+      "netPrice": "250.00",
+      "itemName": "Maskindelar till Danmark"
+    }
+  ],
+  "payment": { "means": "30", "iban": "SE4550000000058398257466" },
+  "references": { "buyerReference": "PO-SE-2026-03" },
+  "taxContext": {
+    "sellerCountry": "SE",
+    "sellerJurisdiction": { "country": "SE", "vatArea": "EU" },
+    "sellerVatId": "SE556000000101",
+    "buyerCountry": "DK",
+    "buyerVatId": "DK12345674",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "goods"
+  }
+}

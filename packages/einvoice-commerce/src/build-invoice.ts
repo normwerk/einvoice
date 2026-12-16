@@ -40,6 +40,21 @@ import {
   unitPriceOf,
   vatContainedIn,
 } from "./decimal.js";
+import {
+  EN16931_SPECIFICATION_IDENTIFIER,
+  PEPPOL_BIS_SPECIFICATION_IDENTIFIER,
+  selectProfile,
+  type EInvoiceProfileName,
+} from "./profile.js";
+import {
+  validateDkCvr,
+  validateDkVatId,
+  validateGln,
+  validateNoOrgNumber,
+  validateNoVatId,
+  validateSeOrgNumber,
+  validateSeVatId,
+} from "./identifiers.js";
 import { validateLeitwegId } from "./leitweg-id.js";
 import { validateCommerceInvoiceInput } from "./validate.js";
 import type {
@@ -296,6 +311,42 @@ export class InvalidCommerceInvoiceInputError extends EinvoiceError<CommerceErro
   }
 }
 
+export class MissingSellerLegalRegistrationError extends EinvoiceError<CommerceErrorCode> {
+  constructor(
+    readonly country: string,
+    readonly requirement: string,
+  ) {
+    super(
+      "MISSING_SELLER_LEGAL_REGISTRATION",
+      `seller.legalRegistrationIdentifier is required for ${country} under Peppol BIS Billing 3.0 (${requirement}).`,
+    );
+    this.name = "MissingSellerLegalRegistrationError";
+  }
+}
+
+export class InvalidSellerIdentifierError extends EinvoiceError<CommerceErrorCode> {
+  constructor(
+    readonly field: string,
+    readonly expected: string,
+  ) {
+    super(
+      "INVALID_SELLER_IDENTIFIER",
+      `${field} does not match the required format or check digits (${expected}).`,
+    );
+    this.name = "InvalidSellerIdentifierError";
+  }
+}
+
+export class MissingSwedishFSkattError extends EinvoiceError<CommerceErrorCode> {
+  constructor() {
+    super(
+      "MISSING_SWEDISH_F_SKATT",
+      'A Swedish seller invoicing under Peppol BIS Billing 3.0 must set seller.taxRegistrationIdentifier (BT-32) to "Godkänd för F-skatt" (SE-R-005).',
+    );
+    this.name = "MissingSwedishFSkattError";
+  }
+}
+
 export interface BuildInvoiceOptions {
   /** Result of a `VatIdVerifier.verify()` call made *before* calling `buildInvoice` (ADR-003: this
    * function does not perform I/O itself). Only consulted when the resolved regime needs it (intra-EU
@@ -310,6 +361,116 @@ export interface BuildInvoiceOptions {
    * member state. Refused on an invoice (`DecisionCarriedToInvoiceError`).
    */
   readonly correctedInvoiceDecision?: TaxDecision;
+  /** Optional profile preference passed through to `selectProfile`. */
+  readonly preferredProfile?: EInvoiceProfileName | undefined;
+}
+
+function specificationIdentifierFor(profile: EInvoiceProfileName): string {
+  switch (profile) {
+    case "PEPPOL_BIS":
+      return PEPPOL_BIS_SPECIFICATION_IDENTIFIER;
+    case "XRECHNUNG":
+      return XRECHNUNG_SPECIFICATION_IDENTIFIER;
+    case "EN16931":
+      return EN16931_SPECIFICATION_IDENTIFIER;
+  }
+}
+
+function resolveSellerParty(
+  seller: CommerceParty,
+  profile: EInvoiceProfileName,
+): Invoice["seller"] {
+  let legalRegistrationIdentifierScheme = seller.legalRegistrationIdentifierScheme;
+
+  if (profile === "PEPPOL_BIS") {
+    const eas = seller.electronicAddress;
+    const easScheme = seller.electronicAddressScheme;
+    if (seller.countryCode === "NO") {
+      if (seller.vatIdentifier !== undefined && !validateNoVatId(seller.vatIdentifier)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.vatIdentifier",
+          "Norwegian MVA number (NO + 9-digit orgnr + MVA, NO-R-001)",
+        );
+      }
+      if (
+        seller.legalRegistrationIdentifier !== undefined &&
+        !validateNoOrgNumber(seller.legalRegistrationIdentifier)
+      ) {
+        throw new InvalidSellerIdentifierError(
+          "seller.legalRegistrationIdentifier",
+          "Norwegian 9-digit organisasjonsnummer (Mod-11)",
+        );
+      }
+      if (easScheme === "0192" && eas !== undefined && !validateNoOrgNumber(eas)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.electronicAddress",
+          "Norwegian 9-digit organisasjonsnummer (EAS 0192)",
+        );
+      }
+    } else if (seller.countryCode === "DK") {
+      if (!seller.legalRegistrationIdentifier?.trim()) {
+        throw new MissingSellerLegalRegistrationError("Denmark", "8-digit CVR number, scheme 0184");
+      }
+      if (!validateDkCvr(seller.legalRegistrationIdentifier)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.legalRegistrationIdentifier",
+          "Danish 8-digit CVR number (Mod-11)",
+        );
+      }
+      legalRegistrationIdentifierScheme ??= "0184";
+      if (seller.vatIdentifier !== undefined && !validateDkVatId(seller.vatIdentifier)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.vatIdentifier",
+          "Danish VAT number (DK + 8-digit CVR)",
+        );
+      }
+      if (easScheme === "0184" && eas !== undefined && !validateDkCvr(eas)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.electronicAddress",
+          "Danish 8-digit CVR number (EAS 0184)",
+        );
+      }
+      if (easScheme === "0088" && eas !== undefined && !validateGln(eas)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.electronicAddress",
+          "13-digit GS1 GLN (EAS 0088)",
+        );
+      }
+    } else if (seller.countryCode === "SE") {
+      if (seller.vatIdentifier !== undefined && !validateSeVatId(seller.vatIdentifier)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.vatIdentifier",
+          "Swedish VAT number (SE + 10-digit orgnr + 01, SE-R-001/002/013)",
+        );
+      }
+      if (
+        seller.legalRegistrationIdentifier !== undefined &&
+        !validateSeOrgNumber(seller.legalRegistrationIdentifier)
+      ) {
+        throw new InvalidSellerIdentifierError(
+          "seller.legalRegistrationIdentifier",
+          "Swedish 10-digit organisationsnummer (Luhn Mod-10)",
+        );
+      }
+      if (easScheme === "0007" && eas !== undefined && !validateSeOrgNumber(eas)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.electronicAddress",
+          "Swedish 10-digit organisationsnummer (EAS 0007)",
+        );
+      }
+      if (seller.taxRegistrationIdentifier !== "Godkänd för F-skatt") {
+        throw new MissingSwedishFSkattError();
+      }
+    }
+  }
+
+  return {
+    ...mapParty(seller),
+    contact: seller.contact,
+    taxRegistrationIdentifier: seller.taxRegistrationIdentifier,
+    legalRegistrationIdentifierScheme,
+    additionalLegalInformation: seller.additionalLegalInformation,
+  };
 }
 
 function mapParty(party: CommerceParty) {
@@ -359,13 +520,18 @@ interface ChargeLine {
  */
 function assertTaxFactsMatchDocument(decision: TaxDecision, input: CommerceInvoiceInput): void {
   const deliverTo = input.delivery?.deliverToCountryCode;
+  const sellerCountry = input.taxContext.sellerCountry;
   if (decision.categoryCode === "K") {
-    if (deliverTo === undefined || deliverTo === "DE" || !EU_MEMBER_STATES.has(deliverTo)) {
+    if (
+      deliverTo === undefined ||
+      deliverTo === sellerCountry ||
+      !EU_MEMBER_STATES.has(deliverTo)
+    ) {
       throw new TaxRuleError(
         "DELIVERY_NOT_INTRA_EU",
-        `An intra-EU supply (category K) needs the goods delivered to another EU member state (§6a Abs. 1 ` +
-          `Nr. 1 UStG) — the deliver-to country (BT-80) is ${deliverTo ?? "missing"}. Refusing category K.`,
-        "tax-semantics#3",
+        `An intra-EU supply (category K) needs the goods delivered to another EU member state ` +
+          `— the deliver-to country (BT-80) is ${deliverTo ?? "missing"}. Refusing category K.`,
+        decision.ruleId,
       );
     }
     const documentVatId = input.buyer.vatIdentifier;
@@ -379,17 +545,20 @@ function assertTaxFactsMatchDocument(decision: TaxDecision, input: CommerceInvoi
         "BUYER_VAT_ID_MISMATCH",
         "The document's buyer VAT-ID (BT-48) is not the VAT-ID the tax decision was made on — refusing " +
           "category K on a document that names a different buyer number.",
-        "tax-semantics#3",
+        decision.ruleId,
       );
     }
   }
-  if (decision.categoryCode === "G" && deliverTo !== undefined && EU_MEMBER_STATES.has(deliverTo)) {
+  const sellerInEu = EU_MEMBER_STATES.has(sellerCountry);
+  const deliveredInSellerVatArea =
+    deliverTo !== undefined &&
+    (sellerInEu ? EU_MEMBER_STATES.has(deliverTo) : deliverTo === sellerCountry);
+  if (decision.categoryCode === "G" && deliveredInSellerVatArea) {
     throw new TaxRuleError(
       "EXPORT_DELIVERED_IN_EU",
-      `An export (category G) needs the goods to leave the EU (§6 Abs. 1 UStG) — they are delivered to ` +
-        `${deliverTo}. A buyer outside the EU does not make a delivery inside it an export; refusing ` +
-        `rather than guessing which domestic or intra-EU regime applies instead.`,
-      "tax-semantics#4",
+      `An export (category G) needs the goods to leave the ${sellerInEu ? "EU" : sellerCountry} VAT area ` +
+        `— they are delivered to ${deliverTo}. Refusing rather than guessing which regime applies instead.`,
+      decision.ruleId,
     );
   }
 }
@@ -541,22 +710,6 @@ export function buildInvoice(
   if (input.document.number === undefined) {
     throw new MissingDocumentNumberError();
   }
-  if (input.seller.contact === undefined) {
-    throw new MissingSellerContactError();
-  }
-  if (input.seller.addressLine1 === undefined || input.seller.addressLine1.trim() === "") {
-    throw new MissingSellerAddressError();
-  }
-  // P-43: KoSIT rejects a document without either party's electronic address (checked against a real run:
-  // a buyer without one fails PEPPOL-EN16931-R010). An order without an email reached the XML that way.
-  for (const party of ["seller", "buyer"] as const) {
-    const { electronicAddress, electronicAddressScheme } = input[party];
-    if (!electronicAddress?.trim() || electronicAddressScheme === undefined) {
-      throw new MissingElectronicAddressError(party);
-    }
-  }
-  // P-54: a Leitweg-ID is declared, never read out of BT-10's free text — "2024-01" or a purchase order
-  // number "4500123456-10" has the same shape, and was refused or routed to XRechnung for it.
   const leitwegId = input.references?.leitwegId;
   if (leitwegId !== undefined) {
     if (input.references?.buyerReference !== undefined) {
@@ -565,6 +718,16 @@ export function buildInvoice(
     const leitwegIdResult = validateLeitwegId(leitwegId);
     if (!leitwegIdResult.valid) {
       throw new InvalidLeitwegIdError(leitwegId, leitwegIdResult.reason ?? "unknown");
+    }
+  }
+  if (input.seller.addressLine1 === undefined || input.seller.addressLine1.trim() === "") {
+    throw new MissingSellerAddressError();
+  }
+  // P-43: KoSIT and Peppol reject a document without either party's electronic address.
+  for (const party of ["seller", "buyer"] as const) {
+    const { electronicAddress, electronicAddressScheme } = input[party];
+    if (!electronicAddress?.trim() || electronicAddressScheme === undefined) {
+      throw new MissingElectronicAddressError(party);
     }
   }
 
@@ -635,11 +798,26 @@ export function buildInvoice(
   ) {
     throw new MissingBuyerIdentifierForReverseChargeError();
   }
-  if (regimeDecision.ruleId === "tax-semantics#12" && input.buyer.vatIdentifier === undefined) {
+  if (
+    regimeDecision.ruleId.endsWith("#12") &&
+    EU_MEMBER_STATES.has(input.taxContext.sellerCountry) &&
+    input.buyer.vatIdentifier === undefined
+  ) {
     throw new MissingBuyerVatIdForCrossBorderServiceError();
   }
   assertTaxFactsMatchDocument(regimeDecision, input);
   assertVatCharged(regimeDecision, input);
+
+  const profile = selectProfile({
+    sellerCountry: input.seller.countryCode,
+    buyerCountry: input.buyer.countryCode,
+    leitwegId,
+    preferredProfile: options.preferredProfile,
+  });
+  if (profile === "XRECHNUNG" && input.seller.contact === undefined) {
+    throw new MissingSellerContactError();
+  }
+  const resolvedSeller = resolveSellerParty(input.seller, profile);
 
   // P-61: every price and amount is either net or VAT-inclusive (exactly one of the two fields).
   const computeLine = (line: CommerceLine, index: number) => {
@@ -876,6 +1054,7 @@ export function buildInvoice(
   // (§33 UStDV: up to EUR 250 including VAT). The street cannot be made up here, so it is a warning.
   const buyerStreet = input.buyer.addressLine1;
   if (
+    input.seller.countryCode === "DE" &&
     (buyerStreet === undefined || buyerStreet.trim() === "") &&
     compareAmounts(totalAmountWithVat, SMALL_AMOUNT_INVOICE_LIMIT) > 0
   ) {
@@ -892,7 +1071,7 @@ export function buildInvoice(
     issueDate: input.document.issueDate,
     typeCode: input.document.kind === "credit-note" ? "381" : "380",
     currencyCode: input.document.currency,
-    specificationIdentifier: XRECHNUNG_SPECIFICATION_IDENTIFIER,
+    specificationIdentifier: specificationIdentifierFor(profile),
     businessProcessType: PEPPOL_BILLING_PROCESS_TYPE,
     buyerReference: leitwegId ?? input.references?.buyerReference,
     precedingInvoiceReferences:
@@ -904,7 +1083,7 @@ export function buildInvoice(
             },
           ]
         : undefined,
-    seller: { ...mapParty(input.seller), contact: input.seller.contact },
+    seller: resolvedSeller,
     buyer: mapParty(input.buyer),
     delivery: input.delivery,
     paymentInstructions:

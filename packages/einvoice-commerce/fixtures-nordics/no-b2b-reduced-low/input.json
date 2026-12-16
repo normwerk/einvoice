@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "NO-2026-0002",
+    "issueDate": "2026-10-02",
+    "currency": "NOK"
+  },
+  "seller": {
+    "name": "Eksempel AS",
+    "countryCode": "NO",
+    "addressLine1": "Storgata 1",
+    "city": "Oslo",
+    "postCode": "0150",
+    "vatIdentifier": "NO987654325MVA",
+    "legalRegistrationIdentifier": "987654325",
+    "legalRegistrationIdentifierScheme": "0192",
+    "additionalLegalInformation": "Foretaksregisteret",
+    "electronicAddress": "987654325",
+    "electronicAddressScheme": "0192"
+  },
+  "buyer": {
+    "name": "Kunde AS",
+    "countryCode": "NO",
+    "addressLine1": "Bryggen 2",
+    "city": "Bergen",
+    "postCode": "5003",
+    "vatIdentifier": "NO974760673MVA",
+    "legalRegistrationIdentifier": "974760673",
+    "electronicAddress": "974760673",
+    "electronicAddressScheme": "0192"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "1",
+      "unitCode": "C62",
+      "netPrice": "200.00",
+      "itemName": "Næringsmidler (15 % MVA)",
+      "taxRateKind": "reduced"
+    },
+    {
+      "identifier": "2",
+      "quantity": "1",
+      "unitCode": "C62",
+      "netPrice": "400.00",
+      "itemName": "Persontransport (12 % MVA)",
+      "taxRateKind": "low"
+    }
+  ],
+  "payment": { "means": "30", "iban": "NO9386011117947" },
+  "references": { "buyerReference": "PO-NO-2026-02" },
+  "taxContext": {
+    "sellerCountry": "NO",
+    "sellerJurisdiction": { "country": "NO", "vatArea": "non-EU" },
+    "sellerVatId": "NO987654325MVA",
+    "buyerCountry": "NO",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "mixed"
+  }
+}

@@ -108,7 +108,7 @@ import {
   type LineInvoicedBefore,
   type MedusaOrderChange,
 } from "../mapping/shipment.js";
-import { describePdfNotice, documentPdf } from "../pdf.js";
+import { describePdfNotice, documentPdf, zugferdProfileOf } from "../pdf.js";
 import { taxEvidenceToKeep } from "../mapping/tax-evidence.js";
 import { PluginError, errorForLog } from "../errors.js";
 import { emitDocumentIssued, emitIssuanceBlocked } from "../events.js";
@@ -314,11 +314,14 @@ export async function planInvoiceForFulfillment(
     });
 
     // P-54: only a declared Leitweg-ID routes to XRechnung — never BT-10's free text, which is always filled.
-    const profile = commerce.selectProfile({
+    const selectedProfile = commerce.selectProfile({
       buyerCountry: input.buyer.countryCode,
       leitwegId: input.references?.leitwegId,
       preferredProfile: einvoiceService.options.defaultProfile,
     });
+    // Medusa emits CII + ZUGFeRD only; fall back from PEPPOL_BIS until UBL support is wired.
+    const profile: EInvoiceProfileName =
+      selectedProfile === "PEPPOL_BIS" ? "EN16931" : selectedProfile;
 
     // T-079/P-12: VAT-ID verification is real I/O — it happens here, before buildInvoice, never inside it
     // (ADR-003). Only attempted when both a verifier is configured and the buyer actually has a VAT-ID to
@@ -328,7 +331,12 @@ export async function planInvoiceForFulfillment(
         ? await vatIdVerifier.verify(input.taxContext.buyerVatId, now())
         : undefined;
 
-    const buildOptions = vatIdEvidence === undefined ? {} : { vatIdEvidence };
+    const buildOptions: BuildInvoiceOptions = {
+      ...(vatIdEvidence === undefined ? {} : { vatIdEvidence }),
+      ...(profile !== selectedProfile || einvoiceService.options.defaultProfile !== undefined
+        ? { preferredProfile: profile }
+        : {}),
+    };
     // P-48: every refusal `buildInvoice` can raise — a missing fact, an undecidable category, a rate it
     // cannot invoice — happens here, before a document number is taken, so a refused order leaves no hole
     // in the series. The number is the only input the real build below adds.
@@ -544,7 +552,7 @@ async function issueNumberedInvoice(
 
   // T-033: a PDF that cannot become PDF/A is left out; the document is issued as XML with a notice why.
   const { pdfBytes: finalPdfBytes, pdfNotice } = await documentPdf(basePdfBytes, xml, {
-    profile,
+    profile: zugferdProfileOf(profile),
     title: documentNumber,
   });
   if (pdfNotice !== null) {

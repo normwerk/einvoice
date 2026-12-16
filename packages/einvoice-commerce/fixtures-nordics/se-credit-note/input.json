@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "credit-note",
+    "number": "SE-CN-2026-0001",
+    "issueDate": "2026-10-06",
+    "currency": "SEK",
+    "correctedInvoice": { "number": "SE-2026-0001", "issueDate": "2026-10-01" }
+  },
+  "seller": {
+    "name": "Exempel AB",
+    "countryCode": "SE",
+    "addressLine1": "Kungsgatan 1",
+    "city": "Stockholm",
+    "postCode": "11143",
+    "vatIdentifier": "SE556000000101",
+    "taxRegistrationIdentifier": "Godkänd för F-skatt",
+    "legalRegistrationIdentifier": "5560000001",
+    "legalRegistrationIdentifierScheme": "0007",
+    "electronicAddress": "5560000001",
+    "electronicAddressScheme": "0007"
+  },
+  "buyer": {
+    "name": "Kund AB",
+    "countryCode": "SE",
+    "addressLine1": "Avenyn 10",
+    "city": "Göteborg",
+    "postCode": "41136",
+    "vatIdentifier": "SE556000001901",
+    "legalRegistrationIdentifier": "5560000019",
+    "electronicAddress": "5560000019",
+    "electronicAddressScheme": "0007"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "1",
+      "unitCode": "C62",
+      "netPrice": "1000.00",
+      "itemName": "Kreditnota — konsulttjänster",
+      "taxRateKind": "standard"
+    }
+  ],
+  "payment": { "means": "30", "iban": "SE4550000000058398257466" },
+  "references": { "buyerReference": "PO-SE-2026-01" },
+  "taxContext": {
+    "sellerCountry": "SE",
+    "sellerJurisdiction": { "country": "SE", "vatArea": "EU" },
+    "sellerVatId": "SE556000000101",
+    "buyerCountry": "SE",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "services"
+  }
+}

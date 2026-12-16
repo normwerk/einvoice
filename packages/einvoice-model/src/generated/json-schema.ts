@@ -568,10 +568,16 @@ export const invoiceJsonSchema = {
         "legalRegistrationIdentifier": {
           "type": "string"
         },
+        "legalRegistrationIdentifierScheme": {
+          "type": "string"
+        },
         "vatIdentifier": {
           "type": "string"
         },
         "taxRegistrationIdentifier": {
+          "type": "string"
+        },
+        "additionalLegalInformation": {
           "type": "string"
         },
         "countryCode": {

@@ -84,10 +84,13 @@ export function runTaxMatrixCell(cell: TaxMatrixCell, deps: TaxMatrixDeps): Cell
   let build: BuildAxisOutcome;
   let buildResult: BuildResult | undefined;
   try {
-    const result = deps.buildInvoice(
-      input,
-      cell.vatIdEvidence === undefined ? {} : { vatIdEvidence: cell.vatIdEvidence },
-    );
+    const buildOptions: BuildInvoiceOptions = {
+      ...(cell.vatIdEvidence === undefined ? {} : { vatIdEvidence: cell.vatIdEvidence }),
+      ...(cell.selectProfileOptions?.preferredProfile === undefined
+        ? {}
+        : { preferredProfile: cell.selectProfileOptions.preferredProfile }),
+    };
+    const result = deps.buildInvoice(input, buildOptions);
     const category = result.decisions[0]?.categoryCode;
     if (category === undefined) {
       throw new Error(`buildInvoice returned no decisions for cell "${cell.id}"`);

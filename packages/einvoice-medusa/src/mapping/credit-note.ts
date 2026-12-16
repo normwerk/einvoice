@@ -104,7 +104,7 @@ export interface PartialCreditNoteLine {
   readonly gross: Amount;
   /** The rate facts of an order line at the rate this line credits — `buildInvoice` resolves the same rate
    * from them as it did for that line on the invoice. */
-  readonly taxRateKind: "standard" | "reduced" | undefined;
+  readonly taxRateKind: "standard" | "reduced" | "low" | undefined;
   readonly chargedVatRate: Amount | undefined;
   /** T-199: the rate the invoice stated for it — the credit note credits at it. */
   readonly invoicedVatRate: Amount | undefined;

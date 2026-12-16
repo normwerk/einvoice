@@ -59,7 +59,7 @@ import {
   type MedusaReturnForCredit,
   type PartialCreditNoteLine,
 } from "../mapping/credit-note.js";
-import { describePdfNotice, documentPdf } from "../pdf.js";
+import { describePdfNotice, documentPdf, zugferdProfileOf } from "../pdf.js";
 import { taxEvidenceToKeep } from "../mapping/tax-evidence.js";
 import type { CoveredReturn, InvoicedLine } from "../modules/einvoice/service.js";
 
@@ -263,11 +263,14 @@ export async function planCreditNote(
       },
     });
 
-    const profile = commerce.selectProfile({
+    const selectedProfile = commerce.selectProfile({
       buyerCountry: input.buyer.countryCode,
       leitwegId: input.references?.leitwegId,
       preferredProfile: einvoiceService.options.defaultProfile,
     });
+    // Medusa emits CII + ZUGFeRD only; fall back from PEPPOL_BIS until UBL support is wired.
+    const profile: EInvoiceProfileName =
+      selectedProfile === "PEPPOL_BIS" ? "EN16931" : selectedProfile;
 
     // T-192 (P-73): the credit note corrects the invoice's supply, so it follows the decision stored with that
     // invoice — and the VIES answer it rested on — instead of deciding again on today's facts: VIES, the
@@ -356,6 +359,9 @@ export async function planCreditNote(
     const buildOptions = {
       ...(vatIdEvidence === undefined ? {} : { vatIdEvidence }),
       ...(correctedInvoiceDecision === undefined ? {} : { correctedInvoiceDecision }),
+      ...(profile !== selectedProfile || einvoiceService.options.defaultProfile !== undefined
+        ? { preferredProfile: profile }
+        : {}),
     };
     // P-48: refusals before a document number is taken — see invoices/issue-invoice.ts.
     const check = commerce.buildInvoice(
@@ -436,7 +442,7 @@ async function issueNumberedCreditNote(
 
   // T-033: a PDF that cannot become PDF/A is left out; the document is issued as XML with a notice why.
   const { pdfBytes: finalPdfBytes, pdfNotice } = await documentPdf(basePdfBytes, xml, {
-    profile,
+    profile: zugferdProfileOf(profile),
     title: documentNumber,
   });
   if (pdfNotice !== null) {

@@ -28,13 +28,26 @@ describe("selectProfile", () => {
   });
 
   describe("branch 3: other EU/EEA buyer, or Switzerland/UK", () => {
-    it("resolves EN16931 for another EU member state", () => {
+    it("resolves EN16931 for non-Peppol EU member states and PEPPOL_BIS for BE/NL (T-068)", () => {
       expect(selectProfile({ buyerCountry: "FR" })).toBe("EN16931");
-      expect(selectProfile({ buyerCountry: "NL" })).toBe("EN16931");
+      expect(selectProfile({ buyerCountry: "NL" })).toBe("PEPPOL_BIS");
+      expect(selectProfile({ buyerCountry: "BE" })).toBe("PEPPOL_BIS");
     });
 
-    it("resolves EN16931 for an EEA member that isn't also an EU member", () => {
-      expect(selectProfile({ buyerCountry: "NO" })).toBe("EN16931");
+    it("resolves PEPPOL_BIS for Nordic buyers (NO, DK, SE) and EN16931 for other EEA (IS, LI)", () => {
+      expect(selectProfile({ buyerCountry: "NO" })).toBe("PEPPOL_BIS");
+      expect(selectProfile({ buyerCountry: "DK" })).toBe("PEPPOL_BIS");
+      expect(selectProfile({ buyerCountry: "SE" })).toBe("PEPPOL_BIS");
+      expect(selectProfile({ buyerCountry: "IS" })).toBe("EN16931");
+    });
+
+    it("resolves PEPPOL_BIS when sellerCountry is NO, DK, or SE, or preferredProfile is PEPPOL_BIS", () => {
+      expect(selectProfile({ sellerCountry: "NO", buyerCountry: "NO" })).toBe("PEPPOL_BIS");
+      expect(selectProfile({ sellerCountry: "DK", buyerCountry: "FR" })).toBe("PEPPOL_BIS");
+      expect(selectProfile({ sellerCountry: "SE", buyerCountry: "DE" })).toBe("PEPPOL_BIS");
+      expect(
+        selectProfile({ sellerCountry: "DE", buyerCountry: "FR", preferredProfile: "PEPPOL_BIS" }),
+      ).toBe("PEPPOL_BIS");
     });
 
     it("resolves EN16931 for Switzerland and the UK", () => {
@@ -46,6 +59,9 @@ describe("selectProfile", () => {
       expect(selectProfile({ buyerCountry: "FR", preferredProfile: "XRECHNUNG" })).toBe(
         "XRECHNUNG",
       );
+      expect(
+        selectProfile({ sellerCountry: "DE", buyerCountry: "NL", preferredProfile: "EN16931" }),
+      ).toBe("EN16931");
     });
 
     it("ignores a Leitweg-ID — B2G is a Germany-only signal", () => {

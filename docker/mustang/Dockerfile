@@ -7,7 +7,7 @@ ARG MUSTANG_SHA256=42d7868cb68264874a7b8cab4c3587b03b23ccc7cd72373da917f66758bb9
 
 WORKDIR /opt/mustang
 
-RUN apt-get update \
+RUN apt-get -o Acquire::Retries=5 -o Acquire::http::No-Cache=true update \
   && apt-get install -y --no-install-recommends curl ca-certificates \
   && rm -rf /var/lib/apt/lists/* \
   && curl -fsSL -o mustang-cli.jar \

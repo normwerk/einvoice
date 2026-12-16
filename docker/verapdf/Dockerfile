@@ -17,7 +17,7 @@ ARG VERAPDF_SHA256=6cc6341cb1af644044054b81f00a6590a7918abb18f762243de115258bcad
 WORKDIR /build
 COPY auto-install.xml .
 
-RUN apt-get update \
+RUN apt-get -o Acquire::Retries=5 -o Acquire::http::No-Cache=true update \
   && apt-get install -y --no-install-recommends curl unzip ca-certificates \
   && rm -rf /var/lib/apt/lists/* \
   && curl -fsSL -o verapdf-installer.zip \

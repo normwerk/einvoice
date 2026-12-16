@@ -396,7 +396,16 @@ export const commerceInvoiceInputJsonSchema = {
         "vatIdentifier": {
           "type": "string"
         },
+        "taxRegistrationIdentifier": {
+          "type": "string"
+        },
         "legalRegistrationIdentifier": {
+          "type": "string"
+        },
+        "legalRegistrationIdentifierScheme": {
+          "type": "string"
+        },
+        "additionalLegalInformation": {
           "type": "string"
         },
         "electronicAddress": {
@@ -824,7 +833,8 @@ export const commerceInvoiceInputJsonSchema = {
           "type": "string",
           "enum": [
             "standard",
-            "reduced"
+            "reduced",
+            "low"
           ]
         },
         "chargedVatRate": {
@@ -1006,6 +1016,26 @@ export const commerceInvoiceInputJsonSchema = {
       "properties": {
         "sellerCountry": {
           "$ref": "#/definitions/CountryCode"
+        },
+        "sellerJurisdiction": {
+          "type": "object",
+          "properties": {
+            "country": {
+              "$ref": "#/definitions/CountryCode"
+            },
+            "vatArea": {
+              "type": "string",
+              "enum": [
+                "EU",
+                "non-EU"
+              ]
+            }
+          },
+          "required": [
+            "country",
+            "vatArea"
+          ],
+          "additionalProperties": false
         },
         "sellerVatId": {
           "type": "string"

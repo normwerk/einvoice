@@ -18,7 +18,7 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
 - `src/errors.test.ts` — `EinvoiceError`: a stable code and the link to its explanation, anchored in lower
   case with hyphens.
 
-### `einvoice-commerce` (177 tests)
+### `einvoice-commerce` (199 tests)
 
 - `src/build-invoice.test.ts` — `buildInvoice`, organized by `docs/tax-semantics.md` scenario row: domestic
   (row 1), intra-EU supply needing VAT-ID evidence and a delivery to another member state (row 3), export
@@ -77,6 +77,12 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   Schema.
 - `src/vat-id-verifier.test.ts` — `StaticVatIdVerifier` (the three real VIES outcomes: valid, invalid,
   service unavailable) and `MapVatIdVerifier`.
+- `src/identifiers.test.ts` — Norwegian orgnr/MVA Mod-11, Danish CVR/VAT Mod-11, GS1 GLN Mod-10, and
+  Swedish orgnr/VAT Luhn Mod-10 check-digit validators.
+- `src/org-registry-verifier.test.ts` — `StaticOrgRegistryVerifier` and `MapOrgRegistryVerifier` for
+  non-EU organisation registry evidence.
+- `src/se-vat-rates.test.ts` — Swedish VAT rate periods (`Mervärdesskattelag 2023:200` and `SFS 2026:118`
+  temporary food VAT reduction from 2026-04-01 through 2027-12-31).
 
 ### `einvoice-xml` (16 tests)
 
@@ -85,7 +91,7 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   `fromRoot` root-level attribute resolution, `when` gates, `omitEmptyElements` (`true` vs. `false` and
   `required: true`), `repeat` (`firstOnly`), and XML 1.0 character validation (`UnrepresentableCharacterError`).
 
-### `einvoice-cii` (22 tests)
+### `einvoice-cii` (23 tests)
 
 - `src/index.test.ts` — `serializeCii`: the serialization plan (`src/generated/plan.ts`, written by hand in
   generated style — there is no generator for it yet) producing the expected CII elements for the
@@ -324,6 +330,7 @@ completeness since it's as much a "test suite" as the vitest ones above, just on
 | L1+L2 | Real KoSIT Validator (XSD + Schematron, incl. `BR-DE-*`)                                                                                                                                                                                                                                   | `pnpm conformance:fixtures`       | 14/14, `fixtures/`                                                                                 |
 | L1+L2 | UBL 2.1 through real KoSIT Validator (`xrechnung-3.0-ubl`) and Helger `phive` (`peppol-bis-3.0`)                                                                                                                                                                                           | `pnpm conformance:ubl-fixtures`   | 28/28 (14 KoSIT + 14 `phive`), `fixtures/`                                                         |
 | L1+L2 | Same, for `CommerceInvoiceInput` → `buildInvoice` → `serializeCii` (not just hand-built `Invoice`s)                                                                                                                                                                                        | `pnpm conformance:commerce`       | 8/8, `packages/einvoice-commerce/fixtures/`                                                        |
+| L1+L2 | Nordic seller `CommerceInvoiceInput` → `buildInvoice` → `serializeUbl` (`peppol-bis-3.0`) through Helger `phive`                                                                                                                                                                           | `pnpm conformance:nordics`        | 18/18 (6 `NO`, 6 `DK`, 6 `SE`), `packages/einvoice-commerce/fixtures-nordics/`                     |
 | L1+L2 | Same, starting from a synthetic Medusa order through the real adapter; 3× per run for determinism                                                                                                                                                                                          | `pnpm conformance:tax-matrix`     | 22/22 (cells with a validated build-axis outcome), `packages/einvoice-medusa/fixtures/tax-matrix/` |
 | L3    | Real veraPDF `--flavour 3b` + Mustang `validate` (PDF/A-3b, XMP conformance), both ZUGFeRD profiles                                                                                                                                                                                        | `pnpm conformance:pdfa`           | 28/28 (14 fixtures × `XRECHNUNG`, `EN16931`)                                                       |
 | L4    | Differential oracle vs. `@e-invoice-eu/core` (CII)                                                                                                                                                                                                                                         | `pnpm conformance:oracle-eu`      | 14 (2 byte-identical, 12 classified, 0 unreviewed)                                                 |

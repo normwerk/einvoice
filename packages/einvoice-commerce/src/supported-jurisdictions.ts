@@ -5,8 +5,8 @@
  */
 import type { CountryCode } from "@normwerk/einvoice-model";
 
-/** Where the seller may be established: the VAT rules, rates and invoice requirements applied are German. */
-export const SUPPORTED_SELLER_COUNTRIES: readonly CountryCode[] = ["DE"];
+/** Where the seller may be established: Germany, Norway, Denmark, and Sweden. */
+export const SUPPORTED_SELLER_COUNTRIES: readonly CountryCode[] = ["DE", "NO", "DK", "SE"];
 
 /** The release the support below arrived in. */
 export const SUPPORTED_SINCE = "0.1.0";
@@ -96,9 +96,10 @@ export interface SpecialVatTerritoryRule {
 }
 
 const OUTSIDE_EU_VAT_AREA = "outside the EU VAT area although part of an EU member state";
+const OUTSIDE_NO_VAT_AREA = "outside the Norwegian VAT area (mval. § 1-2)";
 
-function outside(name: string): SpecialVatTerritory {
-  return { name, status: OUTSIDE_EU_VAT_AREA, goodsOnly: false };
+function outside(name: string, status: string = OUTSIDE_EU_VAT_AREA): SpecialVatTerritory {
+  return { name, status, goodsOnly: false };
 }
 
 const NORTHERN_IRELAND: SpecialVatTerritory = {
@@ -151,6 +152,23 @@ export const SPECIAL_VAT_TERRITORY_RULES: readonly SpecialVatTerritoryRule[] = [
   { country: "IT", postcode: /^22061$/, numeric: true, territory: outside("Campione d'Italia") },
   { country: "GB", postcode: /^BT\d/, numeric: false, territory: NORTHERN_IRELAND },
   { country: "XI", numeric: false, territory: NORTHERN_IRELAND },
+  {
+    country: "NO",
+    postcode: /^917[0-8]$/,
+    numeric: true,
+    territory: outside("Svalbard", OUTSIDE_NO_VAT_AREA),
+  },
+  {
+    country: "NO",
+    postcode: /^8099$/,
+    numeric: true,
+    territory: outside("Jan Mayen", OUTSIDE_NO_VAT_AREA),
+  },
+  {
+    country: "SJ",
+    numeric: false,
+    territory: outside("Svalbard and Jan Mayen", OUTSIDE_NO_VAT_AREA),
+  },
 ];
 
 /** The special VAT territory an address is in, if any — see `SPECIAL_VAT_TERRITORY_RULES`. */
@@ -188,9 +206,9 @@ export function buyerCountrySupport(country: CountryCode): BuyerCountrySupport {
 export function describeSupport(): string {
   const clearance = [...CLEARANCE_MODEL_COUNTRIES].sort().join(", ");
   return (
-    `seller ${SUPPORTED_SELLER_COUNTRIES.join(", ")} · documents: XRechnung 3.0, ZUGFeRD / Factur-X ` +
-    `(EN 16931) · buyers: Germany, EU/EEA except ${clearance}, Switzerland, UK (EN 16931); German public ` +
-    `sector with a Leitweg-ID (XRechnung) · not supported: ${clearance} (clearance platforms) · delivery: ` +
-    `file (XML, PDF/A-3) · since ${SUPPORTED_SINCE}`
+    `seller ${SUPPORTED_SELLER_COUNTRIES.join(", ")} · documents: XRechnung 3.0, Peppol BIS Billing 3.0, ` +
+    `ZUGFeRD / Factur-X (EN 16931) · buyers: Germany, EU/EEA except ${clearance}, Switzerland, UK (EN 16931); ` +
+    `German public sector with a Leitweg-ID (XRechnung) · not supported: ${clearance} (clearance platforms) · ` +
+    `delivery: file (XML, PDF/A-3) · since ${SUPPORTED_SINCE}`
   );
 }

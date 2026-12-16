@@ -6,9 +6,10 @@
 
 /** Why `decideVatCategory`, `resolveLineRate` or `buildInvoice` refused to decide the VAT (`TaxRuleError`). */
 export type TaxRuleCode =
-  /** The seller is not established in Germany. The VAT rules, rates and invoice requirements this release
-   * applies are German law. */
+  /** The seller is not established in a supported jurisdiction (Germany, Norway, Denmark, or Sweden). */
   | "UNSUPPORTED_SELLER_COUNTRY"
+  /** The declared seller jurisdiction does not match the seller's country or its EU/non-EU VAT area. */
+  | "SELLER_JURISDICTION_MISMATCH"
   /** A declared regime override does not fit the order: exempt or zero-rated for a buyer outside Germany,
    * domestic reverse charge for anything but a German business buyer, cross-border reverse charge for
    * anything but a service to a business in another EU member state. Remove the override or correct it. */
@@ -32,8 +33,9 @@ export type TaxRuleCode =
   /** The goods go to, or the service's buyer is in, a territory whose VAT treatment differs from its country
    * code's: Heligoland or Büsingen (DE), the Canary Islands, Ceuta or Melilla (ES), the Åland Islands (FI),
    * a French overseas department or territory, Mount Athos (GR), Livigno or Campione d'Italia (IT) — outside
-   * the EU VAT area — or Northern Ireland, inside it for goods. Recognised by postcode. This release does not
-   * model them; issue this invoice outside the plugin. */
+   * the EU VAT area — Northern Ireland, inside it for goods, or Svalbard and Jan Mayen (NO postcodes
+   * 9170–9178, 8099, and country code SJ) — outside the Norwegian VAT area. Recognised by postcode or code.
+   * This release does not model them; issue this invoice outside the plugin. */
   | "SPECIAL_VAT_TERRITORY"
   /** A service to a business outside the EU. Whether it is AE, O or G is not settled, and this release
    * refuses rather than guesses. Issue this invoice outside the plugin. */
@@ -55,7 +57,9 @@ export type TaxRuleCode =
   /** A domestic line was charged a rate that is neither of Germany's (19 %, 7 %). Check the shop's tax
    * settings for the product, region and shipping option. */
   | "UNSUPPORTED_CHARGED_RATE"
-  /** A domestic line is classified at one German rate but was charged the other. */
+  /** The line's tax rate classification is not supported in the seller's jurisdiction. */
+  | "UNSUPPORTED_RATE_KIND"
+  /** A domestic line is classified at one rate of the jurisdiction but was charged another. */
   | "CHARGED_RATE_MISMATCH"
   /** A domestic line was charged a German VAT rate of another period than the day it was supplied — the
    * rate changed between the order and its delivery. Issue this invoice outside the plugin. */
@@ -134,4 +138,10 @@ export type CommerceErrorCode =
   | "DECISION_CARRIED_TO_INVOICE"
   /** A line of an invoice carries the rate of an invoice it corrects. Only a credit note's lines are
    * credited at the rate their invoice stated. */
-  | "INVOICED_RATE_ON_INVOICE";
+  | "INVOICED_RATE_ON_INVOICE"
+  /** A seller tax, VAT, or legal registration identifier does not match the required national format or check digits. */
+  | "INVALID_SELLER_IDENTIFIER"
+  /** The seller's legal registration identifier is required for this jurisdiction and profile. */
+  | "MISSING_SELLER_LEGAL_REGISTRATION"
+  /** A Swedish seller invoicing under Peppol BIS Billing 3.0 must state F-tax approval in seller.taxRegistrationIdentifier. */
+  | "MISSING_SWEDISH_F_SKATT";

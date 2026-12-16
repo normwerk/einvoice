@@ -79,8 +79,11 @@ Cross-referenced with [`docs/tax-semantics.md`](tax-semantics.md).
   not generated.
 - [`docs/dry-run.md`](dry-run.md) — the plugin over past orders, issuing nothing: how to run it, how to read
   the report, what it does not assess.
-- [`docs/tax-semantics.md`](tax-semantics.md) — the VAT rules applied, one scenario per row with legal
+- [`docs/tax-semantics.md`](tax-semantics.md) — the German VAT rules applied, one scenario per row with legal
   sources; what the validators do not catch. Not tax advice.
+- [`docs/tax-semantics-no.md`](tax-semantics-no.md) — Norway (non-EU EEA) MVA rules applied. Not tax advice.
+- [`docs/tax-semantics-dk.md`](tax-semantics-dk.md) — Denmark VAT rules applied. Not tax advice.
+- [`docs/tax-semantics-se.md`](tax-semantics-se.md) — Sweden VAT rules applied. Not tax advice.
 - [`docs/supported-countries.md`](supported-countries.md) — the seller, buyers and territories this release
   supports and refuses, generated from `packages/einvoice-commerce/src/supported-jurisdictions.ts`.
 - [`docs/test-cases.md`](test-cases.md) — test catalog by suite.

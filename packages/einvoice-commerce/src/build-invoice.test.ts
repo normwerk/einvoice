@@ -7,6 +7,7 @@ import {
   InvalidCommerceInvoiceInputError,
   InvalidLeitwegIdError,
   InvalidPriceBasisError,
+  InvalidSellerIdentifierError,
   InvoicedRateOnInvoiceError,
   LineAllowanceExceedsLineAmountError,
   MissingBuyerIdentifierForReverseChargeError,
@@ -18,9 +19,15 @@ import {
   MissingElectronicAddressError,
   MissingSellerAddressError,
   MissingSellerContactError,
+  MissingSellerLegalRegistrationError,
+  MissingSwedishFSkattError,
   UnsupportedSchemaVersionError,
   buildInvoice,
 } from "./build-invoice.js";
+import {
+  EN16931_SPECIFICATION_IDENTIFIER,
+  PEPPOL_BIS_SPECIFICATION_IDENTIFIER,
+} from "./profile.js";
 import type { CommerceInvoiceInput } from "./types.js";
 
 const SELLER = {
@@ -1067,9 +1074,17 @@ describe("buildInvoice — input validation", () => {
     expect(() => buildInvoice(withoutSellerScheme)).toThrow(MissingElectronicAddressError);
   });
 
-  it("requires seller.contact (BR-DE-2, unconditional — every invoice declares the XRechnung 3.0 CIUS)", () => {
+  it("requires seller.contact (BR-DE-2) only when profile is XRECHNUNG", () => {
     const input = domesticInput({ seller: { ...SELLER, contact: undefined } });
-    expect(() => buildInvoice(input)).toThrow(MissingSellerContactError);
+    expect(buildInvoice(input).invoice.specificationIdentifier).toBe(
+      EN16931_SPECIFICATION_IDENTIFIER,
+    );
+    expect(() => buildInvoice(input, { preferredProfile: "XRECHNUNG" })).toThrow(
+      MissingSellerContactError,
+    );
+    expect(() => buildInvoice({ ...input, references: { leitwegId: "991-ABC-29" } })).toThrow(
+      MissingSellerContactError,
+    );
   });
 
   it("carries every address line into the invoice — BT-35/36, BT-50/51, BT-75/76 (P-60)", () => {
@@ -1303,5 +1318,275 @@ describe("buildInvoice — VAT-inclusive prices total exactly what was charged (
     expect(() =>
       buildInvoice(domesticInput({ shipping: { amount: "8.40", amountInclVat: "10.00" } })),
     ).toThrow(InvalidPriceBasisError);
+  });
+});
+
+describe("buildInvoice — Nordics & Peppol BIS (T-067/T-068)", () => {
+  const NO_SELLER = {
+    name: "Eksempel AS",
+    countryCode: "NO" as const,
+    addressLine1: "Storgata 1",
+    city: "Oslo",
+    postCode: "0150",
+    vatIdentifier: "NO987654325MVA",
+    legalRegistrationIdentifier: "987654325",
+    legalRegistrationIdentifierScheme: "0192",
+    additionalLegalInformation: "Foretaksregisteret",
+    electronicAddress: "987654325",
+    electronicAddressScheme: "0192" as const,
+  };
+  const DK_SELLER = {
+    name: "Eksempel ApS",
+    countryCode: "DK" as const,
+    addressLine1: "Strøget 1",
+    city: "København K",
+    postCode: "1050",
+    vatIdentifier: "DK12345674",
+    legalRegistrationIdentifier: "12345674",
+    electronicAddress: "12345674",
+    electronicAddressScheme: "0184" as const,
+  };
+  const SE_SELLER = {
+    name: "Exempel AB",
+    countryCode: "SE" as const,
+    addressLine1: "Kungsgatan 1",
+    city: "Stockholm",
+    postCode: "11143",
+    vatIdentifier: "SE556000000101",
+    taxRegistrationIdentifier: "Godkänd för F-skatt",
+    legalRegistrationIdentifier: "556000-0001",
+    legalRegistrationIdentifierScheme: "0007",
+    electronicAddress: "5560000001",
+    electronicAddressScheme: "0007" as const,
+  };
+
+  it("emits PEPPOL_BIS specificationIdentifier and maps BT-30-1 / BT-32 / BT-33 on Nordic sellers", () => {
+    const noInvoice = buildInvoice({
+      schemaVersion: 1,
+      document: { kind: "invoice", number: "NO-1", issueDate: "2026-10-01", currency: "NOK" },
+      seller: NO_SELLER,
+      buyer: {
+        name: "Kunde AS",
+        countryCode: "NO",
+        city: "Bergen",
+        postCode: "5003",
+        electronicAddress: "974760673",
+        electronicAddressScheme: "0192",
+      },
+      lines: [
+        {
+          quantity: "1",
+          unitCode: "C62",
+          netPrice: "3000.00",
+          itemName: "Tjeneste",
+          taxRateKind: "standard",
+        },
+      ],
+      references: { buyerReference: "PO-NO-1" },
+      taxContext: {
+        sellerCountry: "NO",
+        sellerJurisdiction: { country: "NO", vatArea: "non-EU" },
+        sellerVatId: "NO987654325MVA",
+        buyerCountry: "NO",
+        buyerIsBusiness: true,
+        ossRegistered: false,
+        supplyType: "services",
+      },
+    });
+    expect(noInvoice.invoice.specificationIdentifier).toBe(PEPPOL_BIS_SPECIFICATION_IDENTIFIER);
+    expect(noInvoice.invoice.seller.legalRegistrationIdentifierScheme).toBe("0192");
+    expect(noInvoice.invoice.seller.additionalLegalInformation).toBe("Foretaksregisteret");
+    // DE EUR 250 buyer-street warning must not fire for NO seller.
+    expect(noInvoice.warnings.map((w) => w.code)).not.toContain("buyer-street-missing");
+  });
+
+  it("enforces NO-R-001 VAT-ID and orgnr checks under Peppol BIS", () => {
+    const base: CommerceInvoiceInput = {
+      schemaVersion: 1,
+      document: { kind: "invoice", number: "NO-2", issueDate: "2026-10-01", currency: "NOK" },
+      seller: NO_SELLER,
+      buyer: {
+        name: "Kunde AS",
+        countryCode: "NO",
+        city: "Oslo",
+        postCode: "0150",
+        electronicAddress: "kunde@example.no",
+        electronicAddressScheme: "EM",
+      },
+      lines: [
+        {
+          quantity: "1",
+          unitCode: "C62",
+          netPrice: "100.00",
+          itemName: "Vare",
+          taxRateKind: "standard",
+        },
+      ],
+      references: { buyerReference: "REF-1" },
+      taxContext: {
+        sellerCountry: "NO",
+        sellerVatId: "NO987654325MVA",
+        buyerCountry: "NO",
+        buyerIsBusiness: true,
+        ossRegistered: false,
+        supplyType: "goods",
+      },
+    };
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...NO_SELLER, vatIdentifier: "NO987654321MVA" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...NO_SELLER, legalRegistrationIdentifier: "987654321" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...NO_SELLER, electronicAddress: "987654321" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+  });
+
+  it("requires Danish CVR, defaults legalRegistrationIdentifierScheme to 0184, and validates GLN / VAT-ID", () => {
+    const base: CommerceInvoiceInput = {
+      schemaVersion: 1,
+      document: { kind: "invoice", number: "DK-1", issueDate: "2026-10-01", currency: "DKK" },
+      seller: DK_SELLER,
+      buyer: {
+        name: "Kunde ApS",
+        countryCode: "DK",
+        city: "Aarhus",
+        postCode: "8000",
+        electronicAddress: "4000000000006",
+        electronicAddressScheme: "0088",
+      },
+      lines: [
+        {
+          quantity: "1",
+          unitCode: "C62",
+          netPrice: "100.00",
+          itemName: "Vare",
+          taxRateKind: "standard",
+        },
+      ],
+      references: { buyerReference: "DK-REF-1" },
+      taxContext: {
+        sellerCountry: "DK",
+        sellerVatId: "DK12345674",
+        buyerCountry: "DK",
+        buyerIsBusiness: true,
+        ossRegistered: false,
+        supplyType: "goods",
+      },
+    };
+    expect(buildInvoice(base).invoice.seller.legalRegistrationIdentifierScheme).toBe("0184");
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...DK_SELLER, legalRegistrationIdentifier: undefined } }),
+    ).toThrow(MissingSellerLegalRegistrationError);
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...DK_SELLER, legalRegistrationIdentifier: "12345678" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...DK_SELLER, vatIdentifier: "DK12345678" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({
+        ...base,
+        seller: {
+          ...DK_SELLER,
+          electronicAddress: "4000000000000",
+          electronicAddressScheme: "0088",
+        },
+      }),
+    ).toThrow(InvalidSellerIdentifierError);
+  });
+
+  it("enforces Swedish F-skatt (SE-R-005), orgnr, and VAT-ID checks under Peppol BIS", () => {
+    const base: CommerceInvoiceInput = {
+      schemaVersion: 1,
+      document: { kind: "invoice", number: "SE-1", issueDate: "2026-10-01", currency: "SEK" },
+      seller: SE_SELLER,
+      buyer: {
+        name: "Kund AB",
+        countryCode: "SE",
+        city: "Göteborg",
+        postCode: "41101",
+        electronicAddress: "5560000001",
+        electronicAddressScheme: "0007",
+      },
+      lines: [
+        { quantity: "1", unitCode: "C62", netPrice: "100.00", itemName: "Bok", taxRateKind: "low" },
+      ],
+      references: { buyerReference: "SE-REF-1" },
+      taxContext: {
+        sellerCountry: "SE",
+        sellerVatId: "SE556000000101",
+        buyerCountry: "SE",
+        buyerIsBusiness: true,
+        ossRegistered: false,
+        supplyType: "goods",
+      },
+    };
+    const res = buildInvoice(base);
+    expect(res.invoice.vatBreakdown[0]?.rate).toBe("6");
+    expect(res.invoice.seller.taxRegistrationIdentifier).toBe("Godkänd för F-skatt");
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...SE_SELLER, taxRegistrationIdentifier: undefined } }),
+    ).toThrow(MissingSwedishFSkattError);
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...SE_SELLER, vatIdentifier: "SE556000000201" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...SE_SELLER, electronicAddress: "5560000002" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+  });
+
+  it("refuses Svalbard (NO 9170), Jan Mayen (NO 8099), and SJ as SPECIAL_VAT_TERRITORY, while allowing NO → DE export G", () => {
+    const baseNo: CommerceInvoiceInput = {
+      schemaVersion: 1,
+      document: { kind: "invoice", number: "NO-EXP-1", issueDate: "2026-10-01", currency: "EUR" },
+      seller: NO_SELLER,
+      buyer: {
+        name: "Kunde GmbH",
+        countryCode: "DE",
+        addressLine1: "Straße 1",
+        city: "Berlin",
+        postCode: "10115",
+        electronicAddress: "buyer@example.de",
+        electronicAddressScheme: "EM",
+      },
+      delivery: { deliverToCountryCode: "DE", actualDeliveryDate: "2026-10-01" },
+      lines: [
+        {
+          quantity: "1",
+          unitCode: "C62",
+          netPrice: "100.00",
+          itemName: "Varer",
+          taxRateKind: "standard",
+        },
+      ],
+      references: { buyerReference: "EXP-1" },
+      taxContext: {
+        sellerCountry: "NO",
+        sellerVatId: "NO987654325MVA",
+        buyerCountry: "DE",
+        buyerIsBusiness: true,
+        ossRegistered: false,
+        supplyType: "goods",
+      },
+    };
+    expect(buildInvoice(baseNo).decisions[0]?.categoryCode).toBe("G");
+    expect(() =>
+      buildInvoice({
+        ...baseNo,
+        buyer: { ...baseNo.buyer, countryCode: "NO", postCode: "9170" },
+        delivery: { deliverToCountryCode: "NO", deliverToPostCode: "9170" },
+        taxContext: { ...baseNo.taxContext, buyerCountry: "NO" },
+      }),
+    ).toThrow(expect.objectContaining({ code: "SPECIAL_VAT_TERRITORY" }));
+    expect(() =>
+      buildInvoice({
+        ...baseNo,
+        buyer: { ...baseNo.buyer, countryCode: "SJ", postCode: "9170" },
+        delivery: undefined,
+        taxContext: { ...baseNo.taxContext, buyerCountry: "SJ" },
+      }),
+    ).toThrow(expect.objectContaining({ code: "SPECIAL_VAT_TERRITORY" }));
   });
 });

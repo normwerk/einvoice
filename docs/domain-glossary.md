@@ -744,3 +744,7 @@ integrations` itself states the list "is curated from npm," and its own visible 
 - **In EN 16931 UBL, `PartyLegalEntity/RegistrationName` is mandatory for Seller and Buyer (`BR-06`, `BR-07`), while `TaxRepresentativeParty` uses `PartyName/Name` (`BR-18`).**
   `cac:PartyName` is optional trading name on Seller/Buyer; `BT-27` and `BT-44` live on
   `cac:PartyLegalEntity/cbc:RegistrationName`.
+- **Danish Peppol BIS invoices restrict `PaymentMeansCode` (`DK-R-005`) and require `@schemeID="0184"` on Danish buyer `CompanyID` (`DK-R-017`).**
+  `DK-R-005` rejects `30` (Credit transfer) on Danish supplier invoices, allowing only `1, 10, 31, 42, 48, 49, 50, 58, 59, 93, 97`. `DK-R-017` fails fatally if `AccountingCustomerParty/Party/PartyLegalEntity/CompanyID` (`BT-47`) is present for a `DK` buyer without `schemeID="0184"`.
+- **Swedish Peppol BIS invoices require `"Godkänd för F-skatt"` in `BT-32` (`SE-R-005`) and restrict non-zero VAT rates to `25`, `12`, `6` (`SE-R-006`).**
+  Found via Helger `phive` validation: an SE OSS invoice carrying another EU member state's rate (e.g. `19%`) is rejected under `SE-R-006`.

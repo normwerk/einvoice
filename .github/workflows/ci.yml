@@ -182,6 +182,7 @@ jobs:
       - run: pnpm --filter @normwerk/einvoice-model build
       - run: pnpm --filter @normwerk/einvoice-xml build
       - run: pnpm --filter @normwerk/einvoice-ubl build
+      - run: pnpm --filter @normwerk/einvoice-commerce build
       - run: pnpm --filter @normwerk/einvoice-conformance build
 
       - name: Build validator images
@@ -189,6 +190,7 @@ jobs:
 
       - run: pnpm conformance:ubl-fixtures
       - run: pnpm conformance:roundtrip-ubl
+      - run: pnpm conformance:nordics
 
   # T-060/T-061/T-064/W9 acceptance (plan-v0.1 §9): CommerceInvoiceInput ->
   # buildInvoice -> serializeCii must pass the real KoSIT validator too —

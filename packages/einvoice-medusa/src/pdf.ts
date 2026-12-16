@@ -6,9 +6,17 @@
  * carries a notice saying why, with a code. `basePdf` runs after the number is taken (the PDF shows it), so a
  * refusal here would lose the number; issuing the XML loses nothing.
  */
+import type { EInvoiceProfileName } from "@normwerk/einvoice-commerce" with {
+  "resolution-mode": "import",
+};
 import type { ZugferdProfileName } from "@normwerk/einvoice-pdfa" with {
   "resolution-mode": "import",
 };
+
+/** Maps an `EInvoiceProfileName` to the ZUGFeRD PDF profile name supported by `einvoice-pdfa`. */
+export function zugferdProfileOf(profile: EInvoiceProfileName): ZugferdProfileName {
+  return profile === "XRECHNUNG" ? "XRECHNUNG" : "EN16931";
+}
 
 /** Why a document was issued without its PDF. */
 export type PdfNoticeCode =

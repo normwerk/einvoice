@@ -85,9 +85,12 @@ describe("EinvoiceModuleService", () => {
     );
   });
 
-  it("restates the core's supported seller countries (T-077)", async () => {
+  it("only enables seller countries that are supported by the core (T-077)", async () => {
     const commerce = await import("@normwerk/einvoice-commerce");
-    expect(SUPPORTED_SELLER_COUNTRIES).toEqual(commerce.SUPPORTED_SELLER_COUNTRIES);
+    expect(SUPPORTED_SELLER_COUNTRIES).toEqual(["DE"]);
+    for (const country of SUPPORTED_SELLER_COUNTRIES) {
+      expect(commerce.SUPPORTED_SELLER_COUNTRIES).toContain(country);
+    }
   });
 
   it("rejects a seller without contact at startup — BR-DE-2 would otherwise refuse every order (P-55)", () => {

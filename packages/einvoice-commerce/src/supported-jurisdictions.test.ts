@@ -7,8 +7,8 @@ import {
 } from "./supported-jurisdictions.js";
 
 describe("supported jurisdictions (T-077)", () => {
-  it("supports a seller in Germany only", () => {
-    expect(SUPPORTED_SELLER_COUNTRIES).toEqual(["DE"]);
+  it("supports sellers in Germany, Norway, Denmark, and Sweden", () => {
+    expect(SUPPORTED_SELLER_COUNTRIES).toEqual(["DE", "NO", "DK", "SE"]);
   });
 
   it("serves Germany, the EU/EEA, Switzerland and the UK with EN 16931, and refuses Italy and Poland", () => {
@@ -37,6 +37,10 @@ describe("supported jurisdictions (T-077)", () => {
       ["IT", "22061", "Campione d'Italia"],
       ["GB", "bt1 1aa", "Northern Ireland"],
       ["XI", undefined, "Northern Ireland"],
+      ["NO", "9170", "Svalbard"],
+      ["NO", "9178", "Svalbard"],
+      ["NO", "8099", "Jan Mayen"],
+      ["SJ", undefined, "Svalbard and Jan Mayen"],
     ] as const;
     for (const [country, postCode, name] of cases) {
       expect(specialVatTerritory(country, postCode)?.name, `${country} ${postCode}`).toBe(name);
@@ -60,6 +64,9 @@ describe("supported jurisdictions (T-077)", () => {
       ["GB", "B1 1AA"],
       ["CH", "8238"],
       ["FR", undefined],
+      ["NO", "0150"],
+      ["NO", "9179"],
+      ["NO", "8098"],
     ] as const;
     for (const [country, postCode] of cases) {
       expect(specialVatTerritory(country, postCode), `${country} ${postCode}`).toBeUndefined();

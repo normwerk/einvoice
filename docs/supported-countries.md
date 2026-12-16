@@ -9,24 +9,29 @@ check read, so it cannot claim more than the code accepts.
 
 ## Seller and buyers
 
-The seller is established in Germany: the VAT rules, rates and invoice requirements applied are German. A
-seller established elsewhere stops the plugin at startup (`UNSUPPORTED_SELLER_COUNTRY`).
+`@normwerk/einvoice-commerce` supports sellers established in Germany, Norway, Denmark and Sweden (the Medusa plugin currently
+accepts German sellers only). A seller established elsewhere is refused (`UNSUPPORTED_SELLER_COUNTRY`).
 
-| Seller — tax rules | Buyer                                                                                          | Document                                                                    | Delivery               | Since |
-| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------- | ----- |
-| 🇩🇪 Germany         | 🇩🇪 Business or consumer in Germany                                                             | ZUGFeRD / Factur-X, `EN 16931` profile — or XRechnung 3.0, if you prefer it | File: XML, or PDF/A-3b | 0.1.0 |
-| 🇩🇪 Germany         | 🇩🇪 Public-sector buyer in Germany, with a Leitweg-ID                                           | XRechnung 3.0                                                               | File: XML, or PDF/A-3b | 0.1.0 |
-| 🇩🇪 Germany         | 🇪🇺 Any other EU member state, except Italy and Poland; Iceland, Liechtenstein and Norway (EEA) | ZUGFeRD / Factur-X, `EN 16931` profile                                      | File: XML, or PDF/A-3b | 0.1.0 |
-| 🇩🇪 Germany         | 🇨🇭 🇬🇧 Switzerland and the UK                                                                   | ZUGFeRD / Factur-X, `EN 16931` profile                                      | File: XML, or PDF/A-3b | 0.1.0 |
+| Seller — tax rules | Buyer                                                                                          | Document                                                                    | Delivery                                                               | Since      |
+| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------- |
+| 🇩🇪 Germany         | 🇩🇪 Business or consumer in Germany                                                             | ZUGFeRD / Factur-X, `EN 16931` profile — or XRechnung 3.0, if you prefer it | File: XML, or PDF/A-3b                                                 | 0.1.0      |
+| 🇩🇪 Germany         | 🇩🇪 Public-sector buyer in Germany, with a Leitweg-ID                                           | XRechnung 3.0                                                               | File: XML, or PDF/A-3b                                                 | 0.1.0      |
+| 🇩🇪 Germany         | 🇪🇺 Any other EU member state, except Italy and Poland; Iceland, Liechtenstein and Norway (EEA) | ZUGFeRD / Factur-X, `EN 16931` profile (or Peppol BIS for NO/DK/SE/BE/NL)   | File: XML, or PDF/A-3b                                                 | 0.1.0      |
+| 🇩🇪 Germany         | 🇨🇭 🇬🇧 Switzerland and the UK                                                                   | ZUGFeRD / Factur-X, `EN 16931` profile                                      | File: XML, or PDF/A-3b                                                 | 0.1.0      |
+| 🇳🇴 Norway          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | unreleased |
+| 🇩🇰 Denmark         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | unreleased |
+| 🇸🇪 Sweden          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | unreleased |
 
 **Not supported:** 🇮🇹 Italy (SDI), 🇵🇱 Poland (KSeF) —
 clearance platforms with an XML of their own, which no EN 16931 document can serve; out of scope. A buyer
-anywhere else, and a seller outside Germany, are refused too.
+anywhere else, and a seller outside Germany, Norway, Denmark and Sweden, are refused too.
 
 A buyer in Italy or Poland is refused as `UNSUPPORTED_BUYER_COUNTRY_CLEARANCE`, any other unsupported buyer as
 `UNSUPPORTED_BUYER_COUNTRY`.
 
-Which document a buyer receives, and why: [`tax-semantics.md`](tax-semantics.md).
+Which document a buyer receives, and why: [`tax-semantics.md`](tax-semantics.md) (DE),
+[`tax-semantics-no.md`](tax-semantics-no.md) (NO), [`tax-semantics-dk.md`](tax-semantics-dk.md) (DK),
+[`tax-semantics-se.md`](tax-semantics-se.md) (SE).
 
 ## Territories with a VAT treatment of their own
 
@@ -49,6 +54,9 @@ country its code names.
 | IT           | Livigno                                   | outside the EU VAT area although part of an EU member state                          |
 | IT           | Campione d'Italia                         | outside the EU VAT area although part of an EU member state                          |
 | GB, XI       | Northern Ireland                          | inside the EU VAT area for goods under the Windsor Framework although part of the UK |
+| NO           | Svalbard                                  | outside the Norwegian VAT area (mval. § 1-2)                                         |
+| NO           | Jan Mayen                                 | outside the Norwegian VAT area (mval. § 1-2)                                         |
+| SJ           | Svalbard and Jan Mayen                    | outside the Norwegian VAT area (mval. § 1-2)                                         |
 
 ## Delivery
 

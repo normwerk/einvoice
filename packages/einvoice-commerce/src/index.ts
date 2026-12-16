@@ -32,6 +32,7 @@ export {
   InvalidLeitwegIdError,
   InvalidPaidAmountError,
   InvalidPriceBasisError,
+  InvalidSellerIdentifierError,
   LineAllowanceExceedsLineAmountError,
   MissingBuyerIdentifierForReverseChargeError,
   MissingBuyerVatIdError,
@@ -42,6 +43,8 @@ export {
   MissingElectronicAddressError,
   MissingSellerAddressError,
   MissingSellerContactError,
+  MissingSellerLegalRegistrationError,
+  MissingSwedishFSkattError,
   UnsupportedSchemaVersionError,
   type BuildInvoiceOptions,
 } from "./build-invoice.js";
@@ -70,14 +73,36 @@ export {
 export {
   DE_REDUCED_RATE,
   DE_STANDARD_RATE,
+  DK_STANDARD_RATE,
   EU_MEMBER_STATES,
   MixedSupplyCrossBorderError,
+  NO_LOW_RATE,
+  NO_REDUCED_RATE,
+  NO_STANDARD_RATE,
+  SE_LOW_RATE,
+  SE_REDUCED_RATE,
+  SE_STANDARD_RATE,
   TaxRuleError,
   decideVatCategory,
   resolveLineRate,
 } from "./tax-rules.js";
 
 export { MapVatIdVerifier, StaticVatIdVerifier } from "./vat-id-verifier.js";
+export {
+  MapOrgRegistryVerifier,
+  StaticOrgRegistryVerifier,
+  type OrgRegistryEvidence,
+  type OrgRegistryVerifier,
+} from "./org-registry-verifier.js";
+export {
+  validateDkCvr,
+  validateDkVatId,
+  validateGln,
+  validateNoOrgNumber,
+  validateNoVatId,
+  validateSeOrgNumber,
+  validateSeVatId,
+} from "./identifiers.js";
 
 export {
   DE_VAT_RATE_PERIODS,
@@ -86,6 +111,13 @@ export {
   type GermanVatRatePeriod,
   type NormQuote,
 } from "./de-vat-rates.js";
+export {
+  SE_VAT_RATE_PERIODS,
+  SE_VAT_RATES_FROM,
+  swedishVatRatesOn,
+  type SwedishNormQuote,
+  type SwedishVatRatePeriod,
+} from "./se-vat-rates.js";
 
 export {
   buyerCountrySupport,
@@ -107,6 +139,8 @@ export {
 } from "./numbering.js";
 
 export {
+  EN16931_SPECIFICATION_IDENTIFIER,
+  PEPPOL_BIS_SPECIFICATION_IDENTIFIER,
   selectProfile,
   UnsupportedCountryError,
   type EInvoiceProfileName,

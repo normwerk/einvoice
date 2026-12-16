@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "SE-2026-0004",
+    "issueDate": "2026-10-04",
+    "currency": "SEK"
+  },
+  "seller": {
+    "name": "Exempel AB",
+    "countryCode": "SE",
+    "addressLine1": "Kungsgatan 1",
+    "city": "Stockholm",
+    "postCode": "11143",
+    "vatIdentifier": "SE556000000101",
+    "taxRegistrationIdentifier": "Godkänd för F-skatt",
+    "legalRegistrationIdentifier": "5560000001",
+    "legalRegistrationIdentifierScheme": "0007",
+    "electronicAddress": "5560000001",
+    "electronicAddressScheme": "0007"
+  },
+  "buyer": {
+    "name": "Kunde AS",
+    "countryCode": "NO",
+    "addressLine1": "Storgata 5",
+    "city": "Oslo",
+    "postCode": "0150",
+    "vatIdentifier": "NO974760673MVA",
+    "legalRegistrationIdentifier": "974760673",
+    "electronicAddress": "974760673",
+    "electronicAddressScheme": "0192"
+  },
+  "delivery": {
+    "actualDeliveryDate": "2026-10-04",
+    "deliverToCountryCode": "NO",
+    "deliverToCity": "Oslo",
+    "deliverToPostCode": "0150"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "1",
+      "unitCode": "C62",
+      "netPrice": "4000.00",
+      "itemName": "Exportvaror till Norge"
+    }
+  ],
+  "payment": { "means": "30", "iban": "SE4550000000058398257466" },
+  "references": { "buyerReference": "PO-SE-2026-04" },
+  "taxContext": {
+    "sellerCountry": "SE",
+    "sellerJurisdiction": { "country": "SE", "vatArea": "EU" },
+    "sellerVatId": "SE556000000101",
+    "buyerCountry": "NO",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "goods"
+  }
+}

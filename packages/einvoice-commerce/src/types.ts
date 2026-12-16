@@ -129,7 +129,10 @@ export interface CommerceParty {
   /** BT-36 (seller) / BT-51 (buyer): a second address line. */
   readonly addressLine2?: string | undefined;
   readonly vatIdentifier?: string | undefined;
+  readonly taxRegistrationIdentifier?: string | undefined;
   readonly legalRegistrationIdentifier?: string | undefined;
+  readonly legalRegistrationIdentifierScheme?: string | undefined;
+  readonly additionalLegalInformation?: string | undefined;
   readonly electronicAddress?: string | undefined;
   readonly electronicAddressScheme?: EasCode | undefined;
   /** BG-6. `buildInvoice` requires this on the seller for every document: each one declares the XRechnung
@@ -165,7 +168,7 @@ export interface CommerceLine {
    * in this v0.1 rule table (`docs/tax-semantics.md`). When it's consulted, `buildInvoice` needs this or
    * `chargedVatRate`, and throws rather than guessing a rate for a line that has neither.
    */
-  readonly taxRateKind?: "standard" | "reduced" | undefined;
+  readonly taxRateKind?: "standard" | "reduced" | "low" | undefined;
   /**
    * The VAT rate the shop charged on this line at checkout, as a percentage ("19", "5.5"), when the platform
    * records one. Consulted where `taxRateKind` is: a line is never invoiced at a rate it was not charged at.
@@ -233,6 +236,12 @@ export interface CommerceShipping extends CommerceCharge {
 
 export interface TaxContext {
   readonly sellerCountry: CountryCode;
+  readonly sellerJurisdiction?:
+    | {
+        readonly country: CountryCode;
+        readonly vatArea: "EU" | "non-EU";
+      }
+    | undefined;
   readonly sellerVatId: string;
   readonly buyerCountry: CountryCode;
   readonly buyerVatId?: string | undefined;

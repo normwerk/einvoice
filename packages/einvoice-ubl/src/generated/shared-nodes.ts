@@ -206,7 +206,19 @@ function sellerPartyNode(): PlanNode {
             name: cac("PartyLegalEntity"),
             children: [
               { kind: "value", name: cbc("RegistrationName"), from: "name", bt: "BT-27" },
-              { kind: "value", name: cbc("CompanyID"), from: "legalRegistrationIdentifier", bt: "BT-30" },
+              {
+                kind: "value",
+                name: cbc("CompanyID"),
+                from: "legalRegistrationIdentifier",
+                attributes: [{ name: "schemeID", from: "legalRegistrationIdentifierScheme" }],
+                bt: "BT-30",
+              },
+              {
+                kind: "value",
+                name: cbc("CompanyLegalForm"),
+                from: "additionalLegalInformation",
+                bt: "BT-33",
+              },
             ],
           },
           {

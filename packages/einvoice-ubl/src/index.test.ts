@@ -108,6 +108,8 @@ describe("serializeUbl", () => {
         identifier: "SELLER-01",
         taxRegistrationIdentifier: "12/345/67890",
         legalRegistrationIdentifier: "HRB 99999",
+        legalRegistrationIdentifierScheme: "0002",
+        additionalLegalInformation: "Foretaksregisteret",
       },
       buyer: {
         ...base.buyer,
@@ -122,7 +124,7 @@ describe("serializeUbl", () => {
       "<cac:PartyTaxScheme><cbc:CompanyID>12/345/67890</cbc:CompanyID><cac:TaxScheme><cbc:ID>FC</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>",
     );
     expect(xml).toContain(
-      "<cac:PartyLegalEntity><cbc:RegistrationName>Muster Handels AG</cbc:RegistrationName><cbc:CompanyID>HRB 99999</cbc:CompanyID></cac:PartyLegalEntity>",
+      '<cac:PartyLegalEntity><cbc:RegistrationName>Muster Handels AG</cbc:RegistrationName><cbc:CompanyID schemeID="0002">HRB 99999</cbc:CompanyID><cbc:CompanyLegalForm>Foretaksregisteret</cbc:CompanyLegalForm></cac:PartyLegalEntity>',
     );
     expect(xml).toContain("<cac:TaxRepresentativeParty><cac:PartyName><cbc:Name>");
   });

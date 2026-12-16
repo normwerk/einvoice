@@ -262,6 +262,20 @@ export const terms = [
     source: "BR-CO-26",
   },
   {
+    id: "BT-30-1",
+    name: "Seller legal registration identifier identification scheme identifier",
+    kind: "BT",
+    tsType: "string",
+    required: false,
+    repeats: false,
+    group: "SellerParty",
+    verified: "e-invoice-eu-schema",
+    source:
+      '@e-invoice-eu/core@3.3.0 dist/e-invoice-eu.esm.js: title:"Seller legal registration identifier identification scheme identifier" ' +
+      "on cbc:CompanyID@schemeID under cac:PartyLegalEntity (the '-1' suffix follows BT-34-1's own " +
+      "scheme-qualifier convention, not a separate EN 16931 BT number).",
+  },
+  {
     id: "BT-31",
     name: "Seller VAT identifier",
     kind: "BT",
@@ -282,6 +296,19 @@ export const terms = [
     group: "SellerParty",
     verified: "extraction",
     source: "text near BT-32",
+  },
+  {
+    id: "BT-33",
+    name: "Seller additional legal information",
+    kind: "BT",
+    tsType: "string",
+    required: false,
+    repeats: false,
+    group: "SellerParty",
+    verified: "e-invoice-eu-schema",
+    source:
+      '@e-invoice-eu/core@3.3.0 dist/e-invoice-eu.esm.js: title:"Seller additional legal information" on ' +
+      'cbc:CompanyLegalForm under cac:PartyLegalEntity whose description ends "Business terms: BT-33".',
   },
   {
     id: "BT-40",

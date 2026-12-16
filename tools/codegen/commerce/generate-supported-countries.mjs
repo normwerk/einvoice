@@ -33,6 +33,7 @@ const END = "<!-- supported-countries:end -->";
 
 const COUNTRY_NAMES = {
   DE: "Germany",
+  DK: "Denmark",
   CH: "Switzerland",
   GB: "the UK",
   IS: "Iceland",
@@ -40,6 +41,7 @@ const COUNTRY_NAMES = {
   LI: "Liechtenstein",
   NO: "Norway",
   PL: "Poland",
+  SE: "Sweden",
 };
 const CLEARANCE_PLATFORMS = { IT: "SDI", PL: "KSeF" };
 
@@ -64,10 +66,10 @@ function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-if (SUPPORTED_SELLER_COUNTRIES.length !== 1 || SUPPORTED_SELLER_COUNTRIES[0] !== "DE") {
-  throw new Error(
-    "The seller countries changed: the buyer rows below are written for a seller in Germany. Rewrite them.",
-  );
+for (const code of SUPPORTED_SELLER_COUNTRIES) {
+  if (COUNTRY_NAMES[code] === undefined) {
+    throw new Error(`No name for seller country ${code}: add it to COUNTRY_NAMES.`);
+  }
 }
 for (const code of CLEARANCE_MODEL_COUNTRIES) {
   if (CLEARANCE_PLATFORMS[code] === undefined) {
@@ -76,37 +78,68 @@ for (const code of CLEARANCE_MODEL_COUNTRIES) {
 }
 
 const seller = `${flag("DE")} ${countryName("DE")}`;
+const nordicSellers = SUPPORTED_SELLER_COUNTRIES.filter((c) => c !== "DE");
 const clearance = [...CLEARANCE_MODEL_COUNTRIES].sort();
 const clearanceNames = list(clearance.map(countryName));
 const eea = [...EEA_NON_EU_COUNTRIES].sort().map(countryName);
 const beyond = [...NON_EEA_ACCEPTED_COUNTRIES].sort();
 const beyondNames = list(beyond.map(countryName));
 const hybrid = "ZUGFeRD / Factur-X, `EN 16931` profile";
+const peppol = "Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)";
 const delivery = "File: XML, or PDF/A-3b";
 
 const rows = [
   [
+    seller,
     `${flag("DE")} Business or consumer in Germany`,
     `${hybrid} — or XRechnung 3.0, if you prefer it`,
+    delivery,
+    SUPPORTED_SINCE,
   ],
-  [`${flag("DE")} Public-sector buyer in Germany, with a Leitweg-ID`, "XRechnung 3.0"],
-  [`${flag("EU")} Any other EU member state, except ${clearanceNames}; ${list(eea)} (EEA)`, hybrid],
-  [`${beyond.map(flag).join(" ")} ${capitalize(beyondNames)}`, hybrid],
+  [
+    seller,
+    `${flag("DE")} Public-sector buyer in Germany, with a Leitweg-ID`,
+    "XRechnung 3.0",
+    delivery,
+    SUPPORTED_SINCE,
+  ],
+  [
+    seller,
+    `${flag("EU")} Any other EU member state, except ${clearanceNames}; ${list(eea)} (EEA)`,
+    `${hybrid} (or Peppol BIS for NO/DK/SE/BE/NL)`,
+    delivery,
+    SUPPORTED_SINCE,
+  ],
+  [
+    seller,
+    `${beyond.map(flag).join(" ")} ${capitalize(beyondNames)}`,
+    hybrid,
+    delivery,
+    SUPPORTED_SINCE,
+  ],
+  ...nordicSellers.map((code) => [
+    `${flag(code)} ${countryName(code)}`,
+    `${flag("EU")} Domestic, EU/EEA (except ${clearanceNames}), ${capitalize(beyondNames)}`,
+    peppol,
+    "UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`)",
+    "unreleased",
+  ]),
 ];
 
 const matrix = [
   "| Seller — tax rules | Buyer | Document | Delivery | Since |",
   "| --- | --- | --- | --- | --- |",
   ...rows.map(
-    ([buyer, document]) =>
-      `| ${seller} | ${buyer} | ${document} | ${delivery} | ${SUPPORTED_SINCE} |`,
+    ([s, buyer, document, deliv, since]) =>
+      `| ${s} | ${buyer} | ${document} | ${deliv} | ${since} |`,
   ),
 ].join("\n");
 
+const sellerList = list(SUPPORTED_SELLER_COUNTRIES.map(countryName));
 const notSupported =
   `**Not supported:** ${clearance.map((code) => `${flag(code)} ${countryName(code)} (${CLEARANCE_PLATFORMS[code]})`).join(", ")} —\n` +
   "clearance platforms with an XML of their own, which no EN 16931 document can serve; out of scope. A buyer\n" +
-  "anywhere else, and a seller outside Germany, are refused too.";
+  `anywhere else, and a seller outside ${sellerList}, are refused too.`;
 
 /** The buyers in one line — the npm descriptions carry it. */
 const buyersLine = `Buyers in Germany (B2B, B2C, public sector), the EU/EEA except ${clearanceNames}, ${beyondNames}.`;
@@ -143,8 +176,8 @@ check read, so it cannot claim more than the code accepts.
 
 ## Seller and buyers
 
-The seller is established in Germany: the VAT rules, rates and invoice requirements applied are German. A
-seller established elsewhere stops the plugin at startup (\`UNSUPPORTED_SELLER_COUNTRY\`).
+\`@normwerk/einvoice-commerce\` supports sellers established in ${sellerList} (the Medusa plugin currently
+accepts German sellers only). A seller established elsewhere is refused (\`UNSUPPORTED_SELLER_COUNTRY\`).
 
 ${matrix}
 
@@ -153,7 +186,9 @@ ${notSupported}
 A buyer in ${list(clearance.map(countryName), "or")} is refused as \`UNSUPPORTED_BUYER_COUNTRY_CLEARANCE\`, any other unsupported buyer as
 \`UNSUPPORTED_BUYER_COUNTRY\`.
 
-Which document a buyer receives, and why: [\`tax-semantics.md\`](tax-semantics.md).
+Which document a buyer receives, and why: [\`tax-semantics.md\`](tax-semantics.md) (DE),
+[\`tax-semantics-no.md\`](tax-semantics-no.md) (NO), [\`tax-semantics-dk.md\`](tax-semantics-dk.md) (DK),
+[\`tax-semantics-se.md\`](tax-semantics-se.md) (SE).
 
 ## Territories with a VAT treatment of their own
 

@@ -10,7 +10,7 @@ ARG CONFIG_SHA256=2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221
 
 WORKDIR /opt/kosit
 
-RUN apt-get update \
+RUN apt-get -o Acquire::Retries=5 -o Acquire::http::No-Cache=true update \
   && apt-get install -y --no-install-recommends curl unzip ca-certificates \
   && rm -rf /var/lib/apt/lists/* \
   && curl -fsSL -o validator.jar \

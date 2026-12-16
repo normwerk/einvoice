@@ -19,11 +19,16 @@ const CORE_PACKAGES = [
   "@normwerk/einvoice-cii",
   "@normwerk/einvoice-model",
 ] as const;
-/** The tax rules, Germany's VAT rate periods, the supported countries — in this order. */
+/** The tax rules, VAT rate periods, identifier validators, and supported countries — in this order. */
 const RULE_MODULES = [
   "tax-rules.js",
   "rules/de.js",
+  "rules/no.js",
+  "rules/dk.js",
+  "rules/se.js",
   "de-vat-rates.js",
+  "se-vat-rates.js",
+  "identifiers.js",
   "supported-jurisdictions.js",
 ] as const;
 

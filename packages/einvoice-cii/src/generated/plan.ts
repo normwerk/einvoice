@@ -371,11 +371,20 @@ function sellerPartyNode(): PlanNode {
     children: [
       { kind: "value", name: ram("ID"), from: "identifier", bt: "BT-29" },
       { kind: "value", name: ram("Name"), from: "name", bt: "BT-27" },
+      { kind: "value", name: ram("Description"), from: "additionalLegalInformation", bt: "BT-33" },
       {
         kind: "element",
         name: ram("SpecifiedLegalOrganization"),
-        from: "legalRegistrationIdentifier",
-        children: [{ kind: "value", name: ram("ID"), from: "", bt: "BT-30" }],
+        when: "legalRegistrationIdentifier",
+        children: [
+          {
+            kind: "value",
+            name: ram("ID"),
+            from: "legalRegistrationIdentifier",
+            attributes: [{ name: "schemeID", from: "legalRegistrationIdentifierScheme" }],
+            bt: "BT-30",
+          },
+        ],
       },
       {
         // BG-6 Seller contact — BR-DE-2 requires the group to exist;

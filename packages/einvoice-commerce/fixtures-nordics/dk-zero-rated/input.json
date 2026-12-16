@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "DK-2026-0005",
+    "issueDate": "2026-10-05",
+    "currency": "DKK"
+  },
+  "seller": {
+    "name": "Eksempel ApS",
+    "countryCode": "DK",
+    "addressLine1": "Strøget 1",
+    "city": "København K",
+    "postCode": "1050",
+    "vatIdentifier": "DK12345674",
+    "legalRegistrationIdentifier": "12345674",
+    "electronicAddress": "12345674",
+    "electronicAddressScheme": "0184"
+  },
+  "buyer": {
+    "name": "Kunde ApS",
+    "countryCode": "DK",
+    "addressLine1": "Søndergade 10",
+    "city": "Aarhus C",
+    "postCode": "8000",
+    "electronicAddress": "10000009",
+    "electronicAddressScheme": "0184"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "10",
+      "unitCode": "C62",
+      "netPrice": "35.00",
+      "itemName": "Dagblad (momsloven § 34, stk. 1, nr. 18)"
+    }
+  ],
+  "payment": { "means": "58", "iban": "DK5000400440116243" },
+  "references": { "buyerReference": "PO-DK-2026-05" },
+  "taxContext": {
+    "sellerCountry": "DK",
+    "sellerJurisdiction": { "country": "DK", "vatArea": "EU" },
+    "sellerVatId": "DK12345674",
+    "buyerCountry": "DK",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "goods",
+    "regimeOverride": { "kind": "zero-rated" }
+  }
+}

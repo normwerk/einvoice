@@ -24,6 +24,7 @@
     "conformance:oracle-facturx": "node tools/conformance/oracle-stackforge-facturx.mjs",
     "conformance:pdfa": "node tools/conformance/pdfa-embed-and-validate.mjs",
     "conformance:commerce": "node tools/conformance/build-commerce-fixtures.mjs",
+    "conformance:nordics": "node tools/conformance/validate-nordics.mjs",
     "conformance:tax-matrix": "node tools/conformance/run-tax-matrix.mjs",
     "codegen:model": "node tools/codegen/model/generate.mjs",
     "codegen:cii-mapping": "pnpm --filter @normwerk/einvoice-cii build && node tools/codegen/cii/generate-mapping-reference.mjs",

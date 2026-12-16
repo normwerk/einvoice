@@ -301,6 +301,23 @@ describe("serializeCii", () => {
     expect(serializeCii(withTab, { profile: "en16931-cii" }).xml).toContain("Kunde\tGmbH");
   });
 
+  it("serializes BT-30-1 legalRegistrationIdentifierScheme and BT-33 additionalLegalInformation on SellerTradeParty", () => {
+    const base = loadFixture("de-b2b-standard");
+    const invoice: Invoice = {
+      ...base,
+      seller: {
+        ...base.seller,
+        legalRegistrationIdentifier: "987654325",
+        legalRegistrationIdentifierScheme: "0192",
+        additionalLegalInformation: "Foretaksregisteret",
+      },
+    };
+    const { xml } = serializeCii(invoice, { profile: "en16931-cii" });
+    expect(xml).toContain(
+      '<ram:Name>Musterfirma GmbH</ram:Name><ram:Description>Foretaksregisteret</ram:Description><ram:SpecifiedLegalOrganization><ram:ID schemeID="0192">987654325</ram:ID></ram:SpecifiedLegalOrganization>',
+    );
+  });
+
   it("serializeWithPlan preserves two-argument CII defaults for v0.1 callers", () => {
     const invoice = loadFixture("de-b2b-standard");
     expect(serializeWithPlan(invoicePlan, invoice)).toBe(
