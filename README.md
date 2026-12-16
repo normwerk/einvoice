@@ -2,7 +2,7 @@
 
 MIT-licensed TypeScript core for structured e-invoices ([EN 16931](https://en.wikipedia.org/wiki/CEN/TC_434)), with a thin adapter for [Medusa](https://medusajs.com/) v2: a store run by a German seller issues an XRechnung or ZUGFeRD / Factur-X invoice when an order is fulfilled, and a credit note when it is refunded or cancelled. An adapter for [Vendure](https://www.vendure.io/) is planned.
 
-**Status: v0.1.0, released 2026-10-24.** Everything under [What it covers](#what-it-covers) is on npm as `@normwerk/*`, each package with npm provenance; the conformance report for the release is attached to the [GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.1.0). See [`docs/README.md`](docs/README.md) for the documentation index; the documentation of the released version is published at [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
+**Status: v0.1.1, released 2026-12-16.** Everything under [What it covers](#what-it-covers) is on npm as `@normwerk/*`, each package with npm provenance; the conformance report for the release is attached to the [GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.1.1). See [`docs/README.md`](docs/README.md) for the documentation index; the documentation of the released version is published at [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
 
 ## Contents
 

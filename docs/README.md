@@ -5,8 +5,8 @@ and §12.
 
 ## Status
 
-v0.1.0 was released on 2026-10-24: the Medusa plugin and the core packages are on npm as `@normwerk/*`
-([GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.1.0), with the conformance report run
+v0.1.1 was released on 2026-12-16 (initial release v0.1.0 on 2026-10-24): the Medusa plugin and the core packages are on npm as `@normwerk/*`
+([GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.1.1), with the conformance report run
 against the tag). The documentation of the released version is published at
 [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
 

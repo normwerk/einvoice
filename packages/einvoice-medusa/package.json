@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-medusa",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "German e-invoices for Medusa v2: XRechnung 3.0, ZUGFeRD / Factur-X (EN 16931) for a seller in Germany, issued on fulfillment and credited on refund. Buyers in Germany (B2B, B2C, public sector), the EU/EEA except Italy and Poland, Switzerland and the UK.",
   "author": "normwerk",
   "license": "MIT",
