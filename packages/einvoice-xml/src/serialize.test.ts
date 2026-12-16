@@ -234,7 +234,14 @@ describe("serializeWithPlan", () => {
           from: "header",
           when: "id",
           attributes: [{ name: "lang", from: "lang" }],
-          children: [{ kind: "value", name: { local: "ID" }, from: "id" }],
+          children: [
+            {
+              kind: "value",
+              name: { local: "ID" },
+              from: "id",
+              attributes: [{ name: "currencyID", fromRoot: "currencyCode" }],
+            },
+          ],
         },
         {
           kind: "repeat",
@@ -254,6 +261,7 @@ describe("serializeWithPlan", () => {
 
     const paths = planPaths(plan);
     expect([...paths].sort()).toEqual([
+      "currencyCode",
       "header.id",
       "header.lang",
       "lines[].name",
@@ -262,6 +270,7 @@ describe("serializeWithPlan", () => {
     ]);
 
     const unmapped = unmappedPaths(plan, {
+      currencyCode: "EUR",
       header: { id: "1", lang: "en", extra: "dropped" },
       lines: [
         { pos: 1, name: "Item", secret: 42 },
@@ -273,6 +282,93 @@ describe("serializeWithPlan", () => {
       extraTop: "nope",
     });
     expect(unmapped).toEqual(["extraTop", "header.extra", "lines[].secret"]);
+  });
+
+  it("resolves attribute fromRoot against the root data object regardless of descended context", () => {
+    const plan: PlanNode = {
+      kind: "element",
+      name: { local: "Invoice" },
+      children: [
+        {
+          kind: "element",
+          name: { local: "Totals" },
+          from: "totals",
+          children: [
+            {
+              kind: "value",
+              name: { local: "PayableAmount" },
+              from: "due",
+              attributes: [{ name: "currencyID", fromRoot: "currencyCode" }],
+            },
+          ],
+        },
+        {
+          kind: "repeat",
+          name: { local: "Line" },
+          from: "lines",
+          children: [
+            {
+              kind: "value",
+              name: { local: "Amount" },
+              from: "net",
+              attributes: [{ name: "currencyID", fromRoot: "currencyCode" }],
+            },
+          ],
+        },
+      ],
+    };
+    const xml = serializeWithPlan(
+      plan,
+      {
+        currencyCode: "EUR",
+        totals: { due: "119.00" },
+        lines: [{ net: "100.00" }],
+      },
+      { namespaces: {} },
+    );
+    expect(xml).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?><Invoice><Totals><PayableAmount currencyID="EUR">119.00</PayableAmount></Totals><Line><Amount currencyID="EUR">100.00</Amount></Line></Invoice>',
+    );
+  });
+
+  it("omits empty elements when omitEmptyElements is true unless required is true or childless leaf has attributes", () => {
+    const plan: PlanNode = {
+      kind: "element",
+      name: { local: "Root" },
+      children: [
+        { kind: "element", name: { local: "EmptyLeaf" } },
+        { kind: "element", name: { local: "RequiredEmpty" }, required: true },
+        {
+          kind: "element",
+          name: { local: "LeafWithAttr" },
+          attributes: [{ name: "flag", literal: "yes" }],
+        },
+        {
+          kind: "element",
+          name: { local: "EmptyContainer" },
+          children: [{ kind: "value", name: { local: "Opt" }, from: "missing" }],
+        },
+        {
+          kind: "element",
+          name: { local: "RequiredContainer" },
+          required: true,
+          children: [{ kind: "value", name: { local: "Opt" }, from: "missing" }],
+        },
+        {
+          kind: "repeat",
+          name: { local: "Item" },
+          from: "items",
+          children: [{ kind: "value", name: { local: "Opt" }, from: "val" }],
+        },
+      ],
+    };
+    const data = { items: [{}, { val: "ok" }] };
+    expect(serializeWithPlan(plan, data, { namespaces: {}, omitEmptyElements: false })).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?><Root><EmptyLeaf/><RequiredEmpty/><LeafWithAttr flag="yes"/><EmptyContainer/><RequiredContainer/><Item/><Item><Opt>ok</Opt></Item></Root>',
+    );
+    expect(serializeWithPlan(plan, data, { namespaces: {}, omitEmptyElements: true })).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?><Root><RequiredEmpty/><LeafWithAttr flag="yes"/><RequiredContainer/><Item><Opt>ok</Opt></Item></Root>',
+    );
   });
 
   describe("XML 1.0 character validation", () => {

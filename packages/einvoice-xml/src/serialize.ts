@@ -11,6 +11,12 @@ import type { AttributeNode, PlanNode, QName, ValueFormat } from "./plan-types.j
 
 export interface SerializePlanOptions {
   readonly namespaces: Readonly<Record<string, string>>;
+  /**
+   * When `true`, omits empty elements rather than emitting `<tag/>` (unless the `ElementNode` sets
+   * `required: true`, or a childless leaf element carries attributes). Default `false` to preserve CII
+   * output byte-for-byte.
+   */
+  readonly omitEmptyElements?: boolean | undefined;
 }
 
 export class UnrepresentableCharacterError extends EinvoiceError<XmlErrorCode> {
@@ -94,6 +100,7 @@ function formatValue(raw: unknown, format: ValueFormat | undefined): string {
 function renderAttributes(
   attrs: readonly AttributeNode[] | undefined,
   context: unknown,
+  rootData: unknown,
   element: string,
 ): string {
   if (!attrs || attrs.length === 0) return "";
@@ -102,19 +109,30 @@ function renderAttributes(
     // `attr.from` can legitimately be "" (self-reference, see `resolve` above) —
     // an empty string is falsy in JS, so check `!== undefined`, not truthiness.
     const value =
-      attr.literal ?? (attr.from !== undefined ? resolve(context, attr.from) : undefined);
+      attr.literal ??
+      (attr.fromRoot !== undefined
+        ? resolve(rootData, attr.fromRoot)
+        : attr.from !== undefined
+          ? resolve(context, attr.from)
+          : undefined);
     if (value === undefined || value === null) continue;
     parts.push(` ${attr.name}="${escapeAttr(String(value), `${element}/@${attr.name}`)}"`);
   }
   return parts.join("");
 }
 
-function renderNode(node: PlanNode, context: unknown, out: string[]): void {
+function renderNode(
+  node: PlanNode,
+  context: unknown,
+  rootData: unknown,
+  omitEmpty: boolean,
+  out: string[],
+): void {
   if (node.kind === "value") {
     const raw = node.literal ?? (node.from !== undefined ? resolve(context, node.from) : undefined);
     if (raw === undefined || raw === null || raw === "") return;
     const tag = qname(node.name);
-    const attrs = renderAttributes(node.attributes, context, tag);
+    const attrs = renderAttributes(node.attributes, context, rootData, tag);
     out.push(`<${tag}${attrs}>${escapeText(formatValue(raw, node.format), tag)}</${tag}>`);
     return;
   }
@@ -127,14 +145,16 @@ function renderNode(node: PlanNode, context: unknown, out: string[]): void {
       if (gate === undefined || gate === null || gate === "") return;
     }
     const tag = qname(node.name);
-    const attrs = renderAttributes(node.attributes, childContext, tag);
+    const attrs = renderAttributes(node.attributes, childContext, rootData, tag);
     if (!node.children || node.children.length === 0) {
+      if (omitEmpty && node.required !== true && attrs === "") return;
       out.push(`<${tag}${attrs}/>`);
       return;
     }
     const inner: string[] = [];
-    for (const child of node.children) renderNode(child, childContext, inner);
+    for (const child of node.children) renderNode(child, childContext, rootData, omitEmpty, inner);
     if (inner.length === 0) {
+      if (omitEmpty && node.required !== true) return;
       out.push(`<${tag}${attrs}/>`);
       return;
     }
@@ -148,10 +168,11 @@ function renderNode(node: PlanNode, context: unknown, out: string[]): void {
   const effectiveItems = node.firstOnly ? items.slice(0, 1) : items;
   for (const item of effectiveItems) {
     const tag = qname(node.name);
-    const attrs = renderAttributes(node.attributes, item, tag);
+    const attrs = renderAttributes(node.attributes, item, rootData, tag);
     const inner: string[] = [];
-    for (const child of node.children) renderNode(child, item, inner);
+    for (const child of node.children) renderNode(child, item, rootData, omitEmpty, inner);
     if (inner.length === 0) {
+      if (omitEmpty) continue;
       out.push(`<${tag}${attrs}/>`);
     } else {
       out.push(`<${tag}${attrs}>`, ...inner, `</${tag}>`);
@@ -171,6 +192,7 @@ export function serializeWithPlan(
   options: SerializePlanOptions,
 ): string {
   if (root.kind !== "element") throw new Error("root plan node must be an element");
+  const omitEmpty = options.omitEmptyElements === true;
   const tag = qname(root.name);
   const nsDecls = Object.entries(options.namespaces)
     .map(([prefix, uri]) =>
@@ -179,9 +201,9 @@ export function serializeWithPlan(
         : ` xmlns:${prefix}="${escapeAttr(uri, tag)}"`,
     )
     .join("");
-  const attrs = renderAttributes(root.attributes, data, tag);
+  const attrs = renderAttributes(root.attributes, data, data, tag);
   const inner: string[] = [];
-  for (const child of root.children ?? []) renderNode(child, data, inner);
+  for (const child of root.children ?? []) renderNode(child, data, data, omitEmpty, inner);
   return `<?xml version="1.0" encoding="UTF-8"?><${tag}${nsDecls}${attrs}>${inner.join("")}</${tag}>`;
 }
 
@@ -195,7 +217,8 @@ export function planPaths(root: PlanNode): ReadonlySet<string> {
   const paths = new Set<string>();
   const visitAttributes = (attrs: readonly AttributeNode[] | undefined, base: string): void => {
     for (const attr of attrs ?? []) {
-      if (attr.from !== undefined) paths.add(joinPath(base, attr.from));
+      if (attr.fromRoot !== undefined) paths.add(attr.fromRoot);
+      else if (attr.from !== undefined) paths.add(joinPath(base, attr.from));
     }
   };
   const visit = (node: PlanNode, base: string): void => {

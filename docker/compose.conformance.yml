@@ -4,6 +4,7 @@
 #   docker compose -f docker/compose.conformance.yml run --rm kosit -h /data/<file>.xml
 #   docker compose -f docker/compose.conformance.yml run --rm mustang --action validate --source /data/<file>
 #   docker compose -f docker/compose.conformance.yml run --rm verapdf --flavour 3b --format json /data/<file>.pdf
+#   docker compose -f docker/compose.conformance.yml run --rm phive /data/<file>.xml
 #
 # `pnpm conformance validate <file>` (packages/einvoice-conformance) wraps
 # these and produces one unified machine-readable report.
@@ -26,5 +27,12 @@ services:
     build:
       context: ./verapdf
     image: einvoice-conformance-verapdf:local
+    volumes:
+      - ${EINVOICE_CONFORMANCE_DATA:-../fixtures}:/data
+
+  phive:
+    build:
+      context: ./phive
+    image: einvoice-conformance-phive:local
     volumes:
       - ${EINVOICE_CONFORMANCE_DATA:-../fixtures}:/data

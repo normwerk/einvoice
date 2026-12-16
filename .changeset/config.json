@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@normwerk/einvoice-ubl", "@normwerk/einvoice-e2e"]
+  "ignore": ["@normwerk/einvoice-e2e"]
 }

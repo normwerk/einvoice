@@ -732,3 +732,15 @@ integrations` itself states the list "is curated from npm," and its own visible 
   (`CHARGED_TOTALS_MISSING`); an exchange's or claim's outbound shipping joins the order's shipping methods,
   so the first invoice read later carries it; a `regime_override` withdrawn after the invoice refuses it
   (`VAT_ID_UNVERIFIED`). The dry run leaves such an invoice not assessed.
+- **UBL `ItemType` places `OriginCountry` before `CommodityClassification`, the reverse of CII.** In
+  `UBL-CommonAggregateComponents-2.1.xsd`, `cac:OriginCountry` (BT-159) precedes
+  `cac:CommodityClassification` (BT-158), whereas CII `TradeProductType` puts
+  `ram:DesignatedProductClassification` before `ram:OriginTradeCountry`. Similarly, UBL
+  `AllowanceChargeType` puts `cbc:MultiplierFactorNumeric` before `cbc:Amount` and `cbc:BaseAmount`.
+- **Peppol BIS Billing 3.0 rejects EAS scheme `EM` (`PEPPOL-EN16931-CL008`) and empty elements (`PEPPOL-EN16931-R008`).**
+  XRechnung CII/UBL accepts `schemeID="EM"` on `EndpointID` / `URIID`, whereas Peppol BIS 3.0 requires a
+  registered Peppol EAS scheme (such as `9930` for DE VAT, `9957` for FR VAT, `0204` for Leitweg-ID, or
+  `0088` for GS1 GLN) and rejects any empty self-closing XML element.
+- **In EN 16931 UBL, `PartyLegalEntity/RegistrationName` is mandatory for Seller and Buyer (`BR-06`, `BR-07`), while `TaxRepresentativeParty` uses `PartyName/Name` (`BR-18`).**
+  `cac:PartyName` is optional trading name on Seller/Buyer; `BT-27` and `BT-44` live on
+  `cac:PartyLegalEntity/cbc:RegistrationName`.

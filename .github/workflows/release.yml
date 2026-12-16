@@ -74,7 +74,7 @@ jobs:
       # Every conformance level against the tagged commit, before anything is published: a red level fails
       # this step, so nothing reaches npm; the report it writes is attached to the GitHub release below.
       - name: Build validator images
-        run: docker compose -f docker/compose.conformance.yml build kosit mustang verapdf
+        run: docker compose -f docker/compose.conformance.yml build kosit mustang verapdf phive
       - name: Conformance report
         run: node tools/conformance/release-report.mjs conformance-report.md
 

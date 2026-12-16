@@ -19,7 +19,12 @@ const LEVELS = [
   {
     script: "conformance:fixtures",
     level: "L1+L2",
-    what: "Fixtures through KoSIT (XSD + Schematron)",
+    what: "CII fixtures through KoSIT (XSD + Schematron)",
+  },
+  {
+    script: "conformance:ubl-fixtures",
+    level: "L1+L2",
+    what: "UBL fixtures through KoSIT (XRechnung 3.0 UBL) and phive (Peppol BIS Billing 3.0)",
   },
   { script: "conformance:commerce", level: "L1+L2", what: "`buildInvoice` fixtures through KoSIT" },
   {
@@ -31,7 +36,12 @@ const LEVELS = [
   {
     script: "conformance:oracle-eu",
     level: "L4",
-    what: "Differential against `@e-invoice-eu/core`, every difference classified",
+    what: "CII differential against `@e-invoice-eu/core`, every difference classified",
+  },
+  {
+    script: "conformance:oracle-eu-ubl",
+    level: "L4",
+    what: "UBL differential against `@e-invoice-eu/core`, every difference classified",
   },
   {
     script: "conformance:oracle-facturx",
@@ -41,7 +51,12 @@ const LEVELS = [
   {
     script: "conformance:roundtrip",
     level: "L5",
-    what: "Mustang reads the XML back; totals and key terms compared with the model",
+    what: "Mustang reads the CII XML back; totals and key terms compared with the model",
+  },
+  {
+    script: "conformance:roundtrip-ubl",
+    level: "L5",
+    what: "ph-ubl21 reads the UBL XML back; totals, key terms, and arithmetic verified",
   },
 ];
 

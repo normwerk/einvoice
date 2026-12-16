@@ -140,16 +140,16 @@ responsible for your invoices. Provided "as is" under the MIT licence.
 
 ## Packages
 
-| Package                          | Purpose                                                            |
-| -------------------------------- | ------------------------------------------------------------------ |
-| `@normwerk/einvoice-model`       | Generated EN 16931 types, code lists, JSON Schema                  |
-| `@normwerk/einvoice-xml`         | Deterministic XML serialization plan engine for EN 16931           |
-| `@normwerk/einvoice-cii`         | UN/CEFACT CII D16B serializer and profiles (XRechnung, ZUGFeRD)    |
-| `@normwerk/einvoice-pdfa`        | PDF/A-3b assembly with an embedded invoice XML                     |
-| `@normwerk/einvoice-commerce`    | Order/refund → EN 16931 tax semantics (platform-agnostic)          |
-| `@normwerk/einvoice-medusa`      | Medusa v2 adapter                                                  |
-| `@normwerk/einvoice-conformance` | Dev tooling: runs official validators against fixtures             |
-| `@normwerk/einvoice-ubl`         | OASIS UBL 2.1 serializer — a scaffold, planned for a later release |
+| Package                          | Purpose                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `@normwerk/einvoice-model`       | Generated EN 16931 types, code lists, JSON Schema                                 |
+| `@normwerk/einvoice-xml`         | Deterministic XML serialization plan engine for EN 16931                          |
+| `@normwerk/einvoice-cii`         | UN/CEFACT CII D16B serializer and profiles (XRechnung, ZUGFeRD)                   |
+| `@normwerk/einvoice-pdfa`        | PDF/A-3b assembly with an embedded invoice XML                                    |
+| `@normwerk/einvoice-commerce`    | Order/refund → EN 16931 tax semantics (platform-agnostic)                         |
+| `@normwerk/einvoice-medusa`      | Medusa v2 adapter                                                                 |
+| `@normwerk/einvoice-conformance` | Dev tooling: runs official validators against fixtures                            |
+| `@normwerk/einvoice-ubl`         | OASIS UBL 2.1 serializer and profiles (Peppol BIS Billing 3.0, XRechnung 3.0 UBL) |
 
 Of the Medusa plugin, semantic versioning covers only its
 [documented interface](packages/einvoice-medusa/README.md#versioning) — options, events, routes, admin

@@ -20,6 +20,8 @@ export interface AttributeNode {
   readonly name: string;
   /** Read from the current context, OR: */
   readonly from?: string;
+  /** Read from the root data object regardless of current descended context (e.g. `currencyCode` on nested amounts). */
+  readonly fromRoot?: string | undefined;
   /** ...a fixed value, e.g. unitCode's constant, or the currencyID literal. */
   readonly literal?: string;
 }
@@ -43,6 +45,10 @@ export interface ElementNode {
    * `<…/>` whenever its data was absent, which BR-57/BR-62/BR-63 reject.
    */
   readonly when?: string;
+  /**
+   * When `true`, emits `<tag/>` even if `omitEmptyElements` is enabled on `SerializePlanOptions`.
+   */
+  readonly required?: boolean | undefined;
   readonly attributes?: readonly AttributeNode[];
   readonly children?: readonly PlanNode[];
 }

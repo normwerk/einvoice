@@ -67,6 +67,10 @@ jobs:
       - name: L4 oracle report is up to date
         run: git diff --exit-code -- docs/l4-oracle-eu-report.md
 
+      - run: pnpm conformance:oracle-eu-ubl
+      - name: L4 UBL oracle report is up to date
+        run: git diff --exit-code -- docs/l4-oracle-eu-ubl-report.md
+
       # T-042/W7: second L4 differential oracle, @stackforge-eu/factur-x (a
       # different real third-party generator, devDependency only —
       # M-005/D-17). Same gate as T-041: fails only on a genuinely new diff
@@ -157,6 +161,34 @@ jobs:
       # L5 round-trip (T-043): an independent implementation (Mustang, not
       # KoSIT) re-derives totals from the line items and agrees.
       - run: pnpm conformance:roundtrip
+
+  # T-080/T-081/T-082: UBL 2.1 conformance gate — all 14 fixtures serialized
+  # as XRechnung 3.0 UBL through KoSIT and as Peppol BIS Billing 3.0 through
+  # Helger phive (L1+L2), plus L5 round-trip parsing through ph-ubl21 and
+  # independent arithmetic recomputation.
+  conformance-ubl:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @normwerk/einvoice-model build
+      - run: pnpm --filter @normwerk/einvoice-xml build
+      - run: pnpm --filter @normwerk/einvoice-ubl build
+      - run: pnpm --filter @normwerk/einvoice-conformance build
+
+      - name: Build validator images
+        run: docker compose -f docker/compose.conformance.yml build kosit phive
+
+      - run: pnpm conformance:ubl-fixtures
+      - run: pnpm conformance:roundtrip-ubl
 
   # T-060/T-061/T-064/W9 acceptance (plan-v0.1 §9): CommerceInvoiceInput ->
   # buildInvoice -> serializeCii must pass the real KoSIT validator too —

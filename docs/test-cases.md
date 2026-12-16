@@ -78,7 +78,14 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
 - `src/vat-id-verifier.test.ts` — `StaticVatIdVerifier` (the three real VIES outcomes: valid, invalid,
   service unavailable) and `MapVatIdVerifier`.
 
-### `einvoice-cii` (21 tests)
+### `einvoice-xml` (16 tests)
+
+- `src/serialize.test.ts` — `serializeWithPlan`, `planPaths`, and `unmappedPaths`: prefixed and default
+  namespaces, `date-cii`/`date-iso`/`amount`/`text`/`literal` formats, `from: ""` self-references,
+  `fromRoot` root-level attribute resolution, `when` gates, `omitEmptyElements` (`true` vs. `false` and
+  `required: true`), `repeat` (`firstOnly`), and XML 1.0 character validation (`UnrepresentableCharacterError`).
+
+### `einvoice-cii` (22 tests)
 
 - `src/index.test.ts` — `serializeCii`: the serialization plan (`src/generated/plan.ts`, written by hand in
   generated style — there is no generator for it yet) producing the expected CII elements for the
@@ -258,11 +265,14 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   the checks, logged by the error's class, and a credit note retried by redelivering its refund or cancellation — issued, refused again,
   or nothing left to credit.
 
-### `einvoice-conformance` (16 tests) / `einvoice-ubl` (1 test)
+### `einvoice-conformance` (21 tests) / `einvoice-ubl` (13 tests)
 
 - `einvoice-conformance/src/kosit-report.test.ts` — `parseKositReport`: real KoSIT XML report parsing,
   including the `BR-DE-TMP-32`-is-informational-not-a-failure distinction
   (`docs/domain-glossary.md`). `src/index.test.ts` is a scaffold smoke test.
+- `einvoice-conformance/src/phive-report.test.ts` — `parsePhiveReport` and `detectXmlValidator`: parsing
+  JSON output from `docker/phive` (with SLF4J stderr tolerance and rule error extraction) and routing
+  Peppol BIS Billing 3.0 XML vs. XRechnung / CII XML.
 - `einvoice-conformance/src/dry-run/markdown.test.ts` — the dry-run report: "writes the example report as
   JSON" and "renders the example report as Markdown" (golden files `src/dry-run/__fixtures__/example-report.json`
   and `.md`, rewritten by `vitest -u`); "says the documents were not validated when the validators did not
@@ -272,8 +282,13 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   with its rule ids; Mustang's errors and warnings by rule id, never by text, notices ignored; each verdict
   put on the document KoSIT and Mustang saw, a document whose XML is missing left not validated, a validator
   failing on one a tool error, a refusal untouched, KoSIT started once for all of them.
-- `einvoice-ubl/src/index.test.ts` — scaffold smoke test only; UBL serialization itself is v0.2 scope,
-  not yet implemented.
+- `einvoice-ubl/src/index.test.ts` — `serializeUbl`: deterministic UBL 2.1 `Invoice` (`380`) and
+  `CreditNote` (`381`) serialization, ISO dates, root `currencyCode` propagation via `fromRoot`, no empty
+  elements (`omitEmptyElements: true`), `PartyTaxScheme` (`VAT` and `FC`), `TaxRepresentativeParty`,
+  document/line allowances and charges in UBL `AllowanceChargeType` order, `OriginCountry` before
+  `CommodityClassification`, unmapped fields refusal (`UnmappedUblFieldsError`), XML 1.0 surrogate/control
+  rejection (`UnrepresentableCharacterError`), and profile `buyerReference` requirements
+  (`InvalidUblProfileRequirementError`).
 
 ## Tooling tests (`node:test`, not part of any package)
 
@@ -307,12 +322,15 @@ completeness since it's as much a "test suite" as the vitest ones above, just on
 | Level | What                                                                                                                                                                                                                                                                                       | Command                           | Fixtures                                                                                           |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------- |
 | L1+L2 | Real KoSIT Validator (XSD + Schematron, incl. `BR-DE-*`)                                                                                                                                                                                                                                   | `pnpm conformance:fixtures`       | 14/14, `fixtures/`                                                                                 |
+| L1+L2 | UBL 2.1 through real KoSIT Validator (`xrechnung-3.0-ubl`) and Helger `phive` (`peppol-bis-3.0`)                                                                                                                                                                                           | `pnpm conformance:ubl-fixtures`   | 28/28 (14 KoSIT + 14 `phive`), `fixtures/`                                                         |
 | L1+L2 | Same, for `CommerceInvoiceInput` → `buildInvoice` → `serializeCii` (not just hand-built `Invoice`s)                                                                                                                                                                                        | `pnpm conformance:commerce`       | 8/8, `packages/einvoice-commerce/fixtures/`                                                        |
 | L1+L2 | Same, starting from a synthetic Medusa order through the real adapter; 3× per run for determinism                                                                                                                                                                                          | `pnpm conformance:tax-matrix`     | 22/22 (cells with a validated build-axis outcome), `packages/einvoice-medusa/fixtures/tax-matrix/` |
 | L3    | Real veraPDF `--flavour 3b` + Mustang `validate` (PDF/A-3b, XMP conformance), both ZUGFeRD profiles                                                                                                                                                                                        | `pnpm conformance:pdfa`           | 28/28 (14 fixtures × `XRECHNUNG`, `EN16931`)                                                       |
-| L4    | Differential oracle vs. `@e-invoice-eu/core`                                                                                                                                                                                                                                               | `pnpm conformance:oracle-eu`      | 14 (2 byte-identical, 12 classified, 0 unreviewed)                                                 |
+| L4    | Differential oracle vs. `@e-invoice-eu/core` (CII)                                                                                                                                                                                                                                         | `pnpm conformance:oracle-eu`      | 14 (2 byte-identical, 12 classified, 0 unreviewed)                                                 |
+| L4    | Differential oracle vs. `@e-invoice-eu/core` (UBL)                                                                                                                                                                                                                                         | `pnpm conformance:oracle-eu-ubl`  | 14 (14 byte-identical, 0 unreviewed)                                                               |
 | L4    | Differential oracle vs. `@stackforge-eu/factur-x`                                                                                                                                                                                                                                          | `pnpm conformance:oracle-facturx` | 14 (2 byte-identical, 11 classified, 1 unmappable, 0 unreviewed)                                   |
 | L5    | Mustang (a second, independent implementation) validates each fixture's CII XML with its arithmetic check, then parses it into its own model and writes it out as UBL; the totals, VAT breakdown and each line's quantity and net amount in that UBL are compared with the fixture's model | `pnpm conformance:roundtrip`      | 14/14                                                                                              |
+| L5    | `ph-ubl21` (`docker/phive` `--extract`) parses each fixture's UBL XML via OASIS UBL 2.1 JAXB; totals, VAT breakdown, lines, and independent arithmetic recomputation are verified against the model                                                                                        | `pnpm conformance:roundtrip-ubl`  | 14/14                                                                                              |
 
 `AGENTS.md` §8 governs what each level actually proves and what it's forbidden to claim — none of the above
 is ever asserted from memory of a previous run; every task that touches serialization re-runs the relevant
@@ -375,12 +393,12 @@ Spanish one 21%.
 
 ## CI wiring
 
-`.github/workflows/ci.yml` runs, across six jobs: typecheck, lint, the full vitest suite with its coverage
+`.github/workflows/ci.yml` runs, across seven jobs: typecheck, lint, the full vitest suite with its coverage
 floors, the `node --test` tooling suite, `pnpm license-scan`, three codegen gates that must give a zero diff
 on a clean tree (`einvoice-model`, `einvoice-pdfa`'s ICC profile and fonts, and the whole `pnpm codegen`,
-which includes the mapping reference and the supported-countries page), two L4-oracle-report-is-up-to-date
-checks, a Docker smoke test against a vendored KoSIT test document, and the four fixture-based conformance
-jobs above (`conformance-fixtures`, `conformance-commerce`, `conformance-tax-matrix`, `conformance-pdfa`).
+which includes the mapping reference and the supported-countries page), three L4-oracle-report-is-up-to-date
+checks, a Docker smoke test against a vendored KoSIT test document, and the five fixture-based conformance
+jobs above (`conformance-fixtures`, `conformance-ubl`, `conformance-commerce`, `conformance-tax-matrix`, `conformance-pdfa`).
 Every job listed here has also been run and passed locally, on the same commands CI itself invokes, not
 merely written and assumed correct.
 

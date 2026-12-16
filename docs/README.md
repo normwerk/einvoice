@@ -36,14 +36,17 @@ appear next to that number in the source.
 
 ## Conformance validators
 
-`docker/` holds the Docker setup for the official validators (KoSIT Validator for XRechnung, Mustang for
-ZUGFeRD/Factur-X, veraPDF for PDF/A-3b), pinned by digest/hash in `docker/images.lock`
-(`AGENTS.md` §7). Build once, then validate a file:
+`docker/` holds the Docker setup for the official validators (KoSIT Validator for XRechnung CII/UBL,
+Helger `phive` for Peppol BIS Billing 3.0, Mustang for ZUGFeRD/Factur-X, veraPDF for PDF/A-3b), pinned
+by digest/hash in `docker/images.lock` (`AGENTS.md` §7). Build once, then validate a file:
 
 ```bash
 docker compose -f docker/compose.conformance.yml build
-pnpm conformance validate <file.xml|file.pdf>
+pnpm conformance validate [--validator kosit|phive] <file.xml|file.pdf>
 ```
+
+Without `--validator`, XML files carrying the Peppol BIS Billing 3.0 customization ID route to `phive`,
+and XRechnung / CII XML files route to `kosit`.
 
 This is the single-file entry point: one file in, one machine-readable JSON report out. The full suite —
 all conformance levels (`AGENTS.md` §8), all fixtures, differential oracles — is `einvoice-conformance`'s
@@ -84,7 +87,7 @@ Cross-referenced with [`docs/tax-semantics.md`](tax-semantics.md).
 - [`docs/manual-testing.md`](manual-testing.md) — scenarios that cannot be automated.
 - [`docs/e2e.md`](e2e.md) — `pnpm e2e`: a real Medusa v2 store, installed from a disposable registry, run
   through a real order and checked against the real conformance validators.
-- [`docs/adr/`](adr/README.md) — architecture decision records (ADR-001…005).
+- [`docs/adr/`](adr/README.md) — architecture decision records (ADR-001…006).
 - `docs/features/<feature>.md` — per-feature docs, added as features ship.
   - [`docs/features/einvoice-medusa.md`](features/einvoice-medusa.md) — File Module storage, the admin
     "E-Invoices" widget, the Store API download endpoint, an invoice per fulfillment, and the events and

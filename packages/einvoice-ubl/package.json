@@ -1,10 +1,31 @@
 {
   "name": "@normwerk/einvoice-ubl",
-  "version": "0.0.0",
-  "description": "OASIS UBL 2.1 serializer. Scaffold only; not implemented yet.",
-  "private": true,
+  "version": "0.1.0",
+  "description": "OASIS UBL 2.1 serializer and profiles (Peppol BIS Billing 3.0, XRechnung 3.0 UBL).",
   "type": "module",
   "license": "MIT",
+  "author": "normwerk",
+  "homepage": "https://normwerk.dev",
+  "bugs": "https://github.com/normwerk/einvoice/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/normwerk/einvoice.git",
+    "directory": "packages/einvoice-ubl"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "en16931",
+    "ubl",
+    "ubl21",
+    "peppol",
+    "xrechnung",
+    "e-invoice",
+    "einvoicing",
+    "xml"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -14,12 +35,21 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.js",
+    "!dist/**/*.test.js.map",
+    "!dist/**/*.test.d.ts",
+    "!dist/**/*.test.d.ts.map"
   ],
+  "dependencies": {
+    "@normwerk/einvoice-model": "workspace:*",
+    "@normwerk/einvoice-xml": "workspace:*"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "prepack": "node ../../tools/publish/strip-test-output.mjs dist"
   }
 }
