@@ -107,3 +107,9 @@ test("DEV_ALLOWED_LICENSES permits plan-v0.1's own two named exceptions (WTFPL, 
     false,
   );
 });
+
+test("DEV_ALLOWED_LICENSES permits MPL-2.0 while RUNTIME_ALLOWED_LICENSES rejects it", () => {
+  const normalized = normalizeLicenseField({ license: "MPL-2.0" });
+  assert.equal(isLicenseAllowed(normalized, DEV_ALLOWED_LICENSES), true);
+  assert.equal(isLicenseAllowed(normalized, RUNTIME_ALLOWED_LICENSES), false);
+});

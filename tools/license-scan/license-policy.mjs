@@ -51,6 +51,8 @@ export const RUNTIME_ALLOWED_LICENSES = new Set([
  *   T-003's own research) — `BlueOak-1.0.0`, `CC0-1.0`, `CC-BY-4.0`. None of these impose copyleft
  *   obligations; omitting them here would just make CI fail on a real, harmless dependency, not catch a
  *   real problem.
+ * - `MPL-2.0` — weak file-level copyleft pulled in dev-only by `lightningcss` (`vite@8` and
+ *   `@tailwindcss/vite@4` via `@medusajs/admin-bundler@2.24.1`); never shipped in published tarballs.
  */
 export const DEV_ALLOWED_LICENSES = new Set([
   ...RUNTIME_ALLOWED_LICENSES,
@@ -60,6 +62,7 @@ export const DEV_ALLOWED_LICENSES = new Set([
   "BlueOak-1.0.0",
   "CC0-1.0",
   "CC-BY-4.0",
+  "MPL-2.0",
 ]);
 
 /**
@@ -97,11 +100,11 @@ export const DEV_ALLOWED_LICENSES = new Set([
  *   its own `LICENSE` file is a plain, ordinary MIT license text with no additional terms — read directly.
  *
  * Not listed here (a different mechanism — see `ACKNOWLEDGED_PROPRIETARY_DEV_DEPENDENCIES` below):
- * `@medusajs/auth-oidc` and `@medusajs/rbac` — both real, transitive devDependencies of `@medusajs/medusa`
- * itself (it lists them as ordinary `dependencies`, unconditionally), and both are, per their own `LICENSE`
- * file, wholly "Medusa Enterprise Edition License … proprietary software. It is not licensed under the MIT
- * License" — not the same MIT-with-an-EE-carve-out shape as the packages above, so this map (which only
- * ever corrects a *mislabeled* license) is the wrong place for them.
+ * `@medusajs/auth-oidc`, `@medusajs/rbac`, and `@medusajs/audit` — all real, transitive devDependencies of
+ * `@medusajs/medusa` itself (it lists them as ordinary `dependencies`, unconditionally), and all are, per
+ * their own `LICENSE` file, wholly "Medusa Enterprise Edition License … proprietary software. It is not
+ * licensed under the MIT License" — not the same MIT-with-an-EE-carve-out shape as the packages above, so
+ * this map (which only ever corrects a *mislabeled* license) is the wrong place for them.
  */
 /**
  * Package names the scan should let through despite a *genuinely* proprietary/non-allow-listed license —
@@ -110,25 +113,27 @@ export const DEV_ALLOWED_LICENSES = new Set([
  * opposite: an explicit acknowledgment that the real license doesn't clear the allow-list, dev-tier only,
  * added deliberately rather than assumed safe by a script.
  *
- * `@medusajs/auth-oidc` and `@medusajs/rbac` — acknowledged 2026-09-15, decision made by the project owner
- * in chat, not by this script. The real "Medusa Enterprise Edition License" text (read in full from
- * `@medusajs/rbac`'s own installed `LICENSE` file) says "You may use, reproduce, modify, distribute, or
- * otherwise exploit this software only under a separate, valid commercial agreement … Possession of or
- * access to the source code does not grant a license" — genuinely stricter wording than a typical "look but
- * don't redistribute" notice. In this project's own favor: `@medusajs/medusa` itself (plain MIT, T-003's own
- * confirmed finding) unconditionally lists both as its own ordinary `dependencies`, so *any* Medusa v2
- * plugin author testing against a real Medusa instance ends up with these on disk — never activated (no
- * enterprise license key configured here), never redistributed (dev tier only, excluded from every
- * published tarball, confirmed by each publishable package's own `files` allow-list). That structural
- * inevitability — accepting them costs nothing this project doesn't already unavoidably have on disk the
- * moment it depends on `@medusajs/medusa` at all for testing — is why both are acknowledged rather than
- * avoided a different way (e.g. vendoring a stripped-down `@medusajs/medusa` fork, which would trade a real,
- * contained, well-understood risk for a much larger maintenance one). See `HOW-WE-GOT-HERE.md` D-40 (private
- * planning doc, not in this repository) for the full decision record.
+ * `@medusajs/auth-oidc`, `@medusajs/rbac`, and `@medusajs/audit` — acknowledged 2026-09-15
+ * (`auth-oidc`/`rbac`) and 2026-12-16 (`audit`, added in `@medusajs/medusa@2.24.1`), decision made by the
+ * project owner, not by this script. The real "Medusa Enterprise Edition License" text (read in full from
+ * `@medusajs/rbac`'s and `@medusajs/audit`'s own installed `LICENSE` files) says "You may use, reproduce,
+ * modify, distribute, or otherwise exploit this software only under a separate, valid commercial agreement …
+ * Possession of or access to the source code does not grant a license" — genuinely stricter wording than a
+ * typical "look but don't redistribute" notice. In this project's own favor: `@medusajs/medusa` itself
+ * (plain MIT, T-003's own confirmed finding) unconditionally lists them as its own ordinary `dependencies`,
+ * so *any* Medusa v2 plugin author testing against a real Medusa instance ends up with these on disk —
+ * never activated (no enterprise license key configured here), never redistributed (dev tier only, excluded
+ * from every published tarball, confirmed by each publishable package's own `files` allow-list). That
+ * structural inevitability — accepting them costs nothing this project doesn't already unavoidably have on
+ * disk the moment it depends on `@medusajs/medusa` at all for testing — is why they are acknowledged rather
+ * than avoided a different way (e.g. vendoring a stripped-down `@medusajs/medusa` fork, which would trade a
+ * real, contained, well-understood risk for a much larger maintenance one). See `HOW-WE-GOT-HERE.md` D-40
+ * (private planning doc, not in this repository) for the full decision record.
  */
 export const ACKNOWLEDGED_PROPRIETARY_DEV_DEPENDENCIES = new Set([
   "@medusajs/auth-oidc",
   "@medusajs/rbac",
+  "@medusajs/audit",
 ]);
 
 export const KNOWN_DEV_LICENSE_OVERRIDES = new Map([

@@ -151,7 +151,7 @@ logged in and showed the E-Invoices block on the scenarios' orders.
 ## What this doesn't cover yet
 
 This is the `fast` profile only: a committed Medusa v2 app (`e2e/app/`, scaffolded with
-`create-medusa-app@2.19.0`, its `@medusajs/*` packages pinned to 2.21.0), not a freshly scaffolded one. It catches wiring bugs (does a real
+`create-medusa-app@2.19.0`, its `@medusajs/*` packages pinned to 2.24.1), not a freshly scaffolded one. It catches wiring bugs (does a real
 order's data reach the plugin and come back out correctly?), not Medusa scaffold drift. Other Medusa
 releases run on the same committed app (above), so a release whose own scaffold differs more than
 package versions can need changes to the stand before its result says anything about the plugin. A

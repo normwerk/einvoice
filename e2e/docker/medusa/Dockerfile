@@ -1,5 +1,5 @@
 # T-078 "fast" profile: builds the committed e2e/app/ scaffold (docs/quickstart-medusa.md's pinned
-# `create-medusa-app@2.19.0`; its `@medusajs/*` packages are pinned to 2.21.0) with the plugin packages
+# `create-medusa-app@2.19.0`; its `@medusajs/*` packages are pinned to 2.24.1) with the plugin packages
 # installed from the stand's own Verdaccio — never workspace-linked (plan-e2e.md §2). Digest tracked in
 # e2e/docker/images.lock, same convention as docker/images.lock for the conformance validator images
 # (AGENTS.md §7).
