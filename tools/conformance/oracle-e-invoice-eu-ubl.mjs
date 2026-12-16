@@ -142,7 +142,7 @@ async function main() {
     md += "\n";
   }
 
-  writeFileSync(REPORT_PATH, md);
+  writeFileSync(REPORT_PATH, `${md.trimEnd()}\n`);
   console.log(`\nWrote ${REPORT_PATH}`);
 
   if (unreviewed.length > 0 || errored.length > 0) process.exitCode = 1;
