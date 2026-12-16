@@ -5,5 +5,5 @@
     "rootDir": "src"
   },
   "include": ["src"],
-  "references": [{ "path": "../einvoice-model" }]
+  "references": [{ "path": "../einvoice-model" }, { "path": "../einvoice-xml" }]
 }

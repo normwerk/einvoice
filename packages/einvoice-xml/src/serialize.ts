@@ -1,28 +1,19 @@
 /**
- * The serialization plan interpreter (ADR-004). Hand-written, ~150 lines,
- * and does not change when a profile or a field is added to the plan
- * (plan-v0.1 §4.2) — only `generated/plan.ts` grows.
+ * The serialization plan interpreter (ADR-004). Hand-written and format-agnostic:
+ * CII and UBL serializers both supply a `PlanNode` tree and namespace map.
  *
  * Deterministic by construction: no `Date.now()`, no random IDs, no
  * pretty-printing, element order is exactly the plan's own child order.
  */
 import { EinvoiceError } from "@normwerk/einvoice-model";
-import type { CiiErrorCode } from "./error-codes.js";
-import type { AttributeNode, PlanNode, QName } from "./plan-types.js";
+import type { XmlErrorCode } from "./error-codes.js";
+import type { AttributeNode, PlanNode, QName, ValueFormat } from "./plan-types.js";
 
-const NAMESPACES: Record<string, string> = {
-  rsm: "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100",
-  ram: "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100",
-  udt: "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100",
-  qdt: "urn:un:unece:uncefact:data:standard:QualifiedDataType:100",
-};
+export interface SerializePlanOptions {
+  readonly namespaces: Readonly<Record<string, string>>;
+}
 
-/** Characters XML 1.0 cannot carry at all, not even as a character reference: the C0 controls other than
- * tab, line feed and carriage return, and the noncharacters U+FFFE/U+FFFF. */
-// eslint-disable-next-line no-control-regex -- matching the control characters is this pattern's purpose.
-const NOT_XML_CHARACTER = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/;
-
-export class UnrepresentableCharacterError extends EinvoiceError<CiiErrorCode> {
+export class UnrepresentableCharacterError extends EinvoiceError<XmlErrorCode> {
   constructor(
     readonly element: string,
     readonly codePoint: number,
@@ -37,11 +28,27 @@ export class UnrepresentableCharacterError extends EinvoiceError<CiiErrorCode> {
   }
 }
 
-/** P-43: refuses rather than emitting a character that makes the whole document unparseable. */
+/** Refuses rather than emitting a character that makes the whole document unparseable in XML 1.0. */
 function escapeText(value: string, element: string): string {
-  const forbidden = NOT_XML_CHARACTER.exec(value);
-  if (forbidden !== null) {
-    throw new UnrepresentableCharacterError(element, forbidden[0].charCodeAt(0));
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (
+      (code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) ||
+      code === 0xfffe ||
+      code === 0xffff
+    ) {
+      throw new UnrepresentableCharacterError(element, code);
+    }
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const low = i + 1 < value.length ? value.charCodeAt(i + 1) : 0;
+      if (low >= 0xdc00 && low <= 0xdfff) {
+        i++;
+      } else {
+        throw new UnrepresentableCharacterError(element, code);
+      }
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      throw new UnrepresentableCharacterError(element, code);
+    }
   }
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -51,7 +58,9 @@ function escapeAttr(value: string, element: string): string {
 }
 
 function qname(name: QName): string {
-  return `${name.prefix}:${name.local}`;
+  return name.prefix !== undefined && name.prefix !== ""
+    ? `${name.prefix}:${name.local}`
+    : name.local;
 }
 
 /**
@@ -72,17 +81,15 @@ function resolve(context: unknown, path: string): unknown {
   return current;
 }
 
-function formatValue(raw: unknown, format: ValueFormatArg): string {
+function formatValue(raw: unknown, format: ValueFormat | undefined): string {
   if (format === "date-cii") {
     // IsoDate "YYYY-MM-DD" -> CII qualified-date "102" (YYYYMMDD).
     return String(raw).replaceAll("-", "");
   }
-  // "amount" and "text": the model already carries the final string form
-  // (Amount = string, ADR-004) — emit as-is, no reformatting here.
+  // "date-iso", "amount", "text", and "literal": the model already carries the
+  // final string form (IsoDate = YYYY-MM-DD, Amount = string, ADR-004) — emit as-is.
   return String(raw);
 }
-
-type ValueFormatArg = "text" | "amount" | "date-cii" | "literal" | undefined;
 
 function renderAttributes(
   attrs: readonly AttributeNode[] | undefined,
@@ -92,10 +99,8 @@ function renderAttributes(
   if (!attrs || attrs.length === 0) return "";
   const parts: string[] = [];
   for (const attr of attrs) {
-    // NOTE: `attr.from` can legitimately be "" (self-reference, see
-    // `resolve`'s doc comment) — an empty string is falsy in JS, so this
-    // must check `!== undefined`, not truthiness (found the hard way: a
-    // `from: ""` attribute silently resolved to `undefined` and vanished).
+    // `attr.from` can legitimately be "" (self-reference, see `resolve` above) —
+    // an empty string is falsy in JS, so check `!== undefined`, not truthiness.
     const value =
       attr.literal ?? (attr.from !== undefined ? resolve(context, attr.from) : undefined);
     if (value === undefined || value === null) continue;
@@ -106,7 +111,6 @@ function renderAttributes(
 
 function renderNode(node: PlanNode, context: unknown, out: string[]): void {
   if (node.kind === "value") {
-    // Same `!== undefined` requirement as renderAttributes above.
     const raw = node.literal ?? (node.from !== undefined ? resolve(context, node.from) : undefined);
     if (raw === undefined || raw === null || raw === "") return;
     const tag = qname(node.name);
@@ -161,15 +165,24 @@ function renderNode(node: PlanNode, context: unknown, out: string[]): void {
  * declarations, fixed prefixes, no pretty-printing, LF-free single line
  * (ADR-004: byte stability, not human readability).
  */
-export function serializeWithPlan(root: PlanNode, data: unknown): string {
+export function serializeWithPlan(
+  root: PlanNode,
+  data: unknown,
+  options: SerializePlanOptions,
+): string {
   if (root.kind !== "element") throw new Error("root plan node must be an element");
-  const nsDecls = Object.entries(NAMESPACES)
-    .map(([prefix, uri]) => ` xmlns:${prefix}="${uri}"`)
-    .join("");
   const tag = qname(root.name);
+  const nsDecls = Object.entries(options.namespaces)
+    .map(([prefix, uri]) =>
+      prefix === ""
+        ? ` xmlns="${escapeAttr(uri, tag)}"`
+        : ` xmlns:${prefix}="${escapeAttr(uri, tag)}"`,
+    )
+    .join("");
+  const attrs = renderAttributes(root.attributes, data, tag);
   const inner: string[] = [];
   for (const child of root.children ?? []) renderNode(child, data, inner);
-  return `<?xml version="1.0" encoding="UTF-8"?><${tag}${nsDecls}>${inner.join("")}</${tag}>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><${tag}${nsDecls}${attrs}>${inner.join("")}</${tag}>`;
 }
 
 function joinPath(base: string, from: string): string {
@@ -207,7 +220,7 @@ export function planPaths(root: PlanNode): ReadonlySet<string> {
 }
 
 /**
- * P-43: the paths of every value in `data` the plan has no place for — each would be dropped from the XML
+ * The paths of every value in `data` the plan has no place for — each would be dropped from the XML
  * without a trace. A value the plan reads as a whole (a leaf, or a `from: ""` self-reference) counts as
  * read with everything under it.
  */

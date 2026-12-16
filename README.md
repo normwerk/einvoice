@@ -143,6 +143,7 @@ responsible for your invoices. Provided "as is" under the MIT licence.
 | Package                          | Purpose                                                            |
 | -------------------------------- | ------------------------------------------------------------------ |
 | `@normwerk/einvoice-model`       | Generated EN 16931 types, code lists, JSON Schema                  |
+| `@normwerk/einvoice-xml`         | Deterministic XML serialization plan engine for EN 16931           |
 | `@normwerk/einvoice-cii`         | UN/CEFACT CII D16B serializer and profiles (XRechnung, ZUGFeRD)    |
 | `@normwerk/einvoice-pdfa`        | PDF/A-3b assembly with an embedded invoice XML                     |
 | `@normwerk/einvoice-commerce`    | Order/refund → EN 16931 tax semantics (platform-agnostic)          |

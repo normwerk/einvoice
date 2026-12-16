@@ -35,16 +35,17 @@ export const UNAVAILABLE_VAT_ID = process.env["EINVOICE_E2E_UNAVAILABLE_VAT_ID"]
 export const FIXED_NOW = process.env["EINVOICE_E2E_NOW"] ?? "2026-01-15T10:00:00.000Z";
 
 /**
- * All six packages this repo actually publishes to npm (verified against each `package.json`:
+ * All seven packages this repo actually publishes to npm (verified against each `package.json`:
  * `einvoice-ubl` is the one package marked `"private": true` and excluded from `.changeset/config.json`'s
- * own `ignore` reasoning — "until it has a real serializer" — the other six, `einvoice-conformance`
+ * own `ignore` reasoning — "until it has a real serializer" — the other seven, `einvoice-conformance`
  * included, all carry a real `publishConfig`). The stand's Verdaccio publish step and the tarball-contents
  * check (plan-e2e.md §4/§8) both target this exact list; the app installed into the stand
- * (`e2e/app/package.json`) only *depends on* five of them — `einvoice-conformance` is dev tooling, "never a
- * runtime dependency of anything shipped" (its own package.json description).
+ * (`e2e/app/package.json`) only *depends on* five of them directly (`einvoice-xml` is pulled in by
+ * `einvoice-cii`, and `einvoice-conformance` is dev tooling, "never a runtime dependency of anything shipped").
  */
 export const PUBLISHED_PACKAGE_DIRS = [
   "einvoice-model",
+  "einvoice-xml",
   "einvoice-commerce",
   "einvoice-cii",
   "einvoice-pdfa",

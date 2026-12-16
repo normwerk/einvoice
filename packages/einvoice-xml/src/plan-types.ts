@@ -1,20 +1,20 @@
 /**
  * Serialization plan types (ADR-004: "the serialization plan is data, not
- * code"). A plan node describes one CII element/attribute and where its
+ * code"). A plan node describes one XML element/attribute and where its
  * value comes from in the model — nothing here is XML-library-specific.
  *
  * `from` is always a property name resolved against the *current* data
- * context, which starts at the `Invoice` root and narrows every time an
+ * context, which starts at the root model object and narrows every time an
  * `element` node with `from` descends into a nested object, or a `repeat`
  * node iterates an array.
  */
 
 export interface QName {
-  readonly prefix: string;
+  readonly prefix?: string | undefined;
   readonly local: string;
 }
 
-export type ValueFormat = "text" | "amount" | "date-cii" | "literal";
+export type ValueFormat = "text" | "amount" | "date-cii" | "date-iso" | "literal";
 
 export interface AttributeNode {
   readonly name: string;
@@ -22,8 +22,6 @@ export interface AttributeNode {
   readonly from?: string;
   /** ...a fixed value, e.g. unitCode's constant, or the currencyID literal. */
   readonly literal?: string;
-  /** When true and `from` resolves to a fixed string, use that string as-is (no lookup elsewhere). */
-  readonly fromCurrencyCode?: boolean;
 }
 
 export interface ElementNode {
@@ -32,7 +30,7 @@ export interface ElementNode {
   /**
    * If set, descend into `context[from]` for this element's children and
    * attributes; if that value is undefined, the whole element (and its
-   * subtree) is skipped. If unset, the element always renders (its CII
+   * subtree) is skipped. If unset, the element always renders (when its
    * type is mandatory even when every child is optional — e.g.
    * ApplicableHeaderTradeDelivery) using the *same* context as the parent.
    */
@@ -58,7 +56,7 @@ export interface ValueNode {
   readonly literal?: string;
   readonly format?: ValueFormat;
   readonly attributes?: readonly AttributeNode[];
-  /** BT/BG number, for `docs/mapping-reference.md` generation (T-020 continuation) and error messages. */
+  /** BT/BG number, for `docs/mapping-reference.md` generation and error messages. */
   readonly bt?: string;
 }
 
@@ -69,7 +67,7 @@ export interface RepeatNode {
   readonly from: string;
   readonly children: readonly PlanNode[];
   readonly attributes?: readonly AttributeNode[];
-  /** Emit only the first item — see plan.ts's note on InvoiceReferencedDocument (CII caps it at 1). */
+  /** Emit only the first item (e.g. CII InvoiceReferencedDocument, capped at 1). */
   readonly firstOnly?: boolean;
 }
 

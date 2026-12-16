@@ -1,0 +1,52 @@
+{
+  "name": "@normwerk/einvoice-xml",
+  "version": "0.1.0",
+  "description": "Deterministic XML serialization plan engine for EN 16931 (CII and UBL).",
+  "type": "module",
+  "license": "MIT",
+  "author": "normwerk",
+  "homepage": "https://normwerk.dev",
+  "bugs": "https://github.com/normwerk/einvoice/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/normwerk/einvoice.git",
+    "directory": "packages/einvoice-xml"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "en16931",
+    "e-invoice",
+    "einvoicing",
+    "xml",
+    "cii",
+    "ubl"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.js",
+    "!dist/**/*.test.js.map",
+    "!dist/**/*.test.d.ts",
+    "!dist/**/*.test.d.ts.map"
+  ],
+  "dependencies": {
+    "@normwerk/einvoice-model": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "prepack": "node ../../tools/publish/strip-test-output.mjs dist"
+  }
+}

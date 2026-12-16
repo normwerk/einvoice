@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { Invoice } from "@normwerk/einvoice-model";
 import {
+  invoicePlan,
   serializeCii,
+  serializeWithPlan,
   UnmappedInvoiceFieldsError,
   UnrepresentableCharacterError,
 } from "./index.js";
@@ -297,5 +299,12 @@ describe("serializeCii", () => {
     // Tab and line feed are XML characters and pass through.
     const withTab: Invoice = { ...base, buyer: { ...base.buyer, name: "Kunde\tGmbH" } };
     expect(serializeCii(withTab, { profile: "en16931-cii" }).xml).toContain("Kunde\tGmbH");
+  });
+
+  it("serializeWithPlan preserves two-argument CII defaults for v0.1 callers", () => {
+    const invoice = loadFixture("de-b2b-standard");
+    expect(serializeWithPlan(invoicePlan, invoice)).toBe(
+      serializeCii(invoice, { profile: "en16931-cii" }).xml,
+    );
   });
 });

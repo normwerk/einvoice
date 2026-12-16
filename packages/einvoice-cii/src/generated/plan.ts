@@ -34,7 +34,7 @@
  * Invoice that sets one (P-43, `unmappedPaths`) rather than dropping it.
  * Follow-up: extend as new fixtures need them.
  */
-import type { PlanNode, QName } from "../plan-types.js";
+import type { PlanNode, QName } from "@normwerk/einvoice-xml";
 
 const rsm = (local: string): QName => ({ prefix: "rsm", local });
 const ram = (local: string): QName => ({ prefix: "ram", local });

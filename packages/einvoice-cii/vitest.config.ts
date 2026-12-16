@@ -7,13 +7,7 @@ export default defineConfig({
     coverage: {
       // Every source file counts, loaded by a test or not — vitest 4 reports only loaded files by default.
       include: ["src/**/*.{ts,tsx,mts}"],
-      exclude: [
-        ...coverageConfigDefaults.exclude,
-        // Serialization-plan interfaces/type aliases only (ADR-004) — no runtime logic; the actual plan
-        // *data* (`src/generated/plan.ts`) and the interpreter that walks it (`serialize.ts`) are both
-        // still fully in scope.
-        "src/plan-types.ts",
-      ],
+      exclude: [...coverageConfigDefaults.exclude],
       thresholds: {
         statements: 85,
         lines: 85,

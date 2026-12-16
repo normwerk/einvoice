@@ -28,7 +28,12 @@ describe("installedVersions (T-214)", () => {
       { name: "@normwerk/einvoice-model", version: versionOf("einvoice-model") },
     ]);
     const rules = createHash("sha256");
-    for (const file of ["tax-rules.js", "de-vat-rates.js", "supported-jurisdictions.js"]) {
+    for (const file of [
+      "tax-rules.js",
+      "rules/de.js",
+      "de-vat-rates.js",
+      "supported-jurisdictions.js",
+    ]) {
       rules.update(readFileSync(path.join(PACKAGES, "einvoice-commerce/dist", file)));
     }
     expect(versions.rulesSha256).toBe(rules.digest("hex"));

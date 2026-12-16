@@ -3,13 +3,27 @@
  *
  * `serializeCii()` is a pure function: `Invoice` in, XML text out, no I/O.
  * Element order and paths come from `generated/plan.ts`; the interpreter
- * that walks it (`serialize.ts`) is hand-written and doesn't change per
- * profile (ADR-004).
+ * that walks it lives in `@normwerk/einvoice-xml` (ADR-004).
  */
 import { EinvoiceError, type Invoice } from "@normwerk/einvoice-model";
+import {
+  planPaths,
+  serializeWithPlan as serializeXmlWithPlan,
+  UnrepresentableCharacterError,
+  unmappedPaths,
+  type PlanNode,
+  type QName,
+  type SerializePlanOptions,
+} from "@normwerk/einvoice-xml";
 import type { CiiErrorCode } from "./error-codes.js";
 import { invoicePlan } from "./generated/plan.js";
-import { serializeWithPlan, unmappedPaths } from "./serialize.js";
+
+export const CII_NAMESPACES: Readonly<Record<string, string>> = {
+  rsm: "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100",
+  ram: "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100",
+  udt: "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100",
+  qdt: "urn:un:unece:uncefact:data:standard:QualifiedDataType:100",
+};
 
 /**
  * Profiles this package can target. Only the base EN 16931 CII binding is
@@ -51,6 +65,14 @@ export class UnmappedInvoiceFieldsError extends EinvoiceError<CiiErrorCode> {
   }
 }
 
+export function serializeWithPlan(
+  root: PlanNode,
+  data: unknown,
+  options: SerializePlanOptions = { namespaces: CII_NAMESPACES },
+): string {
+  return serializeXmlWithPlan(root, data, options);
+}
+
 export function serializeCii(invoice: Invoice, options: SerializeOptions): SerializeResult {
   void options; // profile prechecks land in T-021; base CII binding is profile-agnostic so far.
   const unmapped = unmappedPaths(invoicePlan, invoice);
@@ -61,11 +83,6 @@ export function serializeCii(invoice: Invoice, options: SerializeOptions): Seria
 }
 
 export { invoicePlan } from "./generated/plan.js";
-export {
-  planPaths,
-  serializeWithPlan,
-  UnrepresentableCharacterError,
-  unmappedPaths,
-} from "./serialize.js";
-export type { PlanNode, QName } from "./plan-types.js";
+export { planPaths, UnrepresentableCharacterError, unmappedPaths };
+export type { PlanNode, QName, SerializePlanOptions };
 export type { CiiErrorCode } from "./error-codes.js";

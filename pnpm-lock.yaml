@@ -79,6 +79,9 @@ importers:
       '@normwerk/einvoice-model':
         specifier: workspace:*
         version: link:../einvoice-model
+      '@normwerk/einvoice-xml':
+        specifier: workspace:*
+        version: link:../einvoice-xml
 
   packages/einvoice-commerce:
     dependencies:
@@ -186,6 +189,12 @@ importers:
         version: 1.17.1
 
   packages/einvoice-ubl: {}
+
+  packages/einvoice-xml:
+    dependencies:
+      '@normwerk/einvoice-model':
+        specifier: workspace:*
+        version: link:../einvoice-model
 
 packages:
 

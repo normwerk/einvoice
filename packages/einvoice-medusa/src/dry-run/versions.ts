@@ -20,7 +20,12 @@ const CORE_PACKAGES = [
   "@normwerk/einvoice-model",
 ] as const;
 /** The tax rules, Germany's VAT rate periods, the supported countries — in this order. */
-const RULE_MODULES = ["tax-rules.js", "de-vat-rates.js", "supported-jurisdictions.js"] as const;
+const RULE_MODULES = [
+  "tax-rules.js",
+  "rules/de.js",
+  "de-vat-rates.js",
+  "supported-jurisdictions.js",
+] as const;
 
 export interface DryRunVersions {
   readonly plugin: PackageVersion;

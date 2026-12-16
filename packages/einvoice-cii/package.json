@@ -42,7 +42,8 @@
     "!dist/**/*.test.d.ts.map"
   ],
   "dependencies": {
-    "@normwerk/einvoice-model": "workspace:*"
+    "@normwerk/einvoice-model": "workspace:*",
+    "@normwerk/einvoice-xml": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

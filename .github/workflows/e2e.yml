@@ -29,10 +29,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # `fast` profile only (plan-e2e.md §9's own descope rung 1) — the `fresh` profile
-      # (`create-medusa-app@latest`) and a Medusa-version matrix are deferred, tracked separately, not run
-      # here yet. `pnpm e2e` itself builds the packages and the two conformance validator images (kosit, verapdf)
-      # it needs.
+      # `fast` profile against the Medusa release pinned in `e2e/app/`. `pnpm e2e` itself builds the packages
+      # and the conformance validator images (kosit, verapdf, mustang) it needs.
       - run: pnpm e2e
 
       # One run, one findable output (plan-e2e.md §5 rule 6) — written by the harness's own globalTeardown
@@ -43,6 +41,50 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: e2e-logs
+          path: e2e/.artifacts/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ignore
+
+  e2e-medusa-latest:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Resolve Medusa latest version
+        id: medusa-version
+        run: |
+          PINNED="$(node -p 'require("./e2e/app/package.json").dependencies["@medusajs/medusa"]')"
+          LATEST="$(npm view @medusajs/medusa version)"
+          echo "pinned=$PINNED" >> "$GITHUB_OUTPUT"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          if [ "$LATEST" = "$PINNED" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Medusa latest ($LATEST) matches pinned version ($PINNED); skipping."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Medusa latest ($LATEST) differs from pinned ($PINNED); running e2e."
+          fi
+
+      - if: steps.medusa-version.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - if: steps.medusa-version.outputs.run == 'true'
+        run: EINVOICE_E2E_MEDUSA_VERSION="${{ steps.medusa-version.outputs.latest }}" pnpm e2e
+
+      - name: Upload stand logs (latest)
+        if: always() && steps.medusa-version.outputs.run == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-logs-latest
           path: e2e/.artifacts/
           include-hidden-files: true
           retention-days: 7

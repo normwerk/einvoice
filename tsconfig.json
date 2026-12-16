@@ -3,6 +3,7 @@
   "files": [],
   "references": [
     { "path": "packages/einvoice-model" },
+    { "path": "packages/einvoice-xml" },
     { "path": "packages/einvoice-cii" },
     { "path": "packages/einvoice-ubl" },
     { "path": "packages/einvoice-pdfa" },

@@ -269,9 +269,9 @@ An abandoned-looking repository costs more than no repository.
 
 - Issue response SLA: **3 business days**, even if the answer is "not now".
 - Compatibility matrix for Medusa and Vendure versions stays current. `e2e.yml` runs the e2e suite (T-078)
-  nightly and on demand — `fast` profile only, against the Medusa release pinned in `e2e/app/`. A run against
-  a freshly scaffolded Medusa `latest`, and a scheduled run across Medusa releases, are not built yet. Do not
-  describe them as existing; this line has twice been out of step with the workflows, which is exactly the
-  failure §1 of this document forbids.
+  nightly and on demand — `fast` profile against the Medusa release pinned in `e2e/app/`, and also checks
+  Medusa `latest` (`e2e-medusa-latest`, `EINVOICE_E2E_MEDUSA_VERSION`) when `latest` differs from the pin.
+  A scheduled run across older Medusa releases, and a run against a freshly scaffolded `create-medusa-app@latest`,
+  are not wired in CI yet; do not describe them as existing.
 - If the project is wound down, archive it **explicitly**: README switches to "looking for maintainer", per the archiving policy (T-002). Never abandon silently.
 - `README.md` carries the "Commercial support" line (contact `hello@normwerk.dev`) and a pinned "Who is using this?" issue. Do not remove them.

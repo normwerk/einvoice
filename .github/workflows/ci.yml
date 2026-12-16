@@ -32,6 +32,7 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm format
       - run: pnpm test
 
       # Test coverage thresholds (agreed with the user, 2026-09-15): each package's own
@@ -144,6 +145,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @normwerk/einvoice-model build
+      - run: pnpm --filter @normwerk/einvoice-xml build
       - run: pnpm --filter @normwerk/einvoice-cii build
       - run: pnpm --filter @normwerk/einvoice-conformance build
 
@@ -176,6 +178,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @normwerk/einvoice-model build
+      - run: pnpm --filter @normwerk/einvoice-xml build
       - run: pnpm --filter @normwerk/einvoice-cii build
       - run: pnpm --filter @normwerk/einvoice-commerce build
       - run: pnpm --filter @normwerk/einvoice-conformance build
@@ -205,6 +208,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @normwerk/einvoice-model build
+      - run: pnpm --filter @normwerk/einvoice-xml build
       - run: pnpm --filter @normwerk/einvoice-cii build
       - run: pnpm --filter @normwerk/einvoice-commerce build
       - run: pnpm --filter @normwerk/einvoice-conformance build
@@ -233,6 +237,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @normwerk/einvoice-model build
+      - run: pnpm --filter @normwerk/einvoice-xml build
       - run: pnpm --filter @normwerk/einvoice-cii build
       - run: pnpm --filter @normwerk/einvoice-pdfa build
 
