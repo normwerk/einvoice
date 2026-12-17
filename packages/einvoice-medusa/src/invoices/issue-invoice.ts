@@ -112,6 +112,7 @@ import { describePdfNotice, documentPdf, zugferdProfileOf } from "../pdf.js";
 import { taxEvidenceToKeep } from "../mapping/tax-evidence.js";
 import { PluginError, errorForLog } from "../errors.js";
 import { emitDocumentIssued, emitIssuanceBlocked } from "../events.js";
+import { deliverPeppolIfEnabled, serializeInvoiceForProfile } from "../delivery.js";
 
 /** T-214: what a plan reads of an invoice the order already has — issued, or planned by the same dry run. */
 export type InvoiceRecordForPlan = Pick<
@@ -314,14 +315,11 @@ export async function planInvoiceForFulfillment(
     });
 
     // P-54: only a declared Leitweg-ID routes to XRechnung — never BT-10's free text, which is always filled.
-    const selectedProfile = commerce.selectProfile({
+    const profile = commerce.selectProfile({
       buyerCountry: input.buyer.countryCode,
       leitwegId: input.references?.leitwegId,
       preferredProfile: einvoiceService.options.defaultProfile,
     });
-    // Medusa emits CII + ZUGFeRD only; fall back from PEPPOL_BIS until UBL support is wired.
-    const profile: EInvoiceProfileName =
-      selectedProfile === "PEPPOL_BIS" ? "EN16931" : selectedProfile;
 
     // T-079/P-12: VAT-ID verification is real I/O — it happens here, before buildInvoice, never inside it
     // (ADR-003). Only attempted when both a verifier is configured and the buyer actually has a VAT-ID to
@@ -333,8 +331,8 @@ export async function planInvoiceForFulfillment(
 
     const buildOptions: BuildInvoiceOptions = {
       ...(vatIdEvidence === undefined ? {} : { vatIdEvidence }),
-      ...(profile !== selectedProfile || einvoiceService.options.defaultProfile !== undefined
-        ? { preferredProfile: profile }
+      ...(einvoiceService.options.defaultProfile !== undefined
+        ? { preferredProfile: einvoiceService.options.defaultProfile }
         : {}),
     };
     // P-48: every refusal `buildInvoice` can raise — a missing fact, an undecidable category, a rate it
@@ -527,7 +525,6 @@ async function issueNumberedInvoice(
   documentNumber: string,
 ): Promise<IssueInvoiceOutcome> {
   const { order, profile, shipment, notice } = plan;
-  const cii = await import("@normwerk/einvoice-cii");
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
 
   const buildResult = await buildPlannedInvoice(plan, documentNumber);
@@ -545,21 +542,25 @@ async function issueNumberedInvoice(
     );
   }
 
-  // T-073: the merchant's own PDF, if any — see this file's own doc comment.
-  const basePdfBytes = await einvoiceService.options.standalone?.basePdf?.(buildResult.invoice);
+  const { xml, format } = await serializeInvoiceForProfile(buildResult.invoice, profile);
 
-  const { xml } = cii.serializeCii(buildResult.invoice, { profile: ciiProfileOf(profile) });
-
-  // T-033: a PDF that cannot become PDF/A is left out; the document is issued as XML with a notice why.
-  const { pdfBytes: finalPdfBytes, pdfNotice } = await documentPdf(basePdfBytes, xml, {
-    profile: zugferdProfileOf(profile),
-    title: documentNumber,
-  });
-  if (pdfNotice !== null) {
-    logger.warn(
-      `einvoice: order ${order.id}: invoice ${documentNumber} — ${describePdfNotice(pdfNotice)} ` +
-        `[${pdfNotice.code}]`,
-    );
+  // T-073 / T-033: ZUGFeRD PDF/A-3 embeds CII XML only; Peppol BIS UBL documents are XML-only.
+  let finalPdfBytes: Uint8Array | undefined;
+  let pdfNotice: Awaited<ReturnType<typeof documentPdf>>["pdfNotice"] = null;
+  if (format === "cii") {
+    const basePdfBytes = await einvoiceService.options.standalone?.basePdf?.(buildResult.invoice);
+    const pdfResult = await documentPdf(basePdfBytes, xml, {
+      profile: zugferdProfileOf(profile),
+      title: documentNumber,
+    });
+    finalPdfBytes = pdfResult.pdfBytes;
+    pdfNotice = pdfResult.pdfNotice;
+    if (pdfNotice !== null) {
+      logger.warn(
+        `einvoice: order ${order.id}: invoice ${documentNumber} — ${describePdfNotice(pdfNotice)} ` +
+          `[${pdfNotice.code}]`,
+      );
+    }
   }
 
   const stored = await storeEinvoiceFiles(container, {
@@ -605,6 +606,17 @@ async function issueNumberedInvoice(
     document_number: documentNumber,
     fulfillment_id: fulfillmentId,
     ...(notice === null ? {} : { notice_code: notice.code }),
+  });
+  await deliverPeppolIfEnabled({
+    container,
+    einvoiceService,
+    document: result.document,
+    profile,
+    documentKind: "invoice",
+    documentNumber,
+    xml,
+    invoice: buildResult.invoice,
+    idempotencyKey: fulfillmentId,
   });
   return { kind: "issued", documentNumber, notice };
 }

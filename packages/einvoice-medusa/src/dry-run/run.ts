@@ -29,12 +29,12 @@ import { EINVOICE_MODULE } from "../modules/einvoice/index.js";
 import type EinvoiceModuleService from "../modules/einvoice/service.js";
 import {
   buildPlannedInvoice,
-  ciiProfileOf,
   issuedInvoices,
   planInvoiceForFulfillment,
   plannedLineValues,
   type IssuancePlanOverrides,
 } from "../invoices/issue-invoice.js";
+import { serializeInvoiceForProfile } from "../delivery.js";
 import {
   issueDateInSellerTimeZone,
   UNALLOCATED_DOCUMENT_NUMBER,
@@ -211,7 +211,6 @@ export async function planOrders(
   { issuedDocuments }: { readonly issuedDocuments: boolean },
 ): Promise<PlannedOrders> {
   const einvoiceService = container.resolve<EinvoiceModuleService>(EINVOICE_MODULE);
-  const cii = await import("@normwerk/einvoice-cii");
   const seller = einvoiceService.options.seller.countryCode;
   const dayOf = (instant: Instant): string =>
     issueDateInSellerTimeZone(seller, new Date(time(instant)));
@@ -282,7 +281,7 @@ export async function planOrders(
         let document: string;
         try {
           const built = await buildPlannedInvoice(plan, UNALLOCATED_DOCUMENT_NUMBER);
-          document = cii.serializeCii(built.invoice, { profile: ciiProfileOf(plan.profile) }).xml;
+          document = (await serializeInvoiceForProfile(built.invoice, plan.profile)).xml;
           register.add(order.id, {
             idempotency_key: fulfillment.id,
             line_values: plannedLineValues(plan, built),

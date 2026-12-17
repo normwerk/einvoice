@@ -1,0 +1,54 @@
+{
+  "name": "@normwerk/einvoice-delivery-peppol",
+  "version": "0.1.0",
+  "description": "Peppol Access Point delivery provider contract, Recommand.eu client, and webhook signature verification.",
+  "type": "module",
+  "license": "MIT",
+  "author": "normwerk",
+  "homepage": "https://normwerk.dev",
+  "bugs": "https://github.com/normwerk/einvoice/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/normwerk/einvoice.git",
+    "directory": "packages/einvoice-delivery-peppol"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "en16931",
+    "peppol",
+    "einvoicing",
+    "e-invoice",
+    "ubl",
+    "recommand",
+    "access-point"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.js",
+    "!dist/**/*.test.js.map",
+    "!dist/**/*.test.d.ts",
+    "!dist/**/*.test.d.ts.map",
+    "!dist/**/__tests__/**"
+  ],
+  "dependencies": {
+    "@normwerk/einvoice-model": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "prepack": "node ../../tools/publish/strip-test-output.mjs dist"
+  }
+}

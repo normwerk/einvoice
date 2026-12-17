@@ -26,6 +26,8 @@ export const EINVOICE_EVENTS = {
   DOCUMENT_ISSUED: "einvoice.document_issued",
   /** A document was not issued: the check against what Medusa charged blocked it, or it was refused. */
   ISSUANCE_BLOCKED: "einvoice.issuance_blocked",
+  /** A Peppol delivery attempt completed (delivered, pending, not-on-peppol, or failed). */
+  DOCUMENT_DELIVERY_RECORDED: "einvoice.document_delivery_recorded",
 } as const;
 
 export interface DocumentIssuedEvent {
@@ -50,6 +52,21 @@ export interface IssuanceBlockedEvent {
   readonly type: EinvoiceDocumentType;
   /** Why — a code of the error reference. */
   readonly code: string;
+}
+
+export type DocumentDeliveryStatus = "pending" | "delivered" | "failed" | "not-on-peppol";
+
+export interface DocumentDeliveryRecordedEvent {
+  readonly schema_version: 1;
+  /** The document's id — `EinvoiceDocumentDTO.id`. */
+  readonly id: string;
+  readonly order_id: string;
+  readonly type: EinvoiceDocumentType;
+  readonly document_number: string;
+  readonly provider: string;
+  readonly status: DocumentDeliveryStatus;
+  readonly transmission_id?: string;
+  readonly error_code?: string;
 }
 
 /** The public view of an issued document — what `order.einvoice_documents` returns and a subscriber reads. */
@@ -101,12 +118,20 @@ export interface EinvoiceDocumentDTO {
     readonly code: "PDF_FONT_NOT_EMBEDDED" | "PDF_ENCRYPTED";
     readonly fontName?: string;
   } | null;
+  readonly delivery_status?: DocumentDeliveryStatus | null;
+  readonly delivery_transmission_id?: string | null;
+  readonly delivery_provider?: string | null;
+  readonly delivery_error?: {
+    readonly code: string;
+    readonly message: string;
+    readonly docsUrl?: string;
+  } | null;
 }
 
 async function emit(
   container: MedusaContainer,
   name: string,
-  data: DocumentIssuedEvent | IssuanceBlockedEvent,
+  data: DocumentIssuedEvent | IssuanceBlockedEvent | DocumentDeliveryRecordedEvent,
 ): Promise<void> {
   try {
     await container.resolve(Modules.EVENT_BUS).emit({ name, data });
@@ -133,4 +158,14 @@ export function emitIssuanceBlocked(
   event: Omit<IssuanceBlockedEvent, "schema_version">,
 ): Promise<void> {
   return emit(container, EINVOICE_EVENTS.ISSUANCE_BLOCKED, { schema_version: 1, ...event });
+}
+
+export function emitDocumentDeliveryRecorded(
+  container: MedusaContainer,
+  event: Omit<DocumentDeliveryRecordedEvent, "schema_version">,
+): Promise<void> {
+  return emit(container, EINVOICE_EVENTS.DOCUMENT_DELIVERY_RECORDED, {
+    schema_version: 1,
+    ...event,
+  });
 }

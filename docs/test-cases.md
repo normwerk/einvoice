@@ -118,7 +118,7 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   it directly rather than by reference, and a font without a name is called "(unnamed)"; an encrypted PDF is
   refused.
 
-### `einvoice-medusa` (336 tests)
+### `einvoice-medusa` (346 tests)
 
 - `src/mapping/order-to-commerce-invoice-input.test.ts` — `mapOrderToCommerceInvoiceInput`: every real
   mapping edge case documented in
@@ -266,6 +266,10 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   explanation, a support request for an unsupported buyer country, each document's rule and the VIES answer
   of an intra-EU supply, a price changed after the invoice named by its line's title, admin only — the store
   listing carries no notice), and `einvoiceSupportStatus` (what the release supports and the configured seller country).
+- `src/delivery.test.ts` — optional Peppol delivery (`deliverPeppolIfEnabled`) and UBL serialization:
+  disabled by default, non-Peppol `"EM"` recipient skipped, persist-first before `provider.send`,
+  `"delivered"`, `"pending"`, `"not-on-peppol"` (no email fallback), `DeliveryError` recording `"failed"`
+  without deleting the stored document, and UBL `CreditNote` delivery and XML breakdown/date extraction.
 - `src/api/admin/orders/[id]/einvoice/refusals/[refusalId]/retry/route.test.ts` — the retry route: 404 for
   another order's refusal, the invoice issued, a retry still blocked saying why, 500 for a failure after
   the checks, logged by the error's class, and a credit note retried by redelivering its refund or cancellation — issued, refused again,
@@ -295,6 +299,20 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   `CommodityClassification`, unmapped fields refusal (`UnmappedUblFieldsError`), XML 1.0 surrogate/control
   rejection (`UnrepresentableCharacterError`), and profile `buyerReference` requirements
   (`InvalidUblProfileRequirementError`).
+
+### `einvoice-delivery-peppol` (18 unit tests, 1 env-gated live E2E test)
+
+- `src/__tests__/recommand-replay.test.ts` — recorded fixture replay tests for `RecommandDeliveryProvider`:
+  Basic Auth, SMP lookup hit (`/api/v1/verify` and `/api/v1/verify-document-support`), SMP miss and
+  unsupported document type returning `not-on-peppol` without sending or falling back to email, `Idempotency-Key`
+  submission, pending → delivered AS4 signal polling, HTTP error mapping (`401`, `422` validation and
+  `recipient_not_found`, `429`, `503`), timeouts, invalid JSON, and `verifyRecommandWebhookSignature`
+  (valid, tampered, missing).
+- `src/__tests__/provider-and-errors.test.ts` — `DeliveryError`, `formatPeppolParticipant`,
+  `MockDeliveryProvider`, and additional `RecommandDeliveryProvider` edge cases.
+- `src/__tests__/recommand-live.e2e.test.ts` — credential-gated (`RECOMMAND_API_KEY`,
+  `RECOMMAND_API_SECRET`, `RECOMMAND_COMPANY_ID`, `RECOMMAND_RECIPIENT_PEPPOL_ID`) live sandbox E2E test
+  (skipped when credentials are absent).
 
 ## Tooling tests (`node:test`, not part of any package)
 

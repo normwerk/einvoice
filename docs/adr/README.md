@@ -11,5 +11,6 @@ says so, the old one stays as a record of what we used to think and why we chang
 | [004](004-serialization-and-determinism.md) | Serialization and determinism               | Accepted |
 | [005](005-conformance-and-oracles.md)       | Conformance levels and oracles              | Accepted |
 | [006](006-ubl-binding.md)                   | OASIS UBL 2.1 binding and Peppol validation | Accepted |
+| [007](007-peppol-delivery.md)               | Peppol Access Point delivery                | Accepted |
 
 Back to [`docs/README.md`](../README.md).

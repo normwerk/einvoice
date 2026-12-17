@@ -81,6 +81,17 @@ export interface AdminVatIdEvidenceSummary {
   readonly consultationNumber: string | null;
 }
 
+export interface AdminDeliverySummary {
+  readonly status: "pending" | "delivered" | "failed" | "not-on-peppol";
+  readonly provider: string | null;
+  readonly transmissionId: string | null;
+  readonly error: {
+    readonly code: string;
+    readonly message: string;
+    readonly docsUrl: string | null;
+  } | null;
+}
+
 export interface AdminEinvoiceDocumentSummary extends EinvoiceDocumentSummary {
   /** Issued although it states less VAT than Medusa charged — `null` otherwise. Admin only: it tells the
    * merchant what to refund, which is not the buyer's view of their invoice. */
@@ -93,6 +104,8 @@ export interface AdminEinvoiceDocumentSummary extends EinvoiceDocumentSummary {
   readonly priceNotices: readonly EinvoiceStatusSummary[];
   /** T-033: issued as XML alone because the PDF could not become PDF/A — `null` otherwise. */
   readonly pdfNotice: EinvoiceStatusSummary | null;
+  /** T-100/T-101: Peppol delivery status when opt-in delivery ran for this document — `null` otherwise. */
+  readonly delivery: AdminDeliverySummary | null;
 }
 
 export interface AdminEinvoiceRefusalSummary extends EinvoiceStatusSummary {
@@ -203,6 +216,23 @@ export async function listAdminEinvoiceStatus(
           details: { ...priceNotice },
           docsUrl: errorDocsUrl(priceNotice.code),
         })),
+        delivery:
+          record.delivery_status === null || record.delivery_status === undefined
+            ? null
+            : {
+                status: record.delivery_status,
+                provider: record.delivery_provider ?? null,
+                transmissionId: record.delivery_transmission_id ?? null,
+                error:
+                  record.delivery_error === null || record.delivery_error === undefined
+                    ? null
+                    : {
+                        code: record.delivery_error.code,
+                        message: record.delivery_error.message,
+                        docsUrl:
+                          record.delivery_error.docsUrl ?? errorDocsUrl(record.delivery_error.code),
+                      },
+              },
       };
     }),
     refusals: refusals.map((refusal) => ({

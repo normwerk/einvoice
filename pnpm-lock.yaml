@@ -97,6 +97,12 @@ importers:
 
   packages/einvoice-conformance: {}
 
+  packages/einvoice-delivery-peppol:
+    dependencies:
+      '@normwerk/einvoice-model':
+        specifier: workspace:*
+        version: link:../einvoice-model
+
   packages/einvoice-medusa:
     dependencies:
       '@normwerk/einvoice-cii':
@@ -105,12 +111,18 @@ importers:
       '@normwerk/einvoice-commerce':
         specifier: workspace:*
         version: link:../einvoice-commerce
+      '@normwerk/einvoice-delivery-peppol':
+        specifier: workspace:*
+        version: link:../einvoice-delivery-peppol
       '@normwerk/einvoice-model':
         specifier: workspace:*
         version: link:../einvoice-model
       '@normwerk/einvoice-pdfa':
         specifier: workspace:*
         version: link:../einvoice-pdfa
+      '@normwerk/einvoice-ubl':
+        specifier: workspace:*
+        version: link:../einvoice-ubl
     devDependencies:
       '@medusajs/admin-sdk':
         specifier: 2.24.1

@@ -277,6 +277,57 @@ describe("listAdminEinvoiceStatus (P-63)", () => {
     expect(support.searchParams.get("seller")).toBe("DE");
   });
 
+  it("surfaces Peppol delivery status and error in the admin listing when present", async () => {
+    const req = makeRequest({
+      listEinvoiceDocuments: vi.fn(async () => [
+        {
+          id: "doc_delivered",
+          type: "invoice" as const,
+          document_number: "RE-2026-0001",
+          pdf_file_id: null,
+          notice: null,
+          delivery_status: "delivered",
+          delivery_provider: "recommand",
+          delivery_transmission_id: "tx-1",
+          delivery_error: null,
+        },
+        {
+          id: "doc_failed",
+          type: "invoice" as const,
+          document_number: "RE-2026-0002",
+          pdf_file_id: null,
+          notice: null,
+          delivery_status: "failed",
+          delivery_provider: "recommand",
+          delivery_transmission_id: null,
+          delivery_error: {
+            code: "PEPPOL_PROVIDER_UNAVAILABLE",
+            message: "Service unavailable",
+          },
+        },
+      ]),
+      listEinvoiceRefusals: vi.fn(async () => []),
+    });
+
+    const { documents } = await listAdminEinvoiceStatus(req, "order_01");
+    expect(documents[0]?.delivery).toEqual({
+      status: "delivered",
+      provider: "recommand",
+      transmissionId: "tx-1",
+      error: null,
+    });
+    expect(documents[1]?.delivery).toEqual({
+      status: "failed",
+      provider: "recommand",
+      transmissionId: null,
+      error: {
+        code: "PEPPOL_PROVIDER_UNAVAILABLE",
+        message: "Service unavailable",
+        docsUrl: "https://normwerk.dev/einvoice/docs/errors#peppol-provider-unavailable",
+      },
+    });
+  });
+
   it("keeps notices out of the store listing — they tell the merchant what to refund", async () => {
     const req = makeRequest({
       listEinvoiceDocuments: vi.fn(async () => [

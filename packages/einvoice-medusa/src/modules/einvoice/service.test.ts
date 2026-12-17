@@ -339,4 +339,22 @@ describe("EinvoiceModuleService refusals (P-63)", () => {
     await service.clearRefusal("invoice", "ful_01");
     expect(deleteEinvoiceRefusals).toHaveBeenCalledWith(["einvref_1"]);
   });
+
+  it("updates delivery status on an issued document", async () => {
+    const updateEinvoiceDocuments = vi.fn(async (data: unknown) => data);
+    const service = serviceWith({ updateEinvoiceDocuments });
+    await service.setDeliveryStatus("einvdoc_1", {
+      status: "delivered",
+      transmissionId: "tx-1",
+      provider: "recommand",
+      error: null,
+    });
+    expect(updateEinvoiceDocuments).toHaveBeenCalledWith({
+      id: "einvdoc_1",
+      delivery_status: "delivered",
+      delivery_transmission_id: "tx-1",
+      delivery_provider: "recommand",
+      delivery_error: null,
+    });
+  });
 });

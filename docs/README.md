@@ -90,10 +90,10 @@ Cross-referenced with [`docs/tax-semantics.md`](tax-semantics.md).
 - [`docs/manual-testing.md`](manual-testing.md) — scenarios that cannot be automated.
 - [`docs/e2e.md`](e2e.md) — `pnpm e2e`: a real Medusa v2 store, installed from a disposable registry, run
   through a real order and checked against the real conformance validators.
-- [`docs/adr/`](adr/README.md) — architecture decision records (ADR-001…006).
+- [`docs/adr/`](adr/README.md) — architecture decision records (ADR-001…007).
 - `docs/features/<feature>.md` — per-feature docs, added as features ship.
   - [`docs/features/einvoice-medusa.md`](features/einvoice-medusa.md) — File Module storage, the admin
-    "E-Invoices" widget, the Store API download endpoint, an invoice per fulfillment, and the events and
-    order link a shop's own code builds on.
+    "E-Invoices" widget, the Store API download endpoint, an invoice per fulfillment, optional Peppol
+    delivery (`@normwerk/einvoice-delivery-peppol`), and the events and order link a shop's own code builds on.
 - [`docs/quickstart-medusa.md`](quickstart-medusa.md) — install and configure `einvoice-medusa` in a real
   Medusa v2 project, verified end to end.

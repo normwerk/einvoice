@@ -76,6 +76,10 @@ const EinvoiceDocument = model
     tax_decisions: model.json().nullable(),
     price_notices: model.json().nullable(),
     pdf_notice: model.json().nullable(),
+    delivery_status: model.text().nullable(),
+    delivery_transmission_id: model.text().nullable(),
+    delivery_provider: model.text().nullable(),
+    delivery_error: model.json().nullable(),
   })
   .indexes([{ on: ["type", "idempotency_key"], unique: true }]);
 

@@ -47,10 +47,10 @@ import {
   UNALLOCATED_DOCUMENT_NUMBER,
 } from "../mapping/order-to-commerce-invoice-input.js";
 import {
-  extractDeliveryDateFromCii,
-  extractGrandTotalFromCii,
-  extractGrossByRateFromCii,
-  extractIssueDateFromCii,
+  extractDeliveryDateFromXml,
+  extractGrandTotalFromXml,
+  extractGrossByRateFromXml,
+  extractIssueDateFromXml,
   rateKey,
   returnsToCredit,
   decideCreditScope,
@@ -61,6 +61,7 @@ import {
 } from "../mapping/credit-note.js";
 import { describePdfNotice, documentPdf, zugferdProfileOf } from "../pdf.js";
 import { taxEvidenceToKeep } from "../mapping/tax-evidence.js";
+import { deliverPeppolIfEnabled, serializeInvoiceForProfile } from "../delivery.js";
 import type { CoveredReturn, InvoicedLine } from "../modules/einvoice/service.js";
 
 /** The original invoice a credit note corrects, with what has already been credited against it. */
@@ -111,7 +112,7 @@ export async function loadCreditBasis(
   );
   const creditedTotals: Amount[] = [];
   const uncreditedCents = new Map<string, number>(
-    extractGrossByRateFromCii(invoiceXml).map((entry) => [
+    extractGrossByRateFromXml(invoiceXml).map((entry) => [
       entry.rate,
       Math.round(Number(entry.gross) * 100),
     ]),
@@ -120,8 +121,8 @@ export async function loadCreditBasis(
     const xml = Buffer.from(await fetchFileBytes(container, creditNote.xml_file_id)).toString(
       "utf-8",
     );
-    creditedTotals.push(extractGrandTotalFromCii(xml));
-    for (const entry of extractGrossByRateFromCii(xml)) {
+    creditedTotals.push(extractGrandTotalFromXml(xml));
+    for (const entry of extractGrossByRateFromXml(xml)) {
       uncreditedCents.set(
         entry.rate,
         (uncreditedCents.get(entry.rate) ?? 0) - Math.round(Number(entry.gross) * 100),
@@ -130,9 +131,9 @@ export async function loadCreditBasis(
   }
   return {
     invoice,
-    invoiceIssueDate: extractIssueDateFromCii(invoiceXml),
-    invoiceDeliveryDate: extractDeliveryDateFromCii(invoiceXml),
-    invoiceTotal: extractGrandTotalFromCii(invoiceXml),
+    invoiceIssueDate: extractIssueDateFromXml(invoiceXml),
+    invoiceDeliveryDate: extractDeliveryDateFromXml(invoiceXml),
+    invoiceTotal: extractGrandTotalFromXml(invoiceXml),
     creditedTotals,
     overpaid: invoice.notice?.code === "VAT_OVERCHARGED" ? invoice.notice.refundDue : "0.00",
     uncreditedByRate: [...uncreditedCents.entries()].map(([rate, cents]) => ({
@@ -263,14 +264,11 @@ export async function planCreditNote(
       },
     });
 
-    const selectedProfile = commerce.selectProfile({
+    const profile = commerce.selectProfile({
       buyerCountry: input.buyer.countryCode,
       leitwegId: input.references?.leitwegId,
       preferredProfile: einvoiceService.options.defaultProfile,
     });
-    // Medusa emits CII + ZUGFeRD only; fall back from PEPPOL_BIS until UBL support is wired.
-    const profile: EInvoiceProfileName =
-      selectedProfile === "PEPPOL_BIS" ? "EN16931" : selectedProfile;
 
     // T-192 (P-73): the credit note corrects the invoice's supply, so it follows the decision stored with that
     // invoice — and the VIES answer it rested on — instead of deciding again on today's facts: VIES, the
@@ -359,8 +357,8 @@ export async function planCreditNote(
     const buildOptions = {
       ...(vatIdEvidence === undefined ? {} : { vatIdEvidence }),
       ...(correctedInvoiceDecision === undefined ? {} : { correctedInvoiceDecision }),
-      ...(profile !== selectedProfile || einvoiceService.options.defaultProfile !== undefined
-        ? { preferredProfile: profile }
+      ...(einvoiceService.options.defaultProfile !== undefined
+        ? { preferredProfile: einvoiceService.options.defaultProfile }
         : {}),
     };
     // P-48: refusals before a document number is taken — see invoices/issue-invoice.ts.
@@ -422,7 +420,6 @@ async function issueNumberedCreditNote(
   documentNumber: string,
 ): Promise<IssueCreditNoteOutcome> {
   const commerce = await import("@normwerk/einvoice-commerce");
-  const cii = await import("@normwerk/einvoice-cii");
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
 
   const buildResult = commerce.buildInvoice(
@@ -434,22 +431,25 @@ async function issueNumberedCreditNote(
     logger.warn(`einvoice: order ${order.id}: ${warning.message} [${warning.code}]`);
   }
 
-  // T-073: the merchant's own PDF, if any — see `invoices/issue-invoice.ts`.
-  const basePdfBytes = await einvoiceService.options.standalone?.basePdf?.(buildResult.invoice);
+  const { xml, format } = await serializeInvoiceForProfile(buildResult.invoice, profile);
 
-  const ciiProfile = profile === "XRECHNUNG" ? "xrechnung-3.0-cii" : "en16931-cii";
-  const { xml } = cii.serializeCii(buildResult.invoice, { profile: ciiProfile });
-
-  // T-033: a PDF that cannot become PDF/A is left out; the document is issued as XML with a notice why.
-  const { pdfBytes: finalPdfBytes, pdfNotice } = await documentPdf(basePdfBytes, xml, {
-    profile: zugferdProfileOf(profile),
-    title: documentNumber,
-  });
-  if (pdfNotice !== null) {
-    logger.warn(
-      `einvoice: order ${order.id}: credit note ${documentNumber} — ${describePdfNotice(pdfNotice)} ` +
-        `[${pdfNotice.code}]`,
-    );
+  // T-073 / T-033: ZUGFeRD PDF/A-3 embeds CII XML only; Peppol BIS UBL documents are XML-only.
+  let finalPdfBytes: Uint8Array | undefined;
+  let pdfNotice: Awaited<ReturnType<typeof documentPdf>>["pdfNotice"] = null;
+  if (format === "cii") {
+    const basePdfBytes = await einvoiceService.options.standalone?.basePdf?.(buildResult.invoice);
+    const pdfResult = await documentPdf(basePdfBytes, xml, {
+      profile: zugferdProfileOf(profile),
+      title: documentNumber,
+    });
+    finalPdfBytes = pdfResult.pdfBytes;
+    pdfNotice = pdfResult.pdfNotice;
+    if (pdfNotice !== null) {
+      logger.warn(
+        `einvoice: order ${order.id}: credit note ${documentNumber} — ${describePdfNotice(pdfNotice)} ` +
+          `[${pdfNotice.code}]`,
+      );
+    }
   }
 
   const stored = await storeEinvoiceFiles(container, {
@@ -492,6 +492,17 @@ async function issueNumberedCreditNote(
     type: "credit_note",
     document_number: documentNumber,
     ...(reason === "refund" ? { refund_id: idempotencyKey } : {}),
+  });
+  await deliverPeppolIfEnabled({
+    container,
+    einvoiceService,
+    document: result.document,
+    profile,
+    documentKind: "credit-note",
+    documentNumber,
+    xml,
+    invoice: buildResult.invoice,
+    idempotencyKey,
   });
   return { kind: "issued", documentNumber };
 }

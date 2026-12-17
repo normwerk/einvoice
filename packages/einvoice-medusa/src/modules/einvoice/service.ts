@@ -35,6 +35,9 @@ import type {
 } from "@normwerk/einvoice-commerce" with {
   "resolution-mode": "import",
 };
+import type { DeliveryProvider, DeliveryStatus } from "@normwerk/einvoice-delivery-peppol" with {
+  "resolution-mode": "import",
+};
 import type { Invoice, PaymentMeansCode } from "@normwerk/einvoice-model" with {
   "resolution-mode": "import",
 };
@@ -123,6 +126,15 @@ export interface EinvoiceModuleOptions {
    * same date on every run.
    */
   readonly now?: () => Date;
+  /**
+   * Optional Peppol Access Point delivery configuration (disabled by default).
+   * Delivery runs only when `enabled === true` AND `provider` is configured, and only for UBL documents
+   * whose recipient carries a Peppol EAS identifier (`electronicAddressScheme !== "EM"`).
+   */
+  readonly delivery?: {
+    readonly enabled?: boolean | undefined;
+    readonly provider?: DeliveryProvider | undefined;
+  };
 }
 
 /** T-077: the seller countries this release supports — `SUPPORTED_SELLER_COUNTRIES` of
@@ -237,6 +249,12 @@ function assertValidOptions(options: EinvoiceModuleOptions): void {
 export type { EinvoiceDocumentType } from "../../events.js";
 import type { EinvoiceDocumentType } from "../../events.js";
 
+export interface DeliveryErrorDetails {
+  readonly code: string;
+  readonly message: string;
+  readonly docsUrl?: string | undefined;
+}
+
 export interface EinvoiceDocumentRecord {
   readonly id: string;
   readonly type: EinvoiceDocumentType;
@@ -266,6 +284,11 @@ export interface EinvoiceDocumentRecord {
   readonly price_notices: readonly PriceNotice[] | null;
   /** T-033: issued as XML alone because `standalone.basePdf`'s PDF cannot become PDF/A — `null` otherwise. */
   readonly pdf_notice: PdfNotice | null;
+  /** T-100/T-101: Peppol delivery status, or `null` when delivery is disabled or not applicable. */
+  readonly delivery_status?: DeliveryStatus | null;
+  readonly delivery_transmission_id?: string | null;
+  readonly delivery_provider?: string | null;
+  readonly delivery_error?: DeliveryErrorDetails | null;
   readonly created_at?: string | Date;
 }
 
@@ -529,6 +552,25 @@ export default class EinvoiceModuleService extends MedusaService({
         string,
         unknown
       > | null,
+    });
+  }
+
+  /** T-100/T-101: records the Peppol delivery status on an already-persisted document. */
+  async setDeliveryStatus(
+    documentId: string,
+    delivery: {
+      readonly status: DeliveryStatus;
+      readonly transmissionId: string | null;
+      readonly provider: string;
+      readonly error: DeliveryErrorDetails | null;
+    },
+  ): Promise<void> {
+    await this.updateEinvoiceDocuments({
+      id: documentId,
+      delivery_status: delivery.status,
+      delivery_transmission_id: delivery.transmissionId,
+      delivery_provider: delivery.provider,
+      delivery_error: delivery.error as unknown as Record<string, unknown> | null,
     });
   }
 

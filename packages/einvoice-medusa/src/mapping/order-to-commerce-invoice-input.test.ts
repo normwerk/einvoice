@@ -228,6 +228,30 @@ describe("mapOrderToCommerceInvoiceInput", () => {
     expect(input.buyer.electronicAddressScheme).toBeUndefined();
   });
 
+  it("reads Peppol EAS electronic address from customer.metadata.electronic_address / peppol_id", () => {
+    const withSeparateFields = baseOrder({
+      customer: {
+        company_name: "Buyer NV",
+        metadata: { electronic_address: "0123456789", electronic_address_scheme: "0208" },
+      },
+    });
+    expect(mapOrderToCommerceInvoiceInput(withSeparateFields, baseOptions()).buyer).toMatchObject({
+      electronicAddress: "0123456789",
+      electronicAddressScheme: "0208",
+    });
+
+    const withPeppolId = baseOrder({
+      customer: {
+        company_name: "Buyer AS",
+        metadata: { peppol_id: "0192:987654325" },
+      },
+    });
+    expect(mapOrderToCommerceInvoiceInput(withPeppolId, baseOptions()).buyer).toMatchObject({
+      electronicAddress: "987654325",
+      electronicAddressScheme: "0192",
+    });
+  });
+
   it("falls back to the customer's first/last name when there is no company_name", () => {
     const order = baseOrder({
       customer: { first_name: "Max", last_name: "Mustermann", email: "max@example.test" },

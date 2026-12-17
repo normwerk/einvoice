@@ -1,0 +1,7 @@
+{
+  "success": true,
+  "registered": true,
+  "peppolAddress": "0208:0123456789",
+  "documentSupported": false,
+  "smpUrl": "https://smp.example.test/iso6523-actorid-upis%3A%3A0208%3A0123456789"
+}

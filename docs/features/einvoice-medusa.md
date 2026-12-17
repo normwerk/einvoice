@@ -21,18 +21,19 @@ when `recordDocumentIfAbsent` reports `created: false`.
 
 ## What the plugin stores
 
-Everything stays in the shop's own database and File Module; nothing is sent anywhere else by the plugin.
+By default everything stays in the shop's own database and File Module; nothing is sent anywhere else by the
+plugin unless you explicitly enable optional Peppol delivery (see below).
 
-| Where                               | What                                                                                                                                                                     | Personal data                                                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| File Module, private                | The XML and, if one was produced, the PDF of every document                                                                                                              | The buyer's name, address, VAT-ID and email, as on any invoice                                             |
-| `einvoice_document`                 | Per document: its type, order, number, file ids, the notice of a difference with what Medusa charged, what each line was invoiced at, the invoice a credit note corrects | None                                                                                                       |
-| `einvoice_document.tax_decisions`   | The rule of [`docs/tax-semantics.md`](../tax-semantics.md) the document followed, its VAT category and the reasoning                                                     | The reasoning of an intra-EU supply names the buyer's VAT-ID                                               |
-| `einvoice_document.vat_id_evidence` | Only on a document of category K: the answer of your `vatIdVerifier` the exemption rests on — VAT-ID, status, date, VIES's consultation number                           | The buyer's VAT-ID, already on the invoice itself                                                          |
-| `einvoice_document.price_notices`   | Only on an invoice whose price an order edit changed after it was issued: per line, the price it stated, the price now, and which way                                    | None                                                                                                       |
-| `einvoice_document.pdf_notice`      | Only on a document issued as XML alone because the PDF from `standalone.basePdf` could not become PDF/A: the reason, and the font it did not embed                       | None                                                                                                       |
-| `einvoice_refusal`                  | A document that was not issued: its code and the amounts or the message explaining it                                                                                    | The buyer's country; an unexpected error's message as its source raised it, your `vatIdVerifier`'s for one |
-| `einvoice_counter`                  | The last number of each series                                                                                                                                           | None                                                                                                       |
+| Where                               | What                                                                                                                                                                                                                                                                                                 | Personal data                                                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| File Module, private                | The XML and, if one was produced, the PDF of every document                                                                                                                                                                                                                                          | The buyer's name, address, VAT-ID and email, as on any invoice                                             |
+| `einvoice_document`                 | Per document: its type, order, number, file ids, the notice of a difference with what Medusa charged, what each line was invoiced at, the invoice a credit note corrects, and optional Peppol delivery status (`delivery_status`, `delivery_transmission_id`, `delivery_provider`, `delivery_error`) | None                                                                                                       |
+| `einvoice_document.tax_decisions`   | The rule of [`docs/tax-semantics.md`](../tax-semantics.md) the document followed, its VAT category and the reasoning                                                                                                                                                                                 | The reasoning of an intra-EU supply names the buyer's VAT-ID                                               |
+| `einvoice_document.vat_id_evidence` | Only on a document of category K: the answer of your `vatIdVerifier` the exemption rests on — VAT-ID, status, date, VIES's consultation number                                                                                                                                                       | The buyer's VAT-ID, already on the invoice itself                                                          |
+| `einvoice_document.price_notices`   | Only on an invoice whose price an order edit changed after it was issued: per line, the price it stated, the price now, and which way                                                                                                                                                                | None                                                                                                       |
+| `einvoice_document.pdf_notice`      | Only on a document issued as XML alone because the PDF from `standalone.basePdf` could not become PDF/A: the reason, and the font it did not embed                                                                                                                                                   | None                                                                                                       |
+| `einvoice_refusal`                  | A document that was not issued: its code and the amounts or the message explaining it                                                                                                                                                                                                                | The buyer's country; an unexpected error's message as its source raised it, your `vatIdVerifier`'s for one |
+| `einvoice_counter`                  | The last number of each series                                                                                                                                                                                                                                                                       | None                                                                                                       |
 
 An intra-EU supply is exempt only if the buyer's VAT-ID was valid on the day of supply (§6a Abs. 1 Nr. 4
 UStG), which the seller must be able to show; that is why the VIES answer is kept with the document that
@@ -179,10 +180,11 @@ different, otherwise-authorized order.
 The plugin announces what it did on Medusa's event bus (`src/events.ts`), so a shop can act on it — send the
 invoice to the buyer, pass it to accounting, alert someone when one is not issued:
 
-| Event                       | When                                                                                     | Payload                                                                                                                             |
-| --------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `einvoice.document_issued`  | an invoice or credit note was issued, by its Medusa event or by a retry from the admin   | `{ schema_version: 1, id, order_id, type: "invoice" \| "credit_note", document_number, fulfillment_id?, refund_id?, notice_code? }` |
-| `einvoice.issuance_blocked` | a document was not issued — blocked by the check against what Medusa charged, or refused | `{ schema_version: 1, refusal_id, order_id, type, code }`                                                                           |
+| Event                                 | When                                                                                     | Payload                                                                                                                             |
+| ------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `einvoice.document_issued`            | an invoice or credit note was issued, by its Medusa event or by a retry from the admin   | `{ schema_version: 1, id, order_id, type: "invoice" \| "credit_note", document_number, fulfillment_id?, refund_id?, notice_code? }` |
+| `einvoice.issuance_blocked`           | a document was not issued — blocked by the check against what Medusa charged, or refused | `{ schema_version: 1, refusal_id, order_id, type, code }`                                                                           |
+| `einvoice.document_delivery_recorded` | optional Peppol delivery completed or failed for an issued document                      | `{ schema_version: 1, id, order_id, type, document_number, provider, status, transmission_id?, error_code? }`                       |
 
 - Ids, the number and codes only — never the document's content or the buyer's details. `code` is one of
   the [error reference](https://normwerk.dev/einvoice/docs/errors)'s codes.
@@ -272,6 +274,43 @@ error (code, class and the frames in `@normwerk` packages, never the message).
 Before the orders, the report checks the shop's setup (`src/dry-run/preflight.ts`): the Medusa release, the
 plugin's migrations, VAT rates per tax region, other invoice plugins, the File Module's provider, the VAT-ID
 verifier. Where the plugin's tables are missing, the register starts empty.
+
+## Optional Peppol delivery (`@normwerk/einvoice-delivery-peppol`)
+
+Peppol delivery is **disabled by default**. To enable it, install `@normwerk/einvoice-delivery-peppol` and
+configure `delivery` in `medusa-config.ts` alongside a Peppol EAS seller address (for example
+`electronicAddressScheme: "9930"`, `electronicAddress: "DE123456789"`):
+
+```ts
+import { RecommandDeliveryProvider } from "@normwerk/einvoice-delivery-peppol";
+
+// Inside @normwerk/einvoice-medusa options:
+delivery: {
+  enabled: true,
+  provider: new RecommandDeliveryProvider({
+    apiKey: process.env.RECOMMAND_API_KEY!,
+    apiSecret: process.env.RECOMMAND_API_SECRET!,
+    companyId: process.env.RECOMMAND_COMPANY_ID!,
+  }),
+}
+```
+
+How it behaves (`src/delivery.ts`, [`docs/adr/007-peppol-delivery.md`](../adr/007-peppol-delivery.md)):
+
+- **UBL profile & recipient EAS:** when the resolved profile is `PEPPOL_BIS`, the plugin serializes OASIS
+  UBL 2.1 (`@normwerk/einvoice-ubl`) as XML only (no ZUGFeRD PDF/A-3 embedding). Delivery runs only when
+  `delivery.enabled === true`, `delivery.provider` is set, the document is UBL (`PEPPOL_BIS`), and the
+  recipient carries a non-email Peppol EAS (`customer.metadata.peppol_id` or
+  `customer.metadata.electronic_address` + `electronic_address_scheme !== "EM"`).
+- **Persist first, no email fallback:** the plugin stores the XML in the File Module and inserts the
+  `EinvoiceDocument` row **before** calling `provider.send(...)`. It records `"delivered"`, `"pending"`,
+  `"not-on-peppol"` (when SMP lookup finds no matching Peppol registration — nothing is sent and there is no
+  email fallback), or `"failed"` (on `DeliveryError`, keeping the stored invoice intact) on the document
+  and surfaces the status in the Admin `"E-Invoices"` widget.
+- **Data protection (GDPR / AVV / DPA):** enabling Peppol delivery transmits invoice data (including buyer
+  name, address, VAT-ID, and Peppol participant identifier) directly from your Medusa server to your
+  configured Access Point provider. You contract directly with that provider and conclude a Data Processing
+  Agreement (AVV / DPA under Art. 28 GDPR) directly with them; normwerk does not process or relay any data.
 
 ## What this deliberately does not do
 

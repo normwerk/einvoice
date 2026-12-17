@@ -62,6 +62,16 @@ interface EinvoiceDocumentSummary {
     readonly details: Readonly<Record<string, unknown>>;
     readonly docsUrl: string;
   }[];
+  readonly delivery?: {
+    readonly status: "pending" | "delivered" | "failed" | "not-on-peppol";
+    readonly provider: string | null;
+    readonly transmissionId: string | null;
+    readonly error: {
+      readonly code: string;
+      readonly message: string;
+      readonly docsUrl: string | null;
+    } | null;
+  } | null;
 }
 
 interface EinvoiceRefusalSummary {
@@ -108,6 +118,22 @@ function evidenceLine(evidence: NonNullable<EinvoiceDocumentSummary["vatIdEviden
     ? `VIES: ${evidence.vatId} valid on ${evidence.checkedAt}${consultation}`
     : `VIES: ${evidence.vatId} ${evidence.status} on ${evidence.checkedAt} — issued on the confirmation ` +
         `declared on the order`;
+}
+
+function deliveryBadge(status: NonNullable<EinvoiceDocumentSummary["delivery"]>["status"]): {
+  readonly color: "green" | "blue" | "orange" | "red";
+  readonly label: string;
+} {
+  switch (status) {
+    case "delivered":
+      return { color: "green", label: "Peppol: Delivered" };
+    case "pending":
+      return { color: "blue", label: "Peppol: Pending" };
+    case "not-on-peppol":
+      return { color: "orange", label: "Not on Peppol" };
+    case "failed":
+      return { color: "red", label: "Peppol delivery failed" };
+  }
 }
 
 const OrderEinvoiceWidget = ({ data: order }: DetailWidgetProps<HttpTypes.AdminOrder>) => {
@@ -302,6 +328,36 @@ const OrderEinvoiceWidget = ({ data: order }: DetailWidgetProps<HttpTypes.AdminO
                     </Text>
                   </div>
                 ))}
+                {document.delivery !== null && document.delivery !== undefined && (
+                  <div className="flex flex-col gap-1">
+                    <Badge
+                      size="2xsmall"
+                      color={deliveryBadge(document.delivery.status).color}
+                      className="self-start"
+                    >
+                      {deliveryBadge(document.delivery.status).label}
+                    </Badge>
+                    {(document.delivery.provider !== null ||
+                      document.delivery.transmissionId !== null) && (
+                      <Text size="xsmall" className="text-ui-fg-subtle">
+                        {[document.delivery.provider, document.delivery.transmissionId]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </Text>
+                    )}
+                    {document.delivery.error !== null && (
+                      <Text size="small" className="text-ui-fg-subtle">
+                        {document.delivery.error.message}{" "}
+                        {document.delivery.error.docsUrl !== null && (
+                          <CodeLink
+                            code={document.delivery.error.code}
+                            docsUrl={document.delivery.error.docsUrl}
+                          />
+                        )}
+                      </Text>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>

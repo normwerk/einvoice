@@ -55,8 +55,10 @@
   "dependencies": {
     "@normwerk/einvoice-cii": "workspace:*",
     "@normwerk/einvoice-commerce": "workspace:*",
+    "@normwerk/einvoice-delivery-peppol": "workspace:*",
     "@normwerk/einvoice-model": "workspace:*",
-    "@normwerk/einvoice-pdfa": "workspace:*"
+    "@normwerk/einvoice-pdfa": "workspace:*",
+    "@normwerk/einvoice-ubl": "workspace:*"
   },
   "devDependencies": {
     "@medusajs/admin-sdk": "2.24.1",

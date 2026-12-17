@@ -1,0 +1,5 @@
+{
+  "success": false,
+  "code": "validation_error",
+  "message": "UBL document failed Peppol BIS Billing 3.0 validation"
+}

@@ -1,0 +1,5 @@
+{
+  "success": false,
+  "code": "recipient_not_found",
+  "message": "Recipient is not registered on Peppol"
+}

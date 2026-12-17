@@ -6,6 +6,7 @@
     { "path": "packages/einvoice-xml" },
     { "path": "packages/einvoice-cii" },
     { "path": "packages/einvoice-ubl" },
+    { "path": "packages/einvoice-delivery-peppol" },
     { "path": "packages/einvoice-pdfa" },
     { "path": "packages/einvoice-commerce" },
     { "path": "packages/einvoice-conformance" }

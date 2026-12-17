@@ -1,0 +1,13 @@
+{
+  "id": "doc_tx_01",
+  "deliveryStatus": "delivered",
+  "statusChangedAt": "2026-12-17T08:00:15Z",
+  "receivedPeppolSignalMessage": "<eb:Messaging xmlns:eb=\"http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/\"><eb:SignalMessage><eb:Receipt/></eb:SignalMessage></eb:Messaging>",
+  "deliveries": [
+    {
+      "channel": "peppol",
+      "peppolMessageId": "msg-delivered-01",
+      "peppolConversationId": "conv-delivered-01"
+    }
+  ]
+}

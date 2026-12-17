@@ -40,6 +40,7 @@ import type {
   Amount,
   CountryCode,
   CurrencyCode,
+  EasCode,
   IsoDate,
   PaymentMeansCode,
 } from "@normwerk/einvoice-model" with {
@@ -300,6 +301,48 @@ function resolveLeitwegId(order: MedusaOrderForInvoice): string | undefined {
 function resolveBuyerReference(order: MedusaOrderForInvoice): string | undefined {
   const value = order.customer?.metadata?.["buyer_reference"];
   return typeof value === "string" ? nonEmpty(value) : undefined;
+}
+
+/**
+ * BT-49 (Buyer electronic address): uses an explicit Peppol/EAS address from `customer.metadata`
+ * (`electronic_address` + `electronic_address_scheme`, or `peppol_id` as `<scheme>:<id>`) when present,
+ * otherwise falls back to the order/customer email with EAS scheme `"EM"`.
+ */
+function resolveBuyerElectronicAddress(order: MedusaOrderForInvoice): {
+  readonly electronicAddress: string | undefined;
+  readonly electronicAddressScheme: EasCode | undefined;
+} {
+  const meta = order.customer?.metadata;
+  const metaAddress = meta?.["electronic_address"];
+  const metaScheme = meta?.["electronic_address_scheme"];
+  if (
+    typeof metaAddress === "string" &&
+    metaAddress.trim() !== "" &&
+    typeof metaScheme === "string" &&
+    metaScheme.trim() !== ""
+  ) {
+    return {
+      electronicAddress: metaAddress.trim(),
+      electronicAddressScheme: metaScheme.trim() as EasCode,
+    };
+  }
+  const peppolId = meta?.["peppol_id"];
+  if (typeof peppolId === "string" && peppolId.includes(":")) {
+    const colon = peppolId.indexOf(":");
+    const scheme = peppolId.slice(0, colon).trim();
+    const id = peppolId.slice(colon + 1).trim();
+    if (scheme !== "" && id !== "") {
+      return {
+        electronicAddress: id,
+        electronicAddressScheme: scheme as EasCode,
+      };
+    }
+  }
+  const buyerEmail = order.email ?? order.customer?.email ?? undefined;
+  return {
+    electronicAddress: buyerEmail,
+    electronicAddressScheme: buyerEmail === undefined ? undefined : "EM",
+  };
 }
 
 /**
@@ -632,12 +675,9 @@ export function mapOrderToCommerceInvoiceInput(
     leitwegId !== undefined
       ? { leitwegId }
       : { buyerReference: resolveBuyerReference(order) ?? String(order.display_id) };
-  // BT-49 (Buyer electronic address) — found mandatory by a real KoSIT rejection (BR-63, T-071's own e2e
-  // proof): KoSIT bundles this into the base "EN16931 (CII)" Schematron step itself (not an
-  // XRechnung-specific rule, `docs/domain-glossary.md`'s own earlier T-021 entry), so it fires
-  // unconditionally, the same way `service.ts`'s seller-side check does. A plain email with EAS scheme
-  // "EM" is the same convention every fixture already in this repo uses for this exact field.
-  const buyerEmail = order.email ?? order.customer?.email ?? undefined;
+  // BT-49 (Buyer electronic address) — reads an explicit Peppol/EAS identifier from customer metadata
+  // when configured, or falls back to a plain email address with EAS scheme "EM" (BR-63).
+  const buyerElectronicAddress = resolveBuyerElectronicAddress(order);
   // P-67: a fulfillment's document covers its own lines and units; the order's shipping goes on one of
   // them, split — in a basket with two rates — by the rates of the whole order.
   const shipment = options.shipment;
@@ -669,8 +709,8 @@ export function mapOrderToCommerceInvoiceInput(
       city: buyerAddress.city ?? "",
       postCode: buyerAddress.postal_code ?? "",
       vatIdentifier: buyerVatId,
-      electronicAddress: buyerEmail,
-      electronicAddressScheme: buyerEmail === undefined ? undefined : "EM",
+      electronicAddress: buyerElectronicAddress.electronicAddress,
+      electronicAddressScheme: buyerElectronicAddress.electronicAddressScheme,
     },
     lines,
     shipping: includesShipping ? resolveShipping(order) : undefined,
