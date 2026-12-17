@@ -55,7 +55,7 @@ export interface EinvoiceVendurePluginOptions {
   readonly now?: () => Date;
 }
 
-const SUPPORTED_SELLER_COUNTRIES = new Set(["DE", "NO", "DK", "SE"]);
+const SUPPORTED_SELLER_COUNTRIES = new Set(["DE", "NO", "DK", "SE", "BE", "NL"]);
 
 function assertNonEmpty(value: unknown, label: string): void {
   if (typeof value !== "string" || value.trim() === "") {
@@ -79,7 +79,7 @@ export function assertValidOptions(options: EinvoiceVendurePluginOptions): void 
   if (!SUPPORTED_SELLER_COUNTRIES.has(seller.countryCode)) {
     throw new PluginError(
       "UNSUPPORTED_SELLER_COUNTRY",
-      `EinvoiceVendurePlugin: seller country "${seller.countryCode}" is not supported (supported: DE, NO, DK, SE).`,
+      `EinvoiceVendurePlugin: seller country "${seller.countryCode}" is not supported (supported: DE, NO, DK, SE, BE, NL).`,
     );
   }
   assertNonEmpty(seller.addressLine1, "seller.addressLine1");

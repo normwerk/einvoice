@@ -14,7 +14,7 @@ export const EN16931_SPECIFICATION_IDENTIFIER = "urn:cen.eu:en16931:2017";
 export const PEPPOL_BIS_SPECIFICATION_IDENTIFIER =
   "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0";
 
-const PEPPOL_SELLER_COUNTRIES: ReadonlySet<CountryCode> = new Set(["NO", "DK", "SE"]);
+const PEPPOL_SELLER_COUNTRIES: ReadonlySet<CountryCode> = new Set(["NO", "DK", "SE", "BE", "NL"]);
 const PEPPOL_BUYER_COUNTRIES: ReadonlySet<CountryCode> = new Set(["NO", "DK", "SE", "BE", "NL"]);
 
 export type UnsupportedCountryReason = "not-yet-supported" | "clearance-model";

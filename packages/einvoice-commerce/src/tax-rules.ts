@@ -1,8 +1,15 @@
 /**
- * Jurisdiction dispatcher and shared primitives for the VAT-category rule tables (`DE`, `NO`, `DK`, `SE`).
+ * Jurisdiction dispatcher and shared primitives for the VAT-category rule tables (`DE`, `NO`, `DK`, `SE`, `BE`, `NL`).
  * `decideVatCategory` is synchronous and pure (ADR-001: VIES/registry checks happen before calling it).
  */
 import type { CountryCode, IsoDate } from "@normwerk/einvoice-model";
+import {
+  BE_LOW_RATE,
+  BE_REDUCED_RATE,
+  BE_STANDARD_RATE,
+  decideBelgianVatCategory,
+  resolveBelgianLineRate,
+} from "./rules/be.js";
 import {
   DE_REDUCED_RATE,
   DE_STANDARD_RATE,
@@ -10,6 +17,12 @@ import {
   resolveGermanLineRate,
 } from "./rules/de.js";
 import { DK_STANDARD_RATE, decideDanishVatCategory, resolveDanishLineRate } from "./rules/dk.js";
+import {
+  NL_REDUCED_RATE,
+  NL_STANDARD_RATE,
+  decideDutchVatCategory,
+  resolveDutchLineRate,
+} from "./rules/nl.js";
 import {
   NO_LOW_RATE,
   NO_REDUCED_RATE,
@@ -34,11 +47,16 @@ import { EU_MEMBER_STATES, SUPPORTED_SELLER_COUNTRIES } from "./supported-jurisd
 import type { TaxContext, TaxDecision, VatIdEvidence } from "./types.js";
 
 export {
+  BE_LOW_RATE,
+  BE_REDUCED_RATE,
+  BE_STANDARD_RATE,
   DE_REDUCED_RATE,
   DE_STANDARD_RATE,
   DK_STANDARD_RATE,
   EU_MEMBER_STATES,
   MixedSupplyCrossBorderError,
+  NL_REDUCED_RATE,
+  NL_STANDARD_RATE,
   NO_LOW_RATE,
   NO_REDUCED_RATE,
   NO_STANDARD_RATE,
@@ -92,6 +110,10 @@ export function decideVatCategory(context: TaxContext, vatIdEvidence?: VatIdEvid
       return decideDanishVatCategory(context, vatIdEvidence);
     case "SE":
       return decideSwedishVatCategory(context, vatIdEvidence);
+    case "BE":
+      return decideBelgianVatCategory(context, vatIdEvidence);
+    case "NL":
+      return decideDutchVatCategory(context, vatIdEvidence);
     default:
       throw new TaxRuleError(
         "UNSUPPORTED_SELLER_COUNTRY",
@@ -117,6 +139,10 @@ export function resolveLineRate(
       return resolveDanishLineRate(decision, context, taxRateKind, chargedVatRate);
     case "SE":
       return resolveSwedishLineRate(decision, context, taxRateKind, chargedVatRate, supplyDate);
+    case "BE":
+      return resolveBelgianLineRate(decision, context, taxRateKind, chargedVatRate);
+    case "NL":
+      return resolveDutchLineRate(decision, context, taxRateKind, chargedVatRate);
     default:
       throw new TaxRuleError(
         "UNSUPPORTED_SELLER_COUNTRY",

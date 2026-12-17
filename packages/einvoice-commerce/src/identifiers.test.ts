@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  validateBeEnterpriseNumber,
+  validateBeVatId,
   validateDkCvr,
   validateDkVatId,
   validateGln,
+  validateNlKvk,
+  validateNlOin,
+  validateNlVatId,
   validateNoOrgNumber,
   validateNoVatId,
   validateSeOrgNumber,
@@ -57,5 +62,43 @@ describe("Nordic & GS1 identifiers (T-068)", () => {
     expect(validateSeVatId("se 556000-0001 01")).toBe(true);
     expect(validateSeVatId("SE556000000201")).toBe(false);
     expect(validateSeVatId("SE556000000102")).toBe(false);
+  });
+
+  it("validates Belgian KBO/BCE enterprise number (Mod-97) and VAT-ID", () => {
+    expect(validateBeEnterpriseNumber("0200065765")).toBe(true);
+    expect(validateBeEnterpriseNumber("0200.065.765")).toBe(true);
+    expect(validateBeEnterpriseNumber("1234567894")).toBe(true);
+    expect(validateBeEnterpriseNumber("0200065764")).toBe(false);
+    expect(validateBeEnterpriseNumber("2200065765")).toBe(false);
+    expect(validateBeEnterpriseNumber("020006576")).toBe(false);
+
+    expect(validateBeVatId("BE0200065765")).toBe(true);
+    expect(validateBeVatId("be 0200.065.765")).toBe(true);
+    expect(validateBeVatId("BE1234567894")).toBe(true);
+    expect(validateBeVatId("BE0200065764")).toBe(false);
+    expect(validateBeVatId("NL0200065765")).toBe(false);
+  });
+
+  it("validates Dutch KvK, OIN, and VAT-ID (11-proef and Mod 97-10 btw-id)", () => {
+    expect(validateNlKvk("12345678")).toBe(true);
+    expect(validateNlKvk("1234 5678")).toBe(true);
+    expect(validateNlKvk("1234567")).toBe(false);
+    expect(validateNlKvk("1234567A")).toBe(false);
+
+    expect(validateNlOin("00000001000000000001")).toBe(true);
+    expect(validateNlOin("0000000100000000001")).toBe(false);
+
+    // 11-proef (corporate/RSIN)
+    expect(validateNlVatId("NL123456782B01")).toBe(true);
+    expect(validateNlVatId("nl 123456782 b01")).toBe(true);
+    expect(validateNlVatId("NL800000006B01")).toBe(true);
+    // Mod 97-10 (post-2020 sole-proprietor btw-id, fails 11-proef)
+    expect(validateNlVatId("NL000099998B57")).toBe(true);
+    expect(validateNlVatId("NL000000001B64")).toBe(true);
+    expect(validateNlVatId("NL123456789B13")).toBe(true);
+    // Invalid check digits / suffix B00
+    expect(validateNlVatId("NL123456782B00")).toBe(false);
+    expect(validateNlVatId("NL123456783B01")).toBe(false);
+    expect(validateNlVatId("NL000099998B58")).toBe(false);
   });
 });

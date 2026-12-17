@@ -16,6 +16,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
 import {
+  BENELUX_SUPPORTED_SINCE,
   CLEARANCE_MODEL_COUNTRIES,
   EEA_NON_EU_COUNTRIES,
   NON_EEA_ACCEPTED_COUNTRIES,
@@ -33,6 +34,7 @@ const START = "<!-- supported-countries:start -->";
 const END = "<!-- supported-countries:end -->";
 
 const COUNTRY_NAMES = {
+  BE: "Belgium",
   DE: "Germany",
   DK: "Denmark",
   CH: "Switzerland",
@@ -40,6 +42,7 @@ const COUNTRY_NAMES = {
   IS: "Iceland",
   IT: "Italy",
   LI: "Liechtenstein",
+  NL: "the Netherlands",
   NO: "Norway",
   PL: "Poland",
   SE: "Sweden",
@@ -79,7 +82,14 @@ for (const code of CLEARANCE_MODEL_COUNTRIES) {
 }
 
 const seller = `${flag("DE")} ${countryName("DE")}`;
-const nordicSellers = SUPPORTED_SELLER_COUNTRIES.filter((c) => c !== "DE");
+const peppolSellers = SUPPORTED_SELLER_COUNTRIES.filter((c) => c !== "DE");
+const SINCE_BY_SELLER = {
+  NO: NORDICS_SUPPORTED_SINCE,
+  DK: NORDICS_SUPPORTED_SINCE,
+  SE: NORDICS_SUPPORTED_SINCE,
+  BE: BENELUX_SUPPORTED_SINCE,
+  NL: BENELUX_SUPPORTED_SINCE,
+};
 const clearance = [...CLEARANCE_MODEL_COUNTRIES].sort();
 const clearanceNames = list(clearance.map(countryName));
 const eea = [...EEA_NON_EU_COUNTRIES].sort().map(countryName);
@@ -118,12 +128,12 @@ const rows = [
     delivery,
     SUPPORTED_SINCE,
   ],
-  ...nordicSellers.map((code) => [
-    `${flag(code)} ${countryName(code)}`,
+  ...peppolSellers.map((code) => [
+    `${flag(code)} ${capitalize(countryName(code))}`,
     `${flag("EU")} Domestic, EU/EEA (except ${clearanceNames}), ${capitalize(beyondNames)}`,
     peppol,
     "UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`)",
-    NORDICS_SUPPORTED_SINCE,
+    SINCE_BY_SELLER[code] ?? BENELUX_SUPPORTED_SINCE,
   ]),
 ];
 
@@ -188,7 +198,8 @@ A buyer in ${list(clearance.map(countryName), "or")} is refused as \`UNSUPPORTED
 
 Which document a buyer receives, and why: [\`tax-semantics.md\`](tax-semantics.md) (DE),
 [\`tax-semantics-no.md\`](tax-semantics-no.md) (NO), [\`tax-semantics-dk.md\`](tax-semantics-dk.md) (DK),
-[\`tax-semantics-se.md\`](tax-semantics-se.md) (SE).
+[\`tax-semantics-se.md\`](tax-semantics-se.md) (SE), [\`tax-semantics-be.md\`](tax-semantics-be.md) (BE),
+[\`tax-semantics-nl.md\`](tax-semantics-nl.md) (NL).
 
 ## Territories with a VAT treatment of their own
 

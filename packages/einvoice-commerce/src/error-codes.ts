@@ -6,7 +6,7 @@
 
 /** Why `decideVatCategory`, `resolveLineRate` or `buildInvoice` refused to decide the VAT (`TaxRuleError`). */
 export type TaxRuleCode =
-  /** The seller is not established in a supported jurisdiction (Germany, Norway, Denmark, or Sweden). */
+  /** The seller is not established in a supported jurisdiction (Germany, Norway, Denmark, Sweden, Belgium, or the Netherlands). */
   | "UNSUPPORTED_SELLER_COUNTRY"
   /** The declared seller jurisdiction does not match the seller's country or its EU/non-EU VAT area. */
   | "SELLER_JURISDICTION_MISMATCH"
@@ -32,10 +32,11 @@ export type TaxRuleCode =
   | "EXPORT_DELIVERED_IN_EU"
   /** The goods go to, or the service's buyer is in, a territory whose VAT treatment differs from its country
    * code's: Heligoland or Büsingen (DE), the Canary Islands, Ceuta or Melilla (ES), the Åland Islands (FI),
-   * a French overseas department or territory, Mount Athos (GR), Livigno or Campione d'Italia (IT) — outside
-   * the EU VAT area — Northern Ireland, inside it for goods, or Svalbard and Jan Mayen (NO postcodes
-   * 9170–9178, 8099, and country code SJ) — outside the Norwegian VAT area. Recognised by postcode or code.
-   * This release does not model them; issue this invoice outside the plugin. */
+   * a French overseas department or territory, Mount Athos (GR), Livigno or Campione d'Italia (IT), Bonaire,
+   * Sint Eustatius and Saba (BQ and NL postcodes 0000 AA – 0999 ZZ) — outside the EU VAT area — Northern
+   * Ireland, inside it for goods, or Svalbard and Jan Mayen (NO postcodes 9170–9178, 8099, and country code
+   * SJ) — outside the Norwegian VAT area. Recognised by postcode or code. This release does not model them;
+   * issue this invoice outside the plugin. */
   | "SPECIAL_VAT_TERRITORY"
   /** A service to a business outside the EU. Whether it is AE, O or G is not settled, and this release
    * refuses rather than guesses. Issue this invoice outside the plugin. */
@@ -144,4 +145,10 @@ export type CommerceErrorCode =
   /** The seller's legal registration identifier is required for this jurisdiction and profile. */
   | "MISSING_SELLER_LEGAL_REGISTRATION"
   /** A Swedish seller invoicing under Peppol BIS Billing 3.0 must state F-tax approval in seller.taxRegistrationIdentifier. */
-  | "MISSING_SWEDISH_F_SKATT";
+  | "MISSING_SWEDISH_F_SKATT"
+  /** A buyer legal registration identifier or scheme does not match the required national format or scheme (such as Dutch KvK 0106 or OIN 0190 under Peppol BIS). */
+  | "INVALID_BUYER_IDENTIFIER"
+  /** Payment instructions (input.payment) are required for this jurisdiction and profile when the amount due exceeds zero. */
+  | "MISSING_PAYMENT_INSTRUCTIONS"
+  /** The payment means code (BT-81) is not allowed for this jurisdiction under Peppol BIS Billing 3.0. */
+  | "UNSUPPORTED_PAYMENT_MEANS";

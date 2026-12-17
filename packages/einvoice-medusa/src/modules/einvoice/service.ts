@@ -77,7 +77,7 @@ export interface EinvoiceModuleOptions {
    * Passed straight through to `selectProfile`'s own `preferredProfile` (`@normwerk/einvoice-commerce`)
    * — the merchant's preference for an ordinary B2B invoice. Never overrides a B2G buyer (a Leitweg-ID
    * buyer reference forces XRECHNUNG regardless — `selectProfile`'s own rule, not re-implemented here).
-   * Defaults to `selectProfile`'s own default ("EN16931" for DE, "PEPPOL_BIS" for NO/DK/SE) when omitted.
+   * Defaults to `selectProfile`'s own default ("EN16931" for DE, "PEPPOL_BIS" for NO/DK/SE/BE/NL) when omitted.
    */
   readonly defaultProfile?: EInvoiceProfileName;
   /**
@@ -146,7 +146,7 @@ export interface EinvoiceModuleOptions {
 /** T-077 / T-220: the seller countries this release supports — `SUPPORTED_SELLER_COUNTRIES` of
  * `@normwerk/einvoice-commerce`, restated because the options are checked synchronously when the module loads,
  * before an ESM package can be imported. `service.test.ts` checks the two are identical. */
-export const SUPPORTED_SELLER_COUNTRIES: readonly string[] = ["DE", "NO", "DK", "SE"];
+export const SUPPORTED_SELLER_COUNTRIES: readonly string[] = ["DE", "NO", "DK", "SE", "BE", "NL"];
 
 export class InvalidEinvoiceModuleOptionsError extends PluginError {
   constructor(

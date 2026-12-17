@@ -666,8 +666,8 @@ describe("issueDateInSellerTimeZone (P-48)", () => {
     expect(issueDateInSellerTimeZone("DE", new Date("2026-06-30T21:30:00Z"))).toBe("2026-06-30");
   });
 
-  it("uses Oslo, Copenhagen, and Stockholm time zones for Nordic sellers (T-220)", () => {
-    for (const country of ["NO", "DK", "SE"] as const) {
+  it("uses Oslo, Copenhagen, Stockholm, Brussels, and Amsterdam time zones for Nordic and Benelux sellers", () => {
+    for (const country of ["NO", "DK", "SE", "BE", "NL"] as const) {
       expect(issueDateInSellerTimeZone(country, new Date("2026-12-31T23:30:00Z"))).toBe(
         "2027-01-01",
       );

@@ -378,6 +378,8 @@ const SELLER_TIME_ZONES: Readonly<Partial<Record<CountryCode, string>>> = {
   NO: "Europe/Oslo",
   DK: "Europe/Copenhagen",
   SE: "Europe/Stockholm",
+  BE: "Europe/Brussels",
+  NL: "Europe/Amsterdam",
 };
 
 /**

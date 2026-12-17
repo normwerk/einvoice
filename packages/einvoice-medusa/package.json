@@ -1,7 +1,7 @@
 {
   "name": "@normwerk/einvoice-medusa",
-  "version": "0.2.1",
-  "description": "EN 16931 e-invoices for Medusa v2: XRechnung 3.0, ZUGFeRD / Factur-X, and Peppol BIS Billing 3.0 for sellers in Germany, Norway, Denmark and Sweden, issued on fulfillment and credited on refund. Buyers in Germany (B2B, B2C, public sector), the EU/EEA except Italy and Poland, Switzerland and the UK.",
+  "version": "0.2.2",
+  "description": "EN 16931 e-invoices for Medusa v2: XRechnung 3.0, ZUGFeRD / Factur-X, and Peppol BIS Billing 3.0 for sellers in Germany, Norway, Denmark, Sweden, Belgium and the Netherlands, issued on fulfillment and credited on refund. Buyers in Germany (B2B, B2C, public sector), the EU/EEA except Italy and Poland, Switzerland and the UK.",
   "author": "normwerk",
   "license": "MIT",
   "homepage": "https://normwerk.dev",

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "BE-2026-0002",
+    "issueDate": "2026-10-02",
+    "currency": "EUR"
+  },
+  "seller": {
+    "name": "Voorbeeld BV",
+    "countryCode": "BE",
+    "addressLine1": "Wetstraat 1",
+    "city": "Brussel",
+    "postCode": "1000",
+    "vatIdentifier": "BE0200065765",
+    "legalRegistrationIdentifier": "0200065765",
+    "electronicAddress": "0200065765",
+    "electronicAddressScheme": "0208"
+  },
+  "buyer": {
+    "name": "Klant NV",
+    "countryCode": "BE",
+    "addressLine1": "Meir 10",
+    "city": "Antwerpen",
+    "postCode": "2000",
+    "vatIdentifier": "BE0123456749",
+    "electronicAddress": "0123456749",
+    "electronicAddressScheme": "0208"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "1",
+      "unitCode": "C62",
+      "netPrice": "100.00",
+      "itemName": "Elektronica (21%)",
+      "taxRateKind": "standard"
+    },
+    {
+      "identifier": "2",
+      "quantity": "2",
+      "unitCode": "C62",
+      "netPrice": "50.00",
+      "itemName": "Cateringdienst (12%, KB nr. 20 Tabel B)",
+      "taxRateKind": "reduced"
+    },
+    {
+      "identifier": "3",
+      "quantity": "4",
+      "unitCode": "C62",
+      "netPrice": "25.00",
+      "itemName": "Boeken (6%, KB nr. 20 Tabel A)",
+      "taxRateKind": "low"
+    }
+  ],
+  "payment": { "means": "58", "iban": "BE68539007547034" },
+  "references": { "buyerReference": "PO-BE-2026-02" },
+  "taxContext": {
+    "sellerCountry": "BE",
+    "sellerJurisdiction": { "country": "BE", "vatArea": "EU" },
+    "sellerVatId": "BE0200065765",
+    "buyerCountry": "BE",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "goods"
+  }
+}

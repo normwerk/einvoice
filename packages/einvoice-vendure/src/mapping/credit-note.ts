@@ -126,7 +126,9 @@ export function extractDeliveryDateFromXml(xml: string): IsoDate | undefined {
 
 export function extractGrandTotalFromXml(xml: string): Amount {
   if (isUblXml(xml)) {
-    const match = /<cbc:PayableAmount[^>]*>(\d+(?:\.\d+)?)<\/cbc:PayableAmount>/.exec(xml);
+    const match = /<cbc:TaxInclusiveAmount[^>]*>(\d+(?:\.\d+)?)<\/cbc:TaxInclusiveAmount>/.exec(
+      xml,
+    );
     if (match?.[1] !== undefined) return match[1];
   } else {
     const match = /<ram:GrandTotalAmount[^>]*>(\d+(?:\.\d+)?)<\/ram:GrandTotalAmount>/.exec(xml);

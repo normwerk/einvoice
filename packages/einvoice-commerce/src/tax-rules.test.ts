@@ -437,7 +437,7 @@ describe("refusal codes (T-077)", () => {
   });
 
   it("names each reason decideVatCategory refuses with its own code", () => {
-    expect(codeOf(() => decideVatCategory({ ...BASE, sellerCountry: "NL" }))).toBe(
+    expect(codeOf(() => decideVatCategory({ ...BASE, sellerCountry: "AT" }))).toBe(
       "UNSUPPORTED_SELLER_COUNTRY",
     );
     expect(
@@ -749,6 +749,131 @@ describe("decideVatCategory & resolveLineRate — Sweden (SE, EU)", () => {
       decideVatCategory({
         ...SE_BASE,
         buyerCountry: "DK",
+        supplyType: "services",
+        regimeOverride: { kind: "reverse-charge-cross-border" },
+      }).categoryCode,
+    ).toBe("AE");
+  });
+});
+
+describe("decideVatCategory & resolveLineRate — Belgium (BE, EU)", () => {
+  const BE_BASE: TaxContext = {
+    sellerCountry: "BE",
+    sellerJurisdiction: { country: "BE", vatArea: "EU" },
+    sellerVatId: "BE0200065765",
+    buyerCountry: "BE",
+    buyerIsBusiness: true,
+    ossRegistered: false,
+    supplyType: "goods",
+  };
+
+  it("supports 21%, 12%, and 6% domestic rates", () => {
+    const decision = decideVatCategory(BE_BASE);
+    expect(decision.categoryCode).toBe("S");
+    expect(resolveLineRate(decision, BE_BASE, "standard")).toBe("21");
+    expect(resolveLineRate(decision, BE_BASE, "reduced")).toBe("12");
+    expect(resolveLineRate(decision, BE_BASE, "low")).toBe("6");
+    expect(resolveLineRate(decision, BE_BASE, undefined, "12")).toBe("12");
+  });
+
+  it("handles BE intra-EU K (VIES-gated), export G, OSS, domestic AE/E/Z, and cross-border service", () => {
+    const euCtx: TaxContext = { ...BE_BASE, buyerCountry: "NL", buyerVatId: "NL123456782B01" };
+    expect(
+      decideVatCategory(euCtx, {
+        vatId: "NL123456782B01",
+        status: "valid",
+        checkedAt: "2026-10-01",
+      }).categoryCode,
+    ).toBe("K");
+    expect(decideVatCategory({ ...BE_BASE, buyerCountry: "GB" }).categoryCode).toBe("G");
+    expect(
+      decideVatCategory({
+        ...BE_BASE,
+        buyerCountry: "FR",
+        buyerIsBusiness: false,
+        ossRegistered: true,
+        ossRateOverride: "20",
+      }).categoryCode,
+    ).toBe("S");
+    expect(
+      decideVatCategory({ ...BE_BASE, regimeOverride: { kind: "reverse-charge" } }).categoryCode,
+    ).toBe("AE");
+    expect(
+      decideVatCategory({
+        ...BE_BASE,
+        regimeOverride: { kind: "exempt", reasonText: "Vrijgesteld (art. 44 WBTW)" },
+      }).categoryCode,
+    ).toBe("E");
+    expect(
+      decideVatCategory({ ...BE_BASE, regimeOverride: { kind: "zero-rated" } }).categoryCode,
+    ).toBe("Z");
+    expect(
+      decideVatCategory({
+        ...BE_BASE,
+        buyerCountry: "NL",
+        supplyType: "services",
+        regimeOverride: { kind: "reverse-charge-cross-border" },
+      }).categoryCode,
+    ).toBe("AE");
+  });
+});
+
+describe("decideVatCategory & resolveLineRate — Netherlands (NL, EU)", () => {
+  const NL_BASE: TaxContext = {
+    sellerCountry: "NL",
+    sellerJurisdiction: { country: "NL", vatArea: "EU" },
+    sellerVatId: "NL123456782B01",
+    buyerCountry: "NL",
+    buyerIsBusiness: true,
+    ossRegistered: false,
+    supplyType: "goods",
+  };
+
+  it("supports 21% and 9% domestic rates and refuses low rate kind", () => {
+    const decision = decideVatCategory(NL_BASE);
+    expect(decision.categoryCode).toBe("S");
+    expect(resolveLineRate(decision, NL_BASE, "standard")).toBe("21");
+    expect(resolveLineRate(decision, NL_BASE, "reduced")).toBe("9");
+    expect(() => resolveLineRate(decision, NL_BASE, "low")).toThrow(
+      expect.objectContaining({ code: "UNSUPPORTED_RATE_KIND" }),
+    );
+  });
+
+  it("handles NL intra-EU K (VIES-gated), export G, OSS, domestic AE/E/Z, and cross-border service", () => {
+    const euCtx: TaxContext = { ...NL_BASE, buyerCountry: "BE", buyerVatId: "BE0200065765" };
+    expect(
+      decideVatCategory(euCtx, {
+        vatId: "BE0200065765",
+        status: "valid",
+        checkedAt: "2026-10-01",
+      }).categoryCode,
+    ).toBe("K");
+    expect(decideVatCategory({ ...NL_BASE, buyerCountry: "CH" }).categoryCode).toBe("G");
+    expect(
+      decideVatCategory({
+        ...NL_BASE,
+        buyerCountry: "BE",
+        buyerIsBusiness: false,
+        ossRegistered: true,
+        ossRateOverride: "21",
+      }).categoryCode,
+    ).toBe("S");
+    expect(
+      decideVatCategory({ ...NL_BASE, regimeOverride: { kind: "reverse-charge" } }).categoryCode,
+    ).toBe("AE");
+    expect(
+      decideVatCategory({
+        ...NL_BASE,
+        regimeOverride: { kind: "exempt", reasonText: "Vrijgesteld (art. 11 Wet OB 1968)" },
+      }).categoryCode,
+    ).toBe("E");
+    expect(
+      decideVatCategory({ ...NL_BASE, regimeOverride: { kind: "zero-rated" } }).categoryCode,
+    ).toBe("Z");
+    expect(
+      decideVatCategory({
+        ...NL_BASE,
+        buyerCountry: "BE",
         supplyType: "services",
         regimeOverride: { kind: "reverse-charge-cross-border" },
       }).categoryCode,

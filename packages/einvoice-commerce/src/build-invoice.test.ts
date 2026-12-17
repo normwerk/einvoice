@@ -4,6 +4,7 @@ import {
   DecisionCarriedToInvoiceError,
   DuplicateBuyerReferenceError,
   InvalidAssembledInvoiceError,
+  InvalidBuyerIdentifierError,
   InvalidCommerceInvoiceInputError,
   InvalidLeitwegIdError,
   InvalidPriceBasisError,
@@ -17,10 +18,12 @@ import {
   MissingDeliveryInfoForIntraCommunitySupplyError,
   MissingDocumentNumberError,
   MissingElectronicAddressError,
+  MissingPaymentInstructionsError,
   MissingSellerAddressError,
   MissingSellerContactError,
   MissingSellerLegalRegistrationError,
   MissingSwedishFSkattError,
+  UnsupportedPaymentMeansError,
   UnsupportedSchemaVersionError,
   buildInvoice,
 } from "./build-invoice.js";
@@ -1612,6 +1615,271 @@ describe("buildInvoice — Nordics & Peppol BIS (T-067/T-068)", () => {
         buyer: { ...baseNo.buyer, countryCode: "SJ", postCode: "9170" },
         delivery: undefined,
         taxContext: { ...baseNo.taxContext, buyerCountry: "SJ" },
+      }),
+    ).toThrow(expect.objectContaining({ code: "SPECIAL_VAT_TERRITORY" }));
+  });
+});
+
+describe("buildInvoice — Benelux & Peppol BIS (BE, NL)", () => {
+  const BE_SELLER = {
+    name: "Voorbeeld BV",
+    countryCode: "BE" as const,
+    addressLine1: "Wetstraat 1",
+    city: "Brussel",
+    postCode: "1000",
+    vatIdentifier: "BE0200065765",
+    legalRegistrationIdentifier: "0200065765",
+    electronicAddress: "0200065765",
+    electronicAddressScheme: "0208" as const,
+  };
+  const NL_SELLER = {
+    name: "Voorbeeld B.V.",
+    countryCode: "NL" as const,
+    addressLine1: "Damrak 1",
+    city: "Amsterdam",
+    postCode: "1012 LG",
+    vatIdentifier: "NL123456782B01",
+    legalRegistrationIdentifier: "12345678",
+    electronicAddress: "12345678",
+    electronicAddressScheme: "0106" as const,
+  };
+
+  it("enforces Belgian VAT-ID, KBO/BCE 0208 defaulting, and EAS 0208 under Peppol BIS", () => {
+    const base: CommerceInvoiceInput = {
+      schemaVersion: 1,
+      document: { kind: "invoice", number: "BE-1", issueDate: "2026-10-01", currency: "EUR" },
+      seller: BE_SELLER,
+      buyer: {
+        name: "Klant NV",
+        countryCode: "BE",
+        city: "Baarle-Hertog",
+        postCode: "2340",
+        legalRegistrationIdentifier: "0123456749",
+        electronicAddress: "0123456749",
+        electronicAddressScheme: "0208",
+      },
+      lines: [
+        {
+          quantity: "1",
+          unitCode: "C62",
+          netPrice: "100.00",
+          itemName: "Dienst",
+          taxRateKind: "standard",
+        },
+        {
+          quantity: "1",
+          unitCode: "C62",
+          netPrice: "50.00",
+          itemName: "Horeca",
+          taxRateKind: "reduced",
+        },
+        { quantity: "1", unitCode: "C62", netPrice: "20.00", itemName: "Boek", taxRateKind: "low" },
+      ],
+      references: { buyerReference: "BE-REF-1" },
+      taxContext: {
+        sellerCountry: "BE",
+        sellerJurisdiction: { country: "BE", vatArea: "EU" },
+        sellerVatId: "BE0200065765",
+        buyerCountry: "BE",
+        buyerIsBusiness: true,
+        ossRegistered: false,
+        supplyType: "goods",
+      },
+    };
+    const res = buildInvoice(base);
+    expect(res.invoice.specificationIdentifier).toBe(PEPPOL_BIS_SPECIFICATION_IDENTIFIER);
+    expect(res.invoice.seller.legalRegistrationIdentifierScheme).toBe("0208");
+    expect(res.invoice.buyer.legalRegistrationIdentifierScheme).toBe("0208");
+    expect(res.invoice.vatBreakdown.map((g) => g.rate)).toEqual(["21", "12", "6"]);
+    expect(
+      buildInvoice({
+        ...base,
+        seller: { ...BE_SELLER, legalRegistrationIdentifier: undefined },
+      }).invoice.seller.legalRegistrationIdentifier,
+    ).toBeUndefined();
+
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...BE_SELLER, vatIdentifier: "BE0200065764" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({
+        ...base,
+        seller: { ...BE_SELLER, legalRegistrationIdentifier: "0200065764" },
+      }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...BE_SELLER, electronicAddress: "0200065764" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+  });
+
+  it("enforces Dutch NL-R-003, NL-R-005, NL-R-007, NL-R-008, VAT-ID, and BES territory rules", () => {
+    const base: CommerceInvoiceInput = {
+      schemaVersion: 1,
+      document: { kind: "invoice", number: "NL-1", issueDate: "2026-10-01", currency: "EUR" },
+      seller: NL_SELLER,
+      buyer: {
+        name: "Koper B.V.",
+        countryCode: "NL",
+        city: "Utrecht",
+        postCode: "3511 AB",
+        legalRegistrationIdentifier: "87654321",
+        electronicAddress: "87654321",
+        electronicAddressScheme: "0106",
+      },
+      lines: [
+        {
+          quantity: "1",
+          unitCode: "C62",
+          netPrice: "100.00",
+          itemName: "Advies",
+          taxRateKind: "standard",
+        },
+        {
+          quantity: "1",
+          unitCode: "C62",
+          netPrice: "50.00",
+          itemName: "Boek",
+          taxRateKind: "reduced",
+        },
+      ],
+      payment: { means: "58", iban: "NL91ABNA0417164300" },
+      references: { buyerReference: "NL-REF-1" },
+      taxContext: {
+        sellerCountry: "NL",
+        sellerJurisdiction: { country: "NL", vatArea: "EU" },
+        sellerVatId: "NL123456782B01",
+        buyerCountry: "NL",
+        buyerIsBusiness: true,
+        ossRegistered: false,
+        supplyType: "goods",
+      },
+    };
+    const res = buildInvoice(base);
+    expect(res.invoice.specificationIdentifier).toBe(PEPPOL_BIS_SPECIFICATION_IDENTIFIER);
+    expect(res.invoice.seller.legalRegistrationIdentifierScheme).toBe("0106");
+    expect(res.invoice.buyer.legalRegistrationIdentifierScheme).toBe("0106");
+    expect(res.invoice.vatBreakdown.map((g) => g.rate)).toEqual(["21", "9"]);
+
+    // Sole-proprietor btw-id (Mod 97-10) + 20-digit OIN (0190)
+    const oinRes = buildInvoice({
+      ...base,
+      seller: {
+        ...NL_SELLER,
+        vatIdentifier: "NL000099998B57",
+        legalRegistrationIdentifier: "00000001000000000001",
+        electronicAddress: "00000001000000000001",
+        electronicAddressScheme: "0190",
+      },
+      buyer: {
+        ...base.buyer,
+        legalRegistrationIdentifier: "00000002000000000002",
+      },
+    });
+    expect(oinRes.invoice.seller.legalRegistrationIdentifierScheme).toBe("0190");
+    expect(oinRes.invoice.buyer.legalRegistrationIdentifierScheme).toBe("0190");
+
+    // Refuses low rate in NL
+    expect(() =>
+      buildInvoice({
+        ...base,
+        lines: [
+          { quantity: "1", unitCode: "C62", netPrice: "10.00", itemName: "X", taxRateKind: "low" },
+        ],
+      }),
+    ).toThrow(expect.objectContaining({ code: "UNSUPPORTED_RATE_KIND" }));
+
+    // NL-R-003 seller validation
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...NL_SELLER, vatIdentifier: "NL123456783B01" } }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({ ...base, seller: { ...NL_SELLER, legalRegistrationIdentifier: undefined } }),
+    ).toThrow(MissingSellerLegalRegistrationError);
+    expect(() =>
+      buildInvoice({
+        ...base,
+        seller: { ...NL_SELLER, legalRegistrationIdentifierScheme: "0002" },
+      }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({
+        ...base,
+        seller: { ...NL_SELLER, legalRegistrationIdentifier: "1234567" },
+      }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({
+        ...base,
+        seller: { ...NL_SELLER, electronicAddress: "123", electronicAddressScheme: "0106" },
+      }),
+    ).toThrow(InvalidSellerIdentifierError);
+    expect(() =>
+      buildInvoice({
+        ...base,
+        seller: { ...NL_SELLER, electronicAddress: "123", electronicAddressScheme: "0190" },
+      }),
+    ).toThrow(InvalidSellerIdentifierError);
+
+    // NL-R-005 buyer validation
+    expect(() =>
+      buildInvoice({
+        ...base,
+        buyer: { ...base.buyer, legalRegistrationIdentifier: "bad" },
+      }),
+    ).toThrow(InvalidBuyerIdentifierError);
+    expect(() =>
+      buildInvoice({
+        ...base,
+        buyer: { ...base.buyer, legalRegistrationIdentifierScheme: "0208" },
+      }),
+    ).toThrow(InvalidBuyerIdentifierError);
+    expect(() =>
+      buildInvoice({
+        ...base,
+        buyer: {
+          ...base.buyer,
+          legalRegistrationIdentifier: "123",
+          legalRegistrationIdentifierScheme: "0190",
+        },
+      }),
+    ).toThrow(InvalidBuyerIdentifierError);
+
+    // NL-R-007: payment required when amountDueForPayment > 0
+    expect(() => buildInvoice({ ...base, payment: undefined })).toThrow(
+      MissingPaymentInstructionsError,
+    );
+    // Allowed without payment when fully paid (amountDueForPayment === 0.00)
+    expect(
+      buildInvoice({
+        ...base,
+        payment: undefined,
+        paidAmount: "175.50",
+      }).invoice.totals.amountDueForPayment,
+    ).toBe("0.00");
+
+    // NL-R-008: disallowed payment means when buyer is NL
+    expect(() => buildInvoice({ ...base, payment: { means: "10" } })).toThrow(
+      UnsupportedPaymentMeansError,
+    );
+    expect(
+      buildInvoice({ ...base, payment: { means: "30", iban: "NL91ABNA0417164300" } }).invoice
+        .paymentInstructions?.meansTypeCode,
+    ).toBe("30");
+
+    // BES islands refused as SPECIAL_VAT_TERRITORY
+    expect(() =>
+      buildInvoice({
+        ...base,
+        buyer: { ...base.buyer, postCode: "0123 AB" },
+        delivery: { deliverToCountryCode: "NL", deliverToPostCode: "0123 AB" },
+      }),
+    ).toThrow(expect.objectContaining({ code: "SPECIAL_VAT_TERRITORY" }));
+    expect(() =>
+      buildInvoice({
+        ...base,
+        buyer: { ...base.buyer, countryCode: "BQ", postCode: "0000 AA" },
+        delivery: { deliverToCountryCode: "BQ" },
+        taxContext: { ...base.taxContext, buyerCountry: "BQ" },
       }),
     ).toThrow(expect.objectContaining({ code: "SPECIAL_VAT_TERRITORY" }));
   });

@@ -34,6 +34,8 @@ describe("installedVersions (T-214)", () => {
       "rules/no.js",
       "rules/dk.js",
       "rules/se.js",
+      "rules/be.js",
+      "rules/nl.js",
       "de-vat-rates.js",
       "se-vat-rates.js",
       "identifiers.js",

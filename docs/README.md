@@ -5,8 +5,8 @@ and §12.
 
 ## Status
 
-v0.2.1 was released on 2026-12-17 (previous releases: v0.2.0 on 2026-12-17, v0.1.1 on 2026-12-16, v0.1.0 on 2026-10-24): the core packages, UBL 2.1, Peppol Access Point delivery, and both the Medusa v2 and Vendure v3 plugins are on npm as `@normwerk/*`
-([GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.1), with the conformance report run
+v0.2.2 was released on 2026-12-17 (previous releases: v0.2.1 on 2026-12-17, v0.2.0 on 2026-12-17, v0.1.1 on 2026-12-16, v0.1.0 on 2026-10-24): the core packages, UBL 2.1, Peppol Access Point delivery, and both the Medusa v2 and Vendure v3 plugins are on npm as `@normwerk/*`
+([GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.2), with the conformance report run
 against the tag). The documentation of the released version is published at
 [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
 
@@ -84,6 +84,8 @@ Cross-referenced with [`docs/tax-semantics.md`](tax-semantics.md).
 - [`docs/tax-semantics-no.md`](tax-semantics-no.md) — Norway (non-EU EEA) MVA rules applied. Not tax advice.
 - [`docs/tax-semantics-dk.md`](tax-semantics-dk.md) — Denmark VAT rules applied. Not tax advice.
 - [`docs/tax-semantics-se.md`](tax-semantics-se.md) — Sweden VAT rules applied. Not tax advice.
+- [`docs/tax-semantics-be.md`](tax-semantics-be.md) — Belgium VAT rules applied. Not tax advice.
+- [`docs/tax-semantics-nl.md`](tax-semantics-nl.md) — The Netherlands VAT rules applied. Not tax advice.
 - [`docs/supported-countries.md`](supported-countries.md) — the seller, buyers and territories this release
   supports and refuses, generated from `packages/einvoice-commerce/src/supported-jurisdictions.ts`.
 - [`docs/test-cases.md`](test-cases.md) — test catalog by suite.

@@ -8,7 +8,7 @@ and stores the result — idempotently, with no duplicate documents on event red
 XML live in this package; that's `@normwerk/einvoice-commerce`, `@normwerk/einvoice-cii`, and `@normwerk/einvoice-ubl`'s job, kept
 platform-agnostic.
 
-The seller is established in Germany, Norway, Denmark, or Sweden. What each buyer receives — the full list, with the territories refused, is in
+The seller is established in Germany, Norway, Denmark, Sweden, Belgium, or the Netherlands. What each buyer receives — the full list, with the territories refused, is in
 [`docs/supported-countries.md`](https://github.com/normwerk/einvoice/blob/main/docs/supported-countries.md):
 
 <!-- supported-countries:start -->
@@ -23,10 +23,12 @@ The seller is established in Germany, Norway, Denmark, or Sweden. What each buye
 | 🇳🇴 Norway          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
 | 🇩🇰 Denmark         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
 | 🇸🇪 Sweden          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
+| 🇧🇪 Belgium         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.2 |
+| 🇳🇱 The Netherlands | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.2 |
 
 **Not supported:** 🇮🇹 Italy (SDI), 🇵🇱 Poland (KSeF) —
 clearance platforms with an XML of their own, which no EN 16931 document can serve; out of scope. A buyer
-anywhere else, and a seller outside Germany, Norway, Denmark and Sweden, are refused too.
+anywhere else, and a seller outside Germany, Norway, Denmark, Sweden, Belgium and the Netherlands, are refused too.
 <!-- supported-countries:end -->
 
 A PDF/A-3 hybrid from any PDF renderer you supply (including a bundled one,
@@ -64,7 +66,7 @@ it.
 | 2.12.6         | 41/41            | yes       |                                                                                                                                                                                                                                         |
 | below 2.12     | —                | no        | Not run: the test store does not start on these releases yet                                                                                                                                                                            |
 
-Invoices and credit notes are issued for a seller established in Germany, Norway, Denmark, or Sweden; the plugin refuses to start with any
+Invoices and credit notes are issued for a seller established in Germany, Norway, Denmark, Sweden, Belgium, or the Netherlands; the plugin refuses to start with any
 other seller country. Buyers can be in Germany (businesses, consumers, public-sector buyers), elsewhere in
 the EU/EEA except Italy and Poland (their clearance platforms take no EN 16931 document), Switzerland or
 the UK.
@@ -84,7 +86,7 @@ internal: paths such as `invoices/*` or `mapping/*` change in any release.
 ## Install
 
 ```bash
-npm install @normwerk/einvoice-medusa @normwerk/einvoice-model @normwerk/einvoice-commerce @normwerk/einvoice-cii
+npm install @normwerk/einvoice-medusa @normwerk/einvoice-model @normwerk/einvoice-commerce @normwerk/einvoice-cii @normwerk/einvoice-ubl
 ```
 
 Full setup — configuration, migrations, optional PDF modes — is the

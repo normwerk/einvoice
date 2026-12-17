@@ -2,7 +2,7 @@
 
 MIT-licensed TypeScript core for structured e-invoices ([EN 16931](https://en.wikipedia.org/wiki/CEN/TC_434)), with thin adapters for [Medusa](https://medusajs.com/) v2 and [Vendure](https://www.vendure.io/) v3: issues XRechnung 3.0, ZUGFeRD / Factur-X, and Peppol BIS Billing 3.0 invoices when an order is fulfilled, and credit notes when it is refunded or cancelled, with optional Peppol Access Point delivery.
 
-**Status: v0.2.1, released 2026-12-17.** Everything under [What it covers](#what-it-covers) is on npm as `@normwerk/*`, each package with npm provenance; the conformance report for the release is attached to the [GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.1). See [`docs/README.md`](docs/README.md) for the documentation index; the documentation of the released version is published at [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
+**Status: v0.2.2, released 2026-12-17.** Everything under [What it covers](#what-it-covers) is on npm as `@normwerk/*`, each package with npm provenance; the conformance report for the release is attached to the [GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.2). See [`docs/README.md`](docs/README.md) for the documentation index; the documentation of the released version is published at [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
 
 ## Contents
 
@@ -22,7 +22,7 @@ MIT-licensed TypeScript core for structured e-invoices ([EN 16931](https://en.wi
 
 ### Who it serves
 
-`@normwerk/einvoice-commerce`, `@normwerk/einvoice-medusa` and `@normwerk/einvoice-vendure` support sellers in **Germany, Norway, Denmark and Sweden**. What each buyer receives — the full list, with the territories refused, is
+`@normwerk/einvoice-commerce`, `@normwerk/einvoice-medusa` and `@normwerk/einvoice-vendure` support sellers in **Germany, Norway, Denmark, Sweden, Belgium and the Netherlands**. What each buyer receives — the full list, with the territories refused, is
 [`docs/supported-countries.md`](docs/supported-countries.md):
 
 <!-- supported-countries:start -->
@@ -37,13 +37,15 @@ MIT-licensed TypeScript core for structured e-invoices ([EN 16931](https://en.wi
 | 🇳🇴 Norway          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
 | 🇩🇰 Denmark         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
 | 🇸🇪 Sweden          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
+| 🇧🇪 Belgium         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.2 |
+| 🇳🇱 The Netherlands | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.2 |
 
 **Not supported:** 🇮🇹 Italy (SDI), 🇵🇱 Poland (KSeF) —
 clearance platforms with an XML of their own, which no EN 16931 document can serve; out of scope. A buyer
-anywhere else, and a seller outside Germany, Norway, Denmark and Sweden, are refused too.
+anywhere else, and a seller outside Germany, Norway, Denmark, Sweden, Belgium and the Netherlands, are refused too.
 <!-- supported-countries:end -->
 
-German-seller documents are UN/CEFACT CII XML (or XRechnung 3.0 UBL / Peppol BIS Billing 3.0 when opted in), and Nordic-seller documents are OASIS UBL 2.1 XML (Peppol BIS Billing 3.0). When a PDF is configured — the bundled renderer or your own — the CII XML
+German-seller documents are UN/CEFACT CII XML (or XRechnung 3.0 UBL / Peppol BIS Billing 3.0 when opted in), and Nordic/Benelux-seller documents are OASIS UBL 2.1 XML (Peppol BIS Billing 3.0). When a PDF is configured — the bundled renderer or your own — the CII XML
 is embedded into a PDF/A-3b hybrid; a PDF of your own that cannot become PDF/A — encrypted, or using a font it
 does not embed — is left out, and the document is issued as XML with a notice. Documents are stored privately
 with the order and can be downloaded from the admin UI, and by the customer who placed the
@@ -71,7 +73,8 @@ order through the Store/Shop API; opt-in Peppol Access Point delivery is availab
 
 Each scenario is a row of the tax-semantics tables — [`docs/tax-semantics.md`](docs/tax-semantics.md) (DE),
 [`docs/tax-semantics-no.md`](docs/tax-semantics-no.md) (NO), [`docs/tax-semantics-dk.md`](docs/tax-semantics-dk.md) (DK),
-[`docs/tax-semantics-se.md`](docs/tax-semantics-se.md) (SE) — with its legal source, and runs
+[`docs/tax-semantics-se.md`](docs/tax-semantics-se.md) (SE), [`docs/tax-semantics-be.md`](docs/tax-semantics-be.md) (BE),
+[`docs/tax-semantics-nl.md`](docs/tax-semantics-nl.md) (NL) — with its legal source, and runs
 as synthetic orders through the adapter and official validators (see
 [below](#how-correctness-is-verified)). How each Medusa field maps to an EN 16931 business term:
 [`docs/mapping-reference-medusa.md`](docs/mapping-reference-medusa.md).
@@ -80,7 +83,7 @@ as synthetic orders through the adapter and official validators (see
 
 Where a correct invoice cannot be derived, the plugin refuses and names the reason instead of guessing:
 
-- a seller outside Germany, Norway, Denmark or Sweden, or a Medusa release it has not been shown to work on — the plugin does not start;
+- a seller outside Germany, Norway, Denmark, Sweden, Belgium or the Netherlands, or a Medusa release it has not been shown to work on — the plugin does not start;
 - a buyer in Italy or Poland (their national clearance platforms accept no EN 16931 document), or outside
   the EU/EEA, Switzerland and the UK;
 - goods to a business in another EU member state whose VAT-ID has not been verified;
@@ -105,14 +108,14 @@ An e-invoice is either accepted or rejected, so the bar is binary: every fixture
 applies to it — not a pass rate. The validators below are the official tools themselves, not a
 reimplementation of their rules.
 
-| Check                           | What it proves                                                                                                                                                                                                                                          | When it runs                                  |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Unit tests                      | Every VAT decision in [`docs/tax-semantics.md`](docs/tax-semantics.md) has its own code path and tests; amounts are exact decimals, rounded to the cent as the EN 16931 rules require. Coverage floors are enforced                                     | Every pull request and every push to `main`   |
-| Schema and business rules       | XSD and Schematron, including German XRechnung rules (**KoSIT Validator**) and Nordic Peppol BIS Billing 3.0 rules (**Helger phive**) — for hand-built fixtures, for invoices built by the core, and for synthetic orders run through the adapters      | Every pull request and every push to `main`   |
-| PDF/A-3b and ZUGFeRD / Factur-X | Every fixture as a hybrid PDF, in both profiles, checked by **veraPDF** and **Mustang**                                                                                                                                                                 | Every pull request and every push to `main`   |
-| Differential                    | Our CII and UBL XML compared with the output of two independent open-source generators. Every difference is classified — our bug, theirs, or a permissible variation — with the rule behind the verdict; a new, unclassified difference fails the build | Every pull request and every push to `main`   |
-| Round-trip                      | Mustang (CII) and `ph-ubl21` (UBL) read our XML back; their totals, VAT breakdown and line amounts must match what was meant to be written                                                                                                              | Every pull request and every push to `main`   |
-| End-to-end                      | A real Medusa store installs the packages from a registry, as a shop would, and turns orders, refunds and cancellations into documents checked by KoSIT and veraPDF; Vendure v3 runs end-to-end tests in CI too                                         | Nightly in CI, and `pnpm e2e` on your machine |
+| Check                           | What it proves                                                                                                                                                                                                                                             | When it runs                                  |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Unit tests                      | Every VAT decision in [`docs/tax-semantics.md`](docs/tax-semantics.md) has its own code path and tests; amounts are exact decimals, rounded to the cent as the EN 16931 rules require. Coverage floors are enforced                                        | Every pull request and every push to `main`   |
+| Schema and business rules       | XSD and Schematron, including German XRechnung rules (**KoSIT Validator**) and Nordic/Benelux Peppol BIS Billing 3.0 rules (**Helger phive**) — for hand-built fixtures, for invoices built by the core, and for synthetic orders run through the adapters | Every pull request and every push to `main`   |
+| PDF/A-3b and ZUGFeRD / Factur-X | Every fixture as a hybrid PDF, in both profiles, checked by **veraPDF** and **Mustang**                                                                                                                                                                    | Every pull request and every push to `main`   |
+| Differential                    | Our CII and UBL XML compared with the output of two independent open-source generators. Every difference is classified — our bug, theirs, or a permissible variation — with the rule behind the verdict; a new, unclassified difference fails the build    | Every pull request and every push to `main`   |
+| Round-trip                      | Mustang (CII) and `ph-ubl21` (UBL) read our XML back; their totals, VAT breakdown and line amounts must match what was meant to be written                                                                                                                 | Every pull request and every push to `main`   |
+| End-to-end                      | A real Medusa store installs the packages from a registry, as a shop would, and turns orders, refunds and cancellations into documents checked by KoSIT and veraPDF; Vendure v3 runs end-to-end tests in CI too                                            | Nightly in CI, and `pnpm e2e` on your machine |
 
 Why you can rely on these results:
 
@@ -153,7 +156,7 @@ responsible for your invoices. Provided "as is" under the MIT licence.
 | `@normwerk/einvoice-cii`             | UN/CEFACT CII D16B serializer and profiles (XRechnung 3.0, ZUGFeRD / Factur-X)                |
 | `@normwerk/einvoice-ubl`             | OASIS UBL 2.1 serializer and profiles (Peppol BIS Billing 3.0, XRechnung 3.0 UBL)             |
 | `@normwerk/einvoice-pdfa`            | PDF/A-3b assembly with an embedded invoice XML                                                |
-| `@normwerk/einvoice-commerce`        | Order/refund → EN 16931 tax semantics for DE, NO, DK and SE (platform-agnostic)               |
+| `@normwerk/einvoice-commerce`        | Order/refund → EN 16931 tax semantics for DE, NO, DK, SE, BE and NL (platform-agnostic)       |
 | `@normwerk/einvoice-conformance`     | Dev tooling: runs official validators (KoSIT, phive, Mustang, veraPDF) against fixtures       |
 | `@normwerk/einvoice-delivery-peppol` | Peppol Access Point delivery provider contract, Recommand.eu client, and webhook verification |
 | `@normwerk/einvoice-medusa`          | Medusa v2 adapter                                                                             |
@@ -169,7 +172,7 @@ widgets, tables and field mapping; internal files change in any release.
 For a **Medusa v2** store — Medusa 2.12–2.15, or 2.18 or a later 2.x release, on Node `^20.19.0` or `>=22.12.0`:
 
 ```bash
-npm install @normwerk/einvoice-medusa @normwerk/einvoice-model @normwerk/einvoice-commerce @normwerk/einvoice-cii
+npm install @normwerk/einvoice-medusa @normwerk/einvoice-model @normwerk/einvoice-commerce @normwerk/einvoice-cii @normwerk/einvoice-ubl
 ```
 
 See the [Medusa quickstart](docs/quickstart-medusa.md) for configuration, migrations, and optional PDF modes, or run [`pnpm e2e`](docs/e2e.md) locally.
@@ -207,7 +210,8 @@ applies, which exemption text, which identifiers — the part no validator can c
 | 🇸🇪 Sweden                                 | Seller tax rules + buyer profile                                                                                                 | Peppol BIS Billing 3.0 (UBL)                                                                        | Released           | **0.2.0 — 2026-12-17** | B2G mandatory since 2019; no B2B mandate yet                                                         |
 | 🇩🇰 🇳🇴 🇸🇪 Nordic specifics                 | Corrections (384), partial credit notes, national identifiers (CVR, ELMA, GLN)                                                   | —                                                                                                   | Planned, tentative | 0.3.0 — 2027-04        | —                                                                                                    |
 | 🇦🇹 Austria                                | Buyer profile via EN 16931 hybrid or Peppol BIS; seller tax rules                                                                | —                                                                                                   | On request         | —                      | B2G only; no B2B mandate                                                                             |
-| 🇧🇪 🇳🇱 Belgium, Netherlands                | Buyer profile via Peppol BIS (after 0.2.0); seller tax rules                                                                     | —                                                                                                   | On request         | —                      | BE: B2B mandatory since 2026-01-01 (Peppol)                                                          |
+| 🇧🇪 Belgium                                | Seller tax rules + buyer profile                                                                                                 | Peppol BIS Billing 3.0 (UBL); Peppol delivery via an access-point provider                          | Released           | **0.2.2 — 2026-12-17** | B2B mandatory since 2026-01-01 (Peppol)                                                              |
+| 🇳🇱 Netherlands                            | Seller tax rules + buyer profile                                                                                                 | Peppol BIS Billing 3.0 (UBL); Peppol delivery via an access-point provider                          | Released           | **0.2.2 — 2026-12-17** | B2G mandatory since 2017 (Simplerinvoicing / Peppol); B2B via Peppol                                 |
 | 🇫🇮 Finland                                | Peppol BIS / Finvoice                                                                                                            | —                                                                                                   | On request         | —                      | Buyers may demand e-invoices by law                                                                  |
 | 🇫🇷 France                                 | Buyer profile: Factur-X is produced already; seller tax rules and the mandatory certified-platform (PDP) submission flow are not | —                                                                                                   | On request         | —                      | Reception mandatory from 2026-09-01; issuance 2026-09-01 (large/mid) and 2027-09-01 (SMEs) via a PDP |
 | 🇮🇹 🇵🇱 Italy, Poland                       | —                                                                                                                                | SDI / KSeF are clearance systems with their own XML — no EN 16931 document can serve them           | Not supported      | —                      | —                                                                                                    |

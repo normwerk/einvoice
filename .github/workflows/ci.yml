@@ -193,6 +193,7 @@ jobs:
       - run: pnpm conformance:ubl-fixtures
       - run: pnpm conformance:roundtrip-ubl
       - run: pnpm conformance:nordics
+      - run: pnpm conformance:benelux
 
   # T-060/T-061/T-064/W9 acceptance (plan-v0.1 §9): CommerceInvoiceInput ->
   # buildInvoice -> serializeCii must pass the real KoSIT validator too —

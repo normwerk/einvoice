@@ -25,18 +25,18 @@ describe("incomplete config: the plugin refuses to boot without required options
   // T-077: the release checklist's own item — an unsupported seller country stops the boot with a message
   // a merchant can act on, instead of every order failing later.
   it("refuses an unsupported seller country and never starts the server", async () => {
-    const result = await runMedusaOnce({ EINVOICE_E2E_SELLER_COUNTRY: "NL" }, { port: 9597 });
+    const result = await runMedusaOnce({ EINVOICE_E2E_SELLER_COUNTRY: "AT" }, { port: 9597 });
 
     expect(result.exitCode).not.toBe(0);
     expect(result.output).toContain("InvalidEinvoiceModuleOptionsError");
-    expect(result.output).toContain('seller country "NL" is not supported');
-    expect(result.output).toContain("(supported: DE, NO, DK, SE)");
+    expect(result.output).toContain('seller country "AT" is not supported');
+    expect(result.output).toContain("(supported: DE, NO, DK, SE, BE, NL)");
     // Where the code is explained, and where to ask for the country — no private planning references.
     expect(result.output).toContain(
       "https://normwerk.dev/einvoice/docs/errors#unsupported-seller-country",
     );
     expect(result.output).toContain(
-      "?template=country.yml&title=Support+for+seller+country+NL&seller=NL&",
+      "?template=country.yml&title=Support+for+seller+country+AT&seller=AT&",
     );
     expect(result.output).not.toMatch(/\b[TPMD]-\d{2,3}\b|STRATEGY\.md|plan-v0\.1/);
     expect(result.output).not.toContain("Server is ready");

@@ -47,9 +47,14 @@ import {
   type EInvoiceProfileName,
 } from "./profile.js";
 import {
+  validateBeEnterpriseNumber,
+  validateBeVatId,
   validateDkCvr,
   validateDkVatId,
   validateGln,
+  validateNlKvk,
+  validateNlOin,
+  validateNlVatId,
   validateNoOrgNumber,
   validateNoVatId,
   validateSeOrgNumber,
@@ -347,6 +352,46 @@ export class MissingSwedishFSkattError extends EinvoiceError<CommerceErrorCode> 
   }
 }
 
+export class InvalidBuyerIdentifierError extends EinvoiceError<CommerceErrorCode> {
+  constructor(
+    readonly field: string,
+    readonly expected: string,
+  ) {
+    super(
+      "INVALID_BUYER_IDENTIFIER",
+      `${field} does not match the required format or scheme (${expected}).`,
+    );
+    this.name = "InvalidBuyerIdentifierError";
+  }
+}
+
+export class MissingPaymentInstructionsError extends EinvoiceError<CommerceErrorCode> {
+  constructor(
+    readonly country: string,
+    readonly requirement: string,
+  ) {
+    super(
+      "MISSING_PAYMENT_INSTRUCTIONS",
+      `input.payment is required for ${country} under Peppol BIS Billing 3.0 (${requirement}).`,
+    );
+    this.name = "MissingPaymentInstructionsError";
+  }
+}
+
+export class UnsupportedPaymentMeansError extends EinvoiceError<CommerceErrorCode> {
+  constructor(
+    readonly country: string,
+    readonly means: string,
+    readonly allowed: readonly string[],
+  ) {
+    super(
+      "UNSUPPORTED_PAYMENT_MEANS",
+      `input.payment.means "${means}" is not allowed for ${country} under Peppol BIS Billing 3.0 (allowed: ${allowed.join(", ")}).`,
+    );
+    this.name = "UnsupportedPaymentMeansError";
+  }
+}
+
 export interface BuildInvoiceOptions {
   /** Result of a `VatIdVerifier.verify()` call made *before* calling `buildInvoice` (ADR-003: this
    * function does not perform I/O itself). Only consulted when the resolved regime needs it (intra-EU
@@ -374,6 +419,51 @@ function specificationIdentifierFor(profile: EInvoiceProfileName): string {
     case "EN16931":
       return EN16931_SPECIFICATION_IDENTIFIER;
   }
+}
+
+const NL_ALLOWED_PAYMENT_MEANS: readonly string[] = ["30", "48", "49", "57", "58", "59"];
+
+function resolveDutchLegalRegistrationScheme(
+  party: "seller" | "buyer",
+  id: string,
+  scheme: string | undefined,
+): "0106" | "0190" {
+  const throwInvalid = (field: string, expected: string): never => {
+    if (party === "seller") {
+      throw new InvalidSellerIdentifierError(field, expected);
+    }
+    throw new InvalidBuyerIdentifierError(field, expected);
+  };
+  if (scheme === undefined) {
+    if (validateNlKvk(id)) return "0106";
+    if (validateNlOin(id)) return "0190";
+    return throwInvalid(
+      `${party}.legalRegistrationIdentifier`,
+      "Dutch 8-digit KvK (scheme 0106) or 20-digit OIN (scheme 0190)",
+    );
+  }
+  if (scheme === "0106") {
+    if (!validateNlKvk(id)) {
+      return throwInvalid(
+        `${party}.legalRegistrationIdentifier`,
+        "Dutch 8-digit KvK number (scheme 0106)",
+      );
+    }
+    return "0106";
+  }
+  if (scheme === "0190") {
+    if (!validateNlOin(id)) {
+      return throwInvalid(
+        `${party}.legalRegistrationIdentifier`,
+        "Dutch 20-digit OIN (scheme 0190)",
+      );
+    }
+    return "0190";
+  }
+  return throwInvalid(
+    `${party}.legalRegistrationIdentifierScheme`,
+    'Dutch legal registration scheme must be "0106" (KvK) or "0190" (OIN)',
+  );
 }
 
 function resolveSellerParty(
@@ -461,6 +551,58 @@ function resolveSellerParty(
       if (seller.taxRegistrationIdentifier !== "Godkänd för F-skatt") {
         throw new MissingSwedishFSkattError();
       }
+    } else if (seller.countryCode === "BE") {
+      if (seller.vatIdentifier !== undefined && !validateBeVatId(seller.vatIdentifier)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.vatIdentifier",
+          "Belgian VAT number (BE + 10-digit KBO/BCE enterprise number, Mod-97)",
+        );
+      }
+      if (seller.legalRegistrationIdentifier !== undefined) {
+        if (!validateBeEnterpriseNumber(seller.legalRegistrationIdentifier)) {
+          throw new InvalidSellerIdentifierError(
+            "seller.legalRegistrationIdentifier",
+            "Belgian 10-digit KBO/BCE enterprise number (Mod-97, scheme 0208)",
+          );
+        }
+        legalRegistrationIdentifierScheme ??= "0208";
+      }
+      if (easScheme === "0208" && eas !== undefined && !validateBeEnterpriseNumber(eas)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.electronicAddress",
+          "Belgian 10-digit KBO/BCE enterprise number (EAS 0208, PEPPOL-COMMON-R043)",
+        );
+      }
+    } else if (seller.countryCode === "NL") {
+      if (seller.vatIdentifier !== undefined && !validateNlVatId(seller.vatIdentifier)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.vatIdentifier",
+          "Dutch VAT number (NL + 9 digits + B01..99, 11-proef or Mod 97-10)",
+        );
+      }
+      if (!seller.legalRegistrationIdentifier?.trim()) {
+        throw new MissingSellerLegalRegistrationError(
+          "the Netherlands",
+          "8-digit KvK (0106) or 20-digit OIN (0190), NL-R-003",
+        );
+      }
+      legalRegistrationIdentifierScheme = resolveDutchLegalRegistrationScheme(
+        "seller",
+        seller.legalRegistrationIdentifier,
+        legalRegistrationIdentifierScheme,
+      );
+      if (easScheme === "0106" && eas !== undefined && !validateNlKvk(eas)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.electronicAddress",
+          "Dutch 8-digit KvK number (EAS 0106, PEPPOL-COMMON-R054)",
+        );
+      }
+      if (easScheme === "0190" && eas !== undefined && !validateNlOin(eas)) {
+        throw new InvalidSellerIdentifierError(
+          "seller.electronicAddress",
+          "Dutch 20-digit OIN (EAS 0190, PEPPOL-COMMON-R055)",
+        );
+      }
     }
   }
 
@@ -473,7 +615,7 @@ function resolveSellerParty(
   };
 }
 
-function resolveBuyerParty(buyer: CommerceParty): Invoice["buyer"] {
+function resolveBuyerParty(buyer: CommerceParty, profile: EInvoiceProfileName): Invoice["buyer"] {
   let legalRegistrationIdentifierScheme = buyer.legalRegistrationIdentifierScheme;
   if (
     legalRegistrationIdentifierScheme === undefined &&
@@ -482,6 +624,23 @@ function resolveBuyerParty(buyer: CommerceParty): Invoice["buyer"] {
     validateDkCvr(buyer.legalRegistrationIdentifier)
   ) {
     legalRegistrationIdentifierScheme = "0184";
+  } else if (
+    legalRegistrationIdentifierScheme === undefined &&
+    buyer.countryCode === "BE" &&
+    buyer.legalRegistrationIdentifier !== undefined &&
+    validateBeEnterpriseNumber(buyer.legalRegistrationIdentifier)
+  ) {
+    legalRegistrationIdentifierScheme = "0208";
+  } else if (
+    profile === "PEPPOL_BIS" &&
+    buyer.countryCode === "NL" &&
+    buyer.legalRegistrationIdentifier !== undefined
+  ) {
+    legalRegistrationIdentifierScheme = resolveDutchLegalRegistrationScheme(
+      "buyer",
+      buyer.legalRegistrationIdentifier,
+      legalRegistrationIdentifierScheme,
+    );
   }
   return {
     ...mapParty(buyer),
@@ -1063,6 +1222,26 @@ export function buildInvoice(
   const amountDueForPayment =
     paidAmount === undefined ? totalAmountWithVat : subtractAmounts(totalAmountWithVat, paidAmount);
 
+  if (profile === "PEPPOL_BIS" && input.seller.countryCode === "NL") {
+    if (compareAmounts(amountDueForPayment, "0.00") > 0 && input.payment === undefined) {
+      throw new MissingPaymentInstructionsError(
+        "the Netherlands",
+        "payment instructions are required when amount due exceeds zero (NL-R-007)",
+      );
+    }
+    if (
+      input.buyer.countryCode === "NL" &&
+      input.payment !== undefined &&
+      !NL_ALLOWED_PAYMENT_MEANS.includes(input.payment.means)
+    ) {
+      throw new UnsupportedPaymentMeansError(
+        "the Netherlands",
+        input.payment.means,
+        NL_ALLOWED_PAYMENT_MEANS,
+      );
+    }
+  }
+
   // §14 Abs. 4 Satz 1 Nr. 1 UStG needs the buyer's full address too, except on a small-amount invoice
   // (§33 UStDV: up to EUR 250 including VAT). The street cannot be made up here, so it is a warning.
   const buyerStreet = input.buyer.addressLine1;
@@ -1098,7 +1277,7 @@ export function buildInvoice(
           ]
         : undefined,
     seller: resolvedSeller,
-    buyer: resolveBuyerParty(input.buyer),
+    buyer: resolveBuyerParty(input.buyer, profile),
     delivery: input.delivery,
     paymentInstructions:
       input.payment !== undefined

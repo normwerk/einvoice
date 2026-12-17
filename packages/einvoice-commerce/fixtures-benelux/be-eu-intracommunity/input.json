@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "BE-2026-0003",
+    "issueDate": "2026-10-03",
+    "currency": "EUR"
+  },
+  "seller": {
+    "name": "Voorbeeld BV",
+    "countryCode": "BE",
+    "addressLine1": "Wetstraat 1",
+    "city": "Brussel",
+    "postCode": "1000",
+    "vatIdentifier": "BE0200065765",
+    "legalRegistrationIdentifier": "0200065765",
+    "electronicAddress": "0200065765",
+    "electronicAddressScheme": "0208"
+  },
+  "buyer": {
+    "name": "Koper B.V.",
+    "countryCode": "NL",
+    "addressLine1": "Oudegracht 5",
+    "city": "Utrecht",
+    "postCode": "3511 AB",
+    "vatIdentifier": "NL800000006B01",
+    "electronicAddress": "87654321",
+    "electronicAddressScheme": "0106"
+  },
+  "delivery": {
+    "actualDeliveryDate": "2026-10-03",
+    "deliverToCountryCode": "NL",
+    "deliverToCity": "Utrecht",
+    "deliverToPostCode": "3511 AB"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "10",
+      "unitCode": "C62",
+      "netPrice": "120.00",
+      "itemName": "Goederen geleverd in Nederland"
+    }
+  ],
+  "payment": { "means": "58", "iban": "BE68539007547034" },
+  "references": { "buyerReference": "PO-BE-2026-03" },
+  "taxContext": {
+    "sellerCountry": "BE",
+    "sellerJurisdiction": { "country": "BE", "vatArea": "EU" },
+    "sellerVatId": "BE0200065765",
+    "buyerCountry": "NL",
+    "buyerVatId": "NL800000006B01",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "goods"
+  }
+}

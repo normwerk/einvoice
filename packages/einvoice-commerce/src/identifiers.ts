@@ -86,3 +86,51 @@ export function validateSeVatId(value: string): boolean {
   const match = /^SE(\d{10})01$/.exec(compact);
   return match !== null && validateSeOrgNumber(match[1] as string);
 }
+
+/**
+ * Belgian KBO/BCE enterprise number (10 digits starting with `0` or `1`; EAS `0208`):
+ * Mod-97 check: `97 - (Number(first8) % 97) === Number(last2)`.
+ */
+export function validateBeEnterpriseNumber(value: string): boolean {
+  const compact = value.replace(/[\s.]/g, "");
+  if (!/^[01]\d{9}$/.test(compact)) return false;
+  const body = Number(compact.slice(0, 8));
+  const check = Number(compact.slice(8));
+  return 97 - (body % 97) === check;
+}
+
+/** Belgian VAT number: `BE` + valid 10-digit KBO/BCE enterprise number. */
+export function validateBeVatId(value: string): boolean {
+  const compact = value.replace(/[\s.]/g, "").toUpperCase();
+  const match = /^BE([01]\d{9})$/.exec(compact);
+  return match !== null && validateBeEnterpriseNumber(match[1] as string);
+}
+
+/** Dutch KvK-nummer (8 digits, syntax-only per KvK & PEPPOL-COMMON-R054; EAS `0106`). */
+export function validateNlKvk(value: string): boolean {
+  const compact = value.replace(/\s+/g, "");
+  return /^\d{8}$/.test(compact);
+}
+
+/** Dutch Logius OIN (20 digits, per PEPPOL-COMMON-R055; EAS `0190`). */
+export function validateNlOin(value: string): boolean {
+  const compact = value.replace(/\s+/g, "");
+  return /^\d{20}$/.test(compact);
+}
+
+/**
+ * Dutch VAT number (`NL` + 9 digits + `B` + `01`–`99`):
+ * satisfies either the 11-proef (corporate/RSIN `omzetbelastingnummer`) or
+ * ISO 7064 Mod 97-10 with in-place letter substitution (`N=23, L=21, B=11`, sole-proprietor `btw-id`).
+ */
+export function validateNlVatId(value: string): boolean {
+  const compact = value.replace(/[\s.]/g, "").toUpperCase();
+  const match = /^NL(\d{9})B(0[1-9]|[1-9]\d)$/.exec(compact);
+  if (match === null) return false;
+  const digits9 = match[1] as string;
+  const digits2 = match[2] as string;
+  if (mod11WeightedSum(digits9, [9, 8, 7, 6, 5, 4, 3, 2, -1]) % 11 === 0) {
+    return true;
+  }
+  return BigInt(`2321${digits9}11${digits2}`) % 97n === 1n;
+}

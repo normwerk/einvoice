@@ -33,6 +33,11 @@ const LEVELS = [
     what: "Nordic (NO, DK, SE) Peppol BIS Billing 3.0 fixtures through phive",
   },
   {
+    script: "conformance:benelux",
+    level: "L1+L2",
+    what: "Benelux (BE, NL) Peppol BIS Billing 3.0 fixtures through phive",
+  },
+  {
     script: "conformance:tax-matrix",
     level: "L1+L2",
     what: "Tax-matrix cells, from a Medusa order through the adapter, KoSIT three times",

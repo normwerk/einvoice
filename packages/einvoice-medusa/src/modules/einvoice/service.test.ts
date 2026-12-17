@@ -79,7 +79,7 @@ describe("EinvoiceModuleService", () => {
       expect.objectContaining({
         code: "UNSUPPORTED_SELLER_COUNTRY",
         message: expect.stringMatching(
-          /seller country "AT" is not supported .*\(supported: DE, NO, DK, SE\).*errors#unsupported-seller-country.*Want AT sooner\? https:\/\/github\.com\/normwerk\/einvoice\/issues\/new\?template=country\.yml&title=Support\+for\+seller\+country\+AT&seller=AT&/,
+          /seller country "AT" is not supported .*\(supported: DE, NO, DK, SE, BE, NL\).*errors#unsupported-seller-country.*Want AT sooner\? https:\/\/github\.com\/normwerk\/einvoice\/issues\/new\?template=country\.yml&title=Support\+for\+seller\+country\+AT&seller=AT&/,
         ),
       }),
     );
@@ -138,6 +138,38 @@ describe("EinvoiceModuleService", () => {
           legalRegistrationIdentifierScheme: "0007",
           electronicAddress: "5560000001",
           electronicAddressScheme: "0007" as const,
+          vatArea: "EU" as const,
+        },
+        payment: VALID_PAYMENT,
+      },
+      {
+        seller: {
+          name: "Voorbeeld BV",
+          countryCode: "BE" as const,
+          addressLine1: "Wetstraat 1",
+          city: "Brussel",
+          postCode: "1000",
+          vatIdentifier: "BE0200065765",
+          legalRegistrationIdentifier: "0200065765",
+          legalRegistrationIdentifierScheme: "0208",
+          electronicAddress: "0200065765",
+          electronicAddressScheme: "0208" as const,
+          vatArea: "EU" as const,
+        },
+        payment: VALID_PAYMENT,
+      },
+      {
+        seller: {
+          name: "Voorbeeld B.V.",
+          countryCode: "NL" as const,
+          addressLine1: "Damrak 1",
+          city: "Amsterdam",
+          postCode: "1012 LG",
+          vatIdentifier: "NL123456782B01",
+          legalRegistrationIdentifier: "12345678",
+          legalRegistrationIdentifierScheme: "0106",
+          electronicAddress: "12345678",
+          electronicAddressScheme: "0106" as const,
           vatArea: "EU" as const,
         },
         payment: VALID_PAYMENT,

@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-delivery-peppol",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Peppol Access Point delivery provider contract, Recommand.eu client, and webhook signature verification.",
   "type": "module",
   "license": "MIT",

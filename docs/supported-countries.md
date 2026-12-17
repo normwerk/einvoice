@@ -9,7 +9,7 @@ check read, so it cannot claim more than the code accepts.
 
 ## Seller and buyers
 
-`@normwerk/einvoice-commerce`, `@normwerk/einvoice-medusa`, and `@normwerk/einvoice-vendure` support sellers established in Germany, Norway, Denmark and Sweden. A seller established elsewhere is refused (`UNSUPPORTED_SELLER_COUNTRY`).
+`@normwerk/einvoice-commerce`, `@normwerk/einvoice-medusa`, and `@normwerk/einvoice-vendure` support sellers established in Germany, Norway, Denmark, Sweden, Belgium and the Netherlands. A seller established elsewhere is refused (`UNSUPPORTED_SELLER_COUNTRY`).
 
 | Seller — tax rules | Buyer                                                                                          | Document                                                                    | Delivery                                                               | Since |
 | ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----- |
@@ -20,17 +20,20 @@ check read, so it cannot claim more than the code accepts.
 | 🇳🇴 Norway          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
 | 🇩🇰 Denmark         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
 | 🇸🇪 Sweden          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
+| 🇧🇪 Belgium         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.2 |
+| 🇳🇱 The Netherlands | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.2 |
 
 **Not supported:** 🇮🇹 Italy (SDI), 🇵🇱 Poland (KSeF) —
 clearance platforms with an XML of their own, which no EN 16931 document can serve; out of scope. A buyer
-anywhere else, and a seller outside Germany, Norway, Denmark and Sweden, are refused too.
+anywhere else, and a seller outside Germany, Norway, Denmark, Sweden, Belgium and the Netherlands, are refused too.
 
 A buyer in Italy or Poland is refused as `UNSUPPORTED_BUYER_COUNTRY_CLEARANCE`, any other unsupported buyer as
 `UNSUPPORTED_BUYER_COUNTRY`.
 
 Which document a buyer receives, and why: [`tax-semantics.md`](tax-semantics.md) (DE),
 [`tax-semantics-no.md`](tax-semantics-no.md) (NO), [`tax-semantics-dk.md`](tax-semantics-dk.md) (DK),
-[`tax-semantics-se.md`](tax-semantics-se.md) (SE).
+[`tax-semantics-se.md`](tax-semantics-se.md) (SE), [`tax-semantics-be.md`](tax-semantics-be.md) (BE),
+[`tax-semantics-nl.md`](tax-semantics-nl.md) (NL).
 
 ## Territories with a VAT treatment of their own
 
@@ -40,22 +43,23 @@ category.
 Northern Ireland is refused for goods only; a service there is taxed as in the
 country its code names.
 
-| Country code | Territory                                 | Why                                                                                  |
-| ------------ | ----------------------------------------- | ------------------------------------------------------------------------------------ |
-| DE           | Heligoland                                | outside the EU VAT area although part of an EU member state                          |
-| DE           | Büsingen am Hochrhein                     | outside the EU VAT area although part of an EU member state                          |
-| ES           | The Canary Islands                        | outside the EU VAT area although part of an EU member state                          |
-| ES           | Ceuta                                     | outside the EU VAT area although part of an EU member state                          |
-| ES           | Melilla                                   | outside the EU VAT area although part of an EU member state                          |
-| FI           | The Åland Islands                         | outside the EU VAT area although part of an EU member state                          |
-| FR           | A French overseas department or territory | outside the EU VAT area although part of an EU member state                          |
-| GR           | Mount Athos                               | outside the EU VAT area although part of an EU member state                          |
-| IT           | Livigno                                   | outside the EU VAT area although part of an EU member state                          |
-| IT           | Campione d'Italia                         | outside the EU VAT area although part of an EU member state                          |
-| GB, XI       | Northern Ireland                          | inside the EU VAT area for goods under the Windsor Framework although part of the UK |
-| NO           | Svalbard                                  | outside the Norwegian VAT area (mval. § 1-2)                                         |
-| NO           | Jan Mayen                                 | outside the Norwegian VAT area (mval. § 1-2)                                         |
-| SJ           | Svalbard and Jan Mayen                    | outside the Norwegian VAT area (mval. § 1-2)                                         |
+| Country code | Territory                                                | Why                                                                                  |
+| ------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| DE           | Heligoland                                               | outside the EU VAT area although part of an EU member state                          |
+| DE           | Büsingen am Hochrhein                                    | outside the EU VAT area although part of an EU member state                          |
+| ES           | The Canary Islands                                       | outside the EU VAT area although part of an EU member state                          |
+| ES           | Ceuta                                                    | outside the EU VAT area although part of an EU member state                          |
+| ES           | Melilla                                                  | outside the EU VAT area although part of an EU member state                          |
+| FI           | The Åland Islands                                        | outside the EU VAT area although part of an EU member state                          |
+| FR           | A French overseas department or territory                | outside the EU VAT area although part of an EU member state                          |
+| GR           | Mount Athos                                              | outside the EU VAT area although part of an EU member state                          |
+| IT           | Livigno                                                  | outside the EU VAT area although part of an EU member state                          |
+| IT           | Campione d'Italia                                        | outside the EU VAT area although part of an EU member state                          |
+| GB, XI       | Northern Ireland                                         | inside the EU VAT area for goods under the Windsor Framework although part of the UK |
+| NO           | Svalbard                                                 | outside the Norwegian VAT area (mval. § 1-2)                                         |
+| NO           | Jan Mayen                                                | outside the Norwegian VAT area (mval. § 1-2)                                         |
+| SJ           | Svalbard and Jan Mayen                                   | outside the Norwegian VAT area (mval. § 1-2)                                         |
+| NL, BQ       | Bonaire, Sint Eustatius and Saba (Caribbean Netherlands) | outside the EU VAT area (Directive 2006/112/EC Art. 6)                               |
 
 ## Delivery
 

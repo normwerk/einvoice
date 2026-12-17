@@ -1,6 +1,7 @@
 /**
  * Shared VAT-category, override, and rate-table helpers for all jurisdiction rule tables
- * (`rules/de.ts`, `rules/no.ts`, `rules/dk.ts`, `rules/se.ts`). Pure, synchronous functions (ADR-001).
+ * (`rules/de.ts`, `rules/no.ts`, `rules/dk.ts`, `rules/se.ts`, `rules/be.ts`, `rules/nl.ts`).
+ * Pure, synchronous functions (ADR-001).
  */
 import { EinvoiceError, type CountryCode, type IsoDate } from "@normwerk/einvoice-model";
 import { compareDecimals } from "../decimal.js";

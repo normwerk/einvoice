@@ -816,4 +816,135 @@ describe("plan / commit split and Peppol delivery", () => {
       ),
     ).toHaveLength(1);
   });
+
+  it("issues Peppol BIS UBL invoices and credit notes for Belgian (BE) and Dutch (NL) sellers", async () => {
+    const beneluxSellers: readonly {
+      readonly code: "BE" | "NL";
+      readonly seller: CommerceParty;
+      readonly buyerCountry: "BE" | "NL";
+      readonly buyerCity: string;
+      readonly buyerPostCode: string;
+      readonly buyerVatId: string;
+    }[] = [
+      {
+        code: "BE",
+        seller: {
+          name: "Voorbeeld BV",
+          countryCode: "BE",
+          addressLine1: "Wetstraat 1",
+          city: "Brussel",
+          postCode: "1000",
+          vatIdentifier: "BE0200065765",
+          legalRegistrationIdentifier: "0200065765",
+          legalRegistrationIdentifierScheme: "0208",
+          electronicAddress: "0200065765",
+          electronicAddressScheme: "0208",
+          contact: {
+            name: "Boekhouding",
+            telephone: "+32 2 1234567",
+            email: "factuur@voorbeeld.be",
+          },
+        },
+        buyerCountry: "BE",
+        buyerCity: "Antwerpen",
+        buyerPostCode: "2000",
+        buyerVatId: "BE0123456749",
+      },
+      {
+        code: "NL",
+        seller: {
+          name: "Voorbeeld B.V.",
+          countryCode: "NL",
+          addressLine1: "Damrak 1",
+          city: "Amsterdam",
+          postCode: "1012 LG",
+          vatIdentifier: "NL123456782B01",
+          legalRegistrationIdentifier: "12345678",
+          legalRegistrationIdentifierScheme: "0106",
+          electronicAddress: "12345678",
+          electronicAddressScheme: "0106",
+          contact: {
+            name: "Administratie",
+            telephone: "+31 20 1234567",
+            email: "factuur@voorbeeld.nl",
+          },
+        },
+        buyerCountry: "NL",
+        buyerCity: "Utrecht",
+        buyerPostCode: "3511 AB",
+        buyerVatId: "NL800000006B01",
+      },
+    ];
+
+    for (const entry of beneluxSellers) {
+      const order = makeOrderEntity({
+        code: `ORD-${entry.code}-1`,
+        billingAddress: {
+          fullName: "Jan Jansen",
+          company: "Klant BV",
+          streetLine1: "Markt 1",
+          city: entry.buyerCity,
+          postalCode: entry.buyerPostCode,
+          countryCode: entry.buyerCountry,
+        },
+        shippingAddress: {
+          fullName: "Jan Jansen",
+          company: "Klant BV",
+          streetLine1: "Markt 1",
+          city: entry.buyerCity,
+          postalCode: entry.buyerPostCode,
+          countryCode: entry.buyerCountry,
+        },
+        customer: {
+          id: 20,
+          firstName: "Jan",
+          lastName: "Jansen",
+          emailAddress: "klant@voorbeeld.example",
+          customFields: { vatId: entry.buyerVatId },
+        },
+        lines: [
+          {
+            id: 101,
+            quantity: 1,
+            orderPlacedQuantity: 1,
+            listPrice: 10000,
+            listPriceIncludesTax: false,
+            taxLines: [{ description: `${entry.code} 21%`, taxRate: 21 }],
+            adjustments: [],
+            productVariant: { name: "Item A" },
+          },
+        ],
+        payments: [{ amount: 12100, state: "Settled", refunds: [] }],
+        totalWithTax: 12100,
+      });
+
+      const env = createSpyEnv(order, { seller: entry.seller });
+      const issued = await env.service.issueInvoiceForFulfillment({} as RequestContext, {
+        orderId: "1",
+        fulfillmentId: "77",
+      });
+      expect(issued.kind).toBe("issued");
+      expect(env.docs[0]?.format).toBe("ubl");
+      expect(env.docs[0]?.profile).toBe("PEPPOL_BIS");
+      const invoiceXml = env.storageFiles.get(env.docs[0]?.xmlStorageKey ?? "")?.toString("utf8");
+      expect(invoiceXml).toContain("<Invoice ");
+      expect(invoiceXml).toContain("urn:fdc:peppol.eu:2017:poacc:billing:3.0");
+
+      env.refundRepo.findOne.mockResolvedValue({
+        id: 95,
+        total: 12100,
+        state: "Settled",
+        lines: [{ orderLineId: 101, quantity: 1 }],
+      });
+      const credited = await env.service.issueCreditNoteForRefund({} as RequestContext, {
+        orderId: "1",
+        refundId: "95",
+      });
+      expect(credited.kind).toBe("issued");
+      expect(env.docs[1]?.format).toBe("ubl");
+      const creditXml = env.storageFiles.get(env.docs[1]?.xmlStorageKey ?? "")?.toString("utf8");
+      expect(creditXml).toContain("<CreditNote ");
+      expect(creditXml).toContain("<cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode>");
+    }
+  });
 });

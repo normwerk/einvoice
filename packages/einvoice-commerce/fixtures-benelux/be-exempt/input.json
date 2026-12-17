@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "BE-2026-0006",
+    "issueDate": "2026-10-06",
+    "currency": "EUR"
+  },
+  "seller": {
+    "name": "Voorbeeld BV",
+    "countryCode": "BE",
+    "addressLine1": "Wetstraat 1",
+    "city": "Brussel",
+    "postCode": "1000",
+    "vatIdentifier": "BE0200065765",
+    "legalRegistrationIdentifier": "0200065765",
+    "electronicAddress": "0200065765",
+    "electronicAddressScheme": "0208"
+  },
+  "buyer": {
+    "name": "Klant NV",
+    "countryCode": "BE",
+    "addressLine1": "Meir 10",
+    "city": "Antwerpen",
+    "postCode": "2000",
+    "vatIdentifier": "BE0123456749",
+    "electronicAddress": "0123456749",
+    "electronicAddressScheme": "0208"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "1",
+      "unitCode": "C62",
+      "netPrice": "900.00",
+      "itemName": "Medische dienst vrijgesteld (art. 44 WBTW)"
+    }
+  ],
+  "payment": { "means": "58", "iban": "BE68539007547034" },
+  "references": { "buyerReference": "PO-BE-2026-06" },
+  "taxContext": {
+    "sellerCountry": "BE",
+    "sellerJurisdiction": { "country": "BE", "vatArea": "EU" },
+    "sellerVatId": "BE0200065765",
+    "buyerCountry": "BE",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "services",
+    "regimeOverride": {
+      "kind": "exempt",
+      "reasonText": "Vrijgesteld van btw op grond van art. 44 WBTW",
+      "reasonCode": "VATEX-EU-132"
+    }
+  }
+}

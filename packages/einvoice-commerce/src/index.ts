@@ -27,6 +27,7 @@ export {
   DecisionCarriedToInvoiceError,
   InvoicedRateOnInvoiceError,
   InvalidAssembledInvoiceError,
+  InvalidBuyerIdentifierError,
   InvalidCommerceInvoiceInputError,
   DuplicateBuyerReferenceError,
   InvalidLeitwegIdError,
@@ -41,10 +42,12 @@ export {
   MissingDeliveryInfoForIntraCommunitySupplyError,
   MissingDocumentNumberError,
   MissingElectronicAddressError,
+  MissingPaymentInstructionsError,
   MissingSellerAddressError,
   MissingSellerContactError,
   MissingSellerLegalRegistrationError,
   MissingSwedishFSkattError,
+  UnsupportedPaymentMeansError,
   UnsupportedSchemaVersionError,
   type BuildInvoiceOptions,
 } from "./build-invoice.js";
@@ -71,11 +74,16 @@ export {
 } from "./leitweg-id.js";
 
 export {
+  BE_LOW_RATE,
+  BE_REDUCED_RATE,
+  BE_STANDARD_RATE,
   DE_REDUCED_RATE,
   DE_STANDARD_RATE,
   DK_STANDARD_RATE,
   EU_MEMBER_STATES,
   MixedSupplyCrossBorderError,
+  NL_REDUCED_RATE,
+  NL_STANDARD_RATE,
   NO_LOW_RATE,
   NO_REDUCED_RATE,
   NO_STANDARD_RATE,
@@ -95,9 +103,14 @@ export {
   type OrgRegistryVerifier,
 } from "./org-registry-verifier.js";
 export {
+  validateBeEnterpriseNumber,
+  validateBeVatId,
   validateDkCvr,
   validateDkVatId,
   validateGln,
+  validateNlKvk,
+  validateNlOin,
+  validateNlVatId,
   validateNoOrgNumber,
   validateNoVatId,
   validateSeOrgNumber,
@@ -120,6 +133,7 @@ export {
 } from "./se-vat-rates.js";
 
 export {
+  BENELUX_SUPPORTED_SINCE,
   buyerCountrySupport,
   describeSupport,
   NORDICS_SUPPORTED_SINCE,

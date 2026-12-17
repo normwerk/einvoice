@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "BE-2026-0004",
+    "issueDate": "2026-10-04",
+    "currency": "EUR"
+  },
+  "seller": {
+    "name": "Voorbeeld BV",
+    "countryCode": "BE",
+    "addressLine1": "Wetstraat 1",
+    "city": "Brussel",
+    "postCode": "1000",
+    "vatIdentifier": "BE0200065765",
+    "legalRegistrationIdentifier": "0200065765",
+    "electronicAddress": "0200065765",
+    "electronicAddressScheme": "0208"
+  },
+  "buyer": {
+    "name": "Example Ltd",
+    "countryCode": "GB",
+    "addressLine1": "10 Fleet Street",
+    "city": "London",
+    "postCode": "EC4Y 1AA",
+    "electronicAddress": "4000000000006",
+    "electronicAddressScheme": "0088"
+  },
+  "delivery": {
+    "actualDeliveryDate": "2026-10-04",
+    "deliverToCountryCode": "GB",
+    "deliverToCity": "London",
+    "deliverToPostCode": "EC4Y 1AA"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "5",
+      "unitCode": "C62",
+      "netPrice": "200.00",
+      "itemName": "Export buiten de EU (art. 39 WBTW)"
+    }
+  ],
+  "payment": { "means": "58", "iban": "BE68539007547034" },
+  "references": { "buyerReference": "PO-BE-2026-04" },
+  "taxContext": {
+    "sellerCountry": "BE",
+    "sellerJurisdiction": { "country": "BE", "vatArea": "EU" },
+    "sellerVatId": "BE0200065765",
+    "buyerCountry": "GB",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "goods"
+  }
+}

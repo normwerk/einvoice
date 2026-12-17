@@ -1,5 +1,20 @@
 # @normwerk/einvoice-pdfa
 
+## 0.2.2
+
+### Patch Changes
+
+- Release v0.2.2:
+
+  - Add Benelux seller support (`BE` Belgium and `NL` the Netherlands) under Peppol BIS Billing 3.0 in `@normwerk/einvoice-commerce`:
+    - Belgian VAT rules (`Art. 37 WBTW` / `KB nr. 20`: `21%`, `12%`, `6%`, intra-EU `K`, export `G`, OSS, domestic/cross-border `AE`, `E`, `Z`), KBO/BCE (`0208`) Mod-97 enterprise number & VAT-ID validation, and `PEPPOL-COMMON-R043` scheme enforcement.
+    - Dutch VAT rules (`Wet OB 1968`: `21%`, `9%`, refusing `"low"`), KvK (`0106`) / OIN (`0190`) validation (`NL-R-003`, `NL-R-005`), dual `omzetbelastingnummer` (11-proef) and `btw-id` (ISO 7064 Mod 97-10) VAT-ID validation, payment instruction & means enforcement (`NL-R-007`, `NL-R-008`), and Caribbean Netherlands / BES islands exclusion (`BQ` and `NL` postcodes `0000 AA – 0999 ZZ`).
+  - Enable `BE` (`Europe/Brussels`) and `NL` (`Europe/Amsterdam`) sellers in `@normwerk/einvoice-medusa` and `@normwerk/einvoice-vendure`, and fix UBL `TaxInclusiveAmount` (`BT-112`) extraction in `@normwerk/einvoice-vendure` credit-note planning for prepaid invoices.
+  - Add Benelux tax-semantics documentation (`docs/tax-semantics-be.md`, `docs/tax-semantics-nl.md`) and 16-document `phive` Peppol BIS Billing 3.0 conformance suite (`pnpm conformance:benelux`).
+
+- Updated dependencies
+  - @normwerk/einvoice-model@0.2.2
+
 ## 0.2.1
 
 ### Patch Changes

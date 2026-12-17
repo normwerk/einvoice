@@ -1,18 +1,28 @@
 /**
- * T-077: what this release supports, in one place — read by the tax rules' seller check
+ * What this release supports, in one place — read by the tax rules' seller check
  * (`decideVatCategory`), the profile selection (`selectProfile`), and the adapters' startup check and
  * status. Each entry says since which release it is supported.
  */
 import type { CountryCode } from "@normwerk/einvoice-model";
 
-/** Where the seller may be established: Germany, Norway, Denmark, and Sweden. */
-export const SUPPORTED_SELLER_COUNTRIES: readonly CountryCode[] = ["DE", "NO", "DK", "SE"];
+/** Where the seller may be established: Germany, Norway, Denmark, Sweden, Belgium, and the Netherlands. */
+export const SUPPORTED_SELLER_COUNTRIES: readonly CountryCode[] = [
+  "DE",
+  "NO",
+  "DK",
+  "SE",
+  "BE",
+  "NL",
+];
 
 /** The release German seller support arrived in. */
 export const SUPPORTED_SINCE = "0.1.0";
 
 /** The release Nordic (Norway, Denmark, Sweden) seller support arrived in. */
 export const NORDICS_SUPPORTED_SINCE = "0.2.0";
+
+/** The release Benelux (Belgium, Netherlands) seller support arrived in. */
+export const BENELUX_SUPPORTED_SINCE = "0.2.2";
 
 /**
  * The 27 EU member states (ISO 3166-1 alpha-2), current as of this repo's
@@ -111,6 +121,11 @@ const NORTHERN_IRELAND: SpecialVatTerritory = {
   goodsOnly: true,
 };
 
+const CARIBBEAN_NETHERLANDS: SpecialVatTerritory = outside(
+  "Bonaire, Sint Eustatius and Saba (Caribbean Netherlands)",
+  "outside the EU VAT area (Directive 2006/112/EC Art. 6)",
+);
+
 /**
  * T-195: territories an order names by an ordinary country code whose VAT treatment differs from that code's —
  * the VAT Directive's Art. 6 exclusions (§1 Abs. 2 UStG for Heligoland and Büsingen) and Northern Ireland.
@@ -171,6 +186,17 @@ export const SPECIAL_VAT_TERRITORY_RULES: readonly SpecialVatTerritoryRule[] = [
     country: "SJ",
     numeric: false,
     territory: outside("Svalbard and Jan Mayen", OUTSIDE_NO_VAT_AREA),
+  },
+  {
+    country: "NL",
+    postcode: /^0\d{3}\s?[A-Z]{2}$/i,
+    numeric: true,
+    territory: CARIBBEAN_NETHERLANDS,
+  },
+  {
+    country: "BQ",
+    numeric: false,
+    territory: CARIBBEAN_NETHERLANDS,
   },
 ];
 

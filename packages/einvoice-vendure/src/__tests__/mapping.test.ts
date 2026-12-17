@@ -370,6 +370,14 @@ describe("Vendure mapping and money math", () => {
     expect(issueDateInSellerTimeZone("DE", new Date("2026-01-01T23:30:00.000Z"))).toBe(
       "2026-01-02",
     );
+    for (const country of ["NO", "DK", "SE", "BE", "NL"] as const) {
+      expect(issueDateInSellerTimeZone(country, new Date("2026-12-31T23:30:00.000Z"))).toBe(
+        "2027-01-01",
+      );
+      expect(issueDateInSellerTimeZone(country, new Date("2026-06-30T22:30:00.000Z"))).toBe(
+        "2026-07-01",
+      );
+    }
   });
 });
 
@@ -491,6 +499,14 @@ describe("Reconciliation and credit note helpers", () => {
     expect(extractDeliveryDateFromXml(ublXml)).toBe("2026-04-01");
     expect(extractGrandTotalFromXml(ublXml)).toBe("124.95");
     expect(extractGrossByRateFromXml(ublXml)).toEqual([{ rate: "19", gross: "124.95" }]);
+    expect(
+      extractGrandTotalFromXml(
+        ublXml.replace(
+          '<cbc:PayableAmount currencyID="EUR">124.95</cbc:PayableAmount>',
+          '<cbc:PayableAmount currencyID="EUR">0.00</cbc:PayableAmount>',
+        ),
+      ),
+    ).toBe("124.95");
 
     expect(
       decideCreditScope({

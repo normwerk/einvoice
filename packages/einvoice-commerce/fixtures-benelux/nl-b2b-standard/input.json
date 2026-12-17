@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "kind": "invoice",
+    "number": "NL-2026-0001",
+    "issueDate": "2026-10-01",
+    "currency": "EUR"
+  },
+  "seller": {
+    "name": "Voorbeeld B.V.",
+    "countryCode": "NL",
+    "addressLine1": "Damrak 1",
+    "city": "Amsterdam",
+    "postCode": "1012 LG",
+    "vatIdentifier": "NL123456782B01",
+    "legalRegistrationIdentifier": "12345678",
+    "electronicAddress": "12345678",
+    "electronicAddressScheme": "0106"
+  },
+  "buyer": {
+    "name": "Koper B.V.",
+    "countryCode": "NL",
+    "addressLine1": "Oudegracht 5",
+    "city": "Utrecht",
+    "postCode": "3511 AB",
+    "vatIdentifier": "NL800000006B01",
+    "legalRegistrationIdentifier": "87654321",
+    "electronicAddress": "87654321",
+    "electronicAddressScheme": "0106"
+  },
+  "lines": [
+    {
+      "identifier": "1",
+      "quantity": "3",
+      "unitCode": "C62",
+      "netPrice": "500.00",
+      "itemName": "Consultancy",
+      "taxRateKind": "standard"
+    }
+  ],
+  "payment": { "means": "58", "iban": "NL91ABNA0417164300" },
+  "references": { "buyerReference": "PO-NL-2026-01" },
+  "taxContext": {
+    "sellerCountry": "NL",
+    "sellerJurisdiction": { "country": "NL", "vatArea": "EU" },
+    "sellerVatId": "NL123456782B01",
+    "buyerCountry": "NL",
+    "buyerIsBusiness": true,
+    "ossRegistered": false,
+    "supplyType": "services"
+  }
+}

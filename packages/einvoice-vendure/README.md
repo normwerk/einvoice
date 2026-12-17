@@ -1,8 +1,9 @@
 # `@normwerk/einvoice-vendure`
 
 EN 16931 e-invoicing plugin for Vendure v3 (`@vendure/core@^3.8.3`, `@vendure/dashboard@^3.8.3`): issues
-XRechnung 3.0, ZUGFeRD / Factur-X (CII + optional PDF/A-3b), and Peppol BIS Billing 3.0 (UBL 2.1) invoices on
-fulfillment and credit notes (`381`) on settled refunds. All EN 16931 tax semantics and XML serialization live
+XRechnung 3.0, ZUGFeRD / Factur-X (CII + optional PDF/A-3b), and Peppol BIS Billing 3.0 (UBL 2.1) invoices for
+sellers established in Germany, Norway, Denmark, Sweden, Belgium, and the Netherlands on fulfillment, and credit
+notes (`381`) on settled refunds. All EN 16931 tax semantics and XML serialization live
 in [`@normwerk/einvoice-commerce`](https://www.npmjs.com/package/@normwerk/einvoice-commerce) and its core
 sibling packages; this adapter stays thin and platform-specific.
 

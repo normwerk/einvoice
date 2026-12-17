@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BENELUX_SUPPORTED_SINCE,
   buyerCountrySupport,
   describeSupport,
   NORDICS_SUPPORTED_SINCE,
@@ -8,8 +9,8 @@ import {
 } from "./supported-jurisdictions.js";
 
 describe("supported jurisdictions (T-077)", () => {
-  it("supports sellers in Germany, Norway, Denmark, and Sweden", () => {
-    expect(SUPPORTED_SELLER_COUNTRIES).toEqual(["DE", "NO", "DK", "SE"]);
+  it("supports sellers in Germany, Norway, Denmark, Sweden, Belgium, and the Netherlands", () => {
+    expect(SUPPORTED_SELLER_COUNTRIES).toEqual(["DE", "NO", "DK", "SE", "BE", "NL"]);
   });
 
   it("serves Germany, the EU/EEA, Switzerland and the UK with EN 16931, and refuses Italy and Poland", () => {
@@ -42,6 +43,10 @@ describe("supported jurisdictions (T-077)", () => {
       ["NO", "9178", "Svalbard"],
       ["NO", "8099", "Jan Mayen"],
       ["SJ", undefined, "Svalbard and Jan Mayen"],
+      ["NL", "0123 AB", "Bonaire, Sint Eustatius and Saba (Caribbean Netherlands)"],
+      ["NL", "0999ZZ", "Bonaire, Sint Eustatius and Saba (Caribbean Netherlands)"],
+      ["NL", "NL-0000 AA", "Bonaire, Sint Eustatius and Saba (Caribbean Netherlands)"],
+      ["BQ", undefined, "Bonaire, Sint Eustatius and Saba (Caribbean Netherlands)"],
     ] as const;
     for (const [country, postCode, name] of cases) {
       expect(specialVatTerritory(country, postCode)?.name, `${country} ${postCode}`).toBe(name);
@@ -68,6 +73,9 @@ describe("supported jurisdictions (T-077)", () => {
       ["NO", "0150"],
       ["NO", "9179"],
       ["NO", "8098"],
+      ["NL", "1011 AB"],
+      ["NL", "9999 ZZ"],
+      ["BE", "2340"],
     ] as const;
     for (const [country, postCode] of cases) {
       expect(specialVatTerritory(country, postCode), `${country} ${postCode}`).toBeUndefined();
@@ -80,5 +88,6 @@ describe("supported jurisdictions (T-077)", () => {
     expect(line).toContain("not supported: IT, PL");
     expect(line).not.toMatch(/planned|0\.2/i);
     expect(NORDICS_SUPPORTED_SINCE).toBe("0.2.0");
+    expect(BENELUX_SUPPORTED_SINCE).toBe("0.2.2");
   });
 });

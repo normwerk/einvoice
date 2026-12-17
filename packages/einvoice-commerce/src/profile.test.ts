@@ -41,10 +41,12 @@ describe("selectProfile", () => {
       expect(selectProfile({ buyerCountry: "IS" })).toBe("EN16931");
     });
 
-    it("resolves PEPPOL_BIS when sellerCountry is NO, DK, or SE, or preferredProfile is PEPPOL_BIS", () => {
+    it("resolves PEPPOL_BIS when sellerCountry is NO, DK, SE, BE, or NL, or preferredProfile is PEPPOL_BIS", () => {
       expect(selectProfile({ sellerCountry: "NO", buyerCountry: "NO" })).toBe("PEPPOL_BIS");
       expect(selectProfile({ sellerCountry: "DK", buyerCountry: "FR" })).toBe("PEPPOL_BIS");
       expect(selectProfile({ sellerCountry: "SE", buyerCountry: "DE" })).toBe("PEPPOL_BIS");
+      expect(selectProfile({ sellerCountry: "BE", buyerCountry: "FR" })).toBe("PEPPOL_BIS");
+      expect(selectProfile({ sellerCountry: "NL", buyerCountry: "DE" })).toBe("PEPPOL_BIS");
       expect(
         selectProfile({ sellerCountry: "DE", buyerCountry: "FR", preferredProfile: "PEPPOL_BIS" }),
       ).toBe("PEPPOL_BIS");
