@@ -256,6 +256,8 @@ than left to go quiet.
 
 MIT — see [`LICENSE`](LICENSE).
 
+Every `@normwerk/*` package in this repository is MIT-licensed and only ships permissive runtime dependencies (`MIT`, `Apache-2.0`, `BSD`, `ISC`, `Zlib`, `0BSD`). Platform SDKs (`@medusajs/*` for Medusa and `@vendure/*` for Vendure) are declared strictly as `peerDependencies` and `devDependencies` — they are never bundled in published npm tarballs and are supplied at runtime by your own store application. In particular, Vendure v3 itself is dual-licensed `GPL-3.0-or-later` / Vendure Commercial License, while `@normwerk/einvoice-vendure` remains MIT.
+
 ## Commercial support
 
 Implementation, adaptation to your stack, and support retainers: **hello@normwerk.dev**. We answer within
