@@ -122,6 +122,7 @@ export {
 export {
   buyerCountrySupport,
   describeSupport,
+  NORDICS_SUPPORTED_SINCE,
   specialVatTerritory,
   SUPPORTED_SELLER_COUNTRIES,
   SUPPORTED_SINCE,

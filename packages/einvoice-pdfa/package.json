@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-pdfa",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "PDF/A-3b assembly with an embedded invoice XML (ZUGFeRD/Factur-X).",
   "type": "module",
   "license": "MIT",

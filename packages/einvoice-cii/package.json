@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-cii",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "UN/CEFACT CII D16B serializer and profiles (XRechnung 3.0, ZUGFeRD).",
   "type": "module",
   "license": "MIT",

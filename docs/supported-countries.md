@@ -12,15 +12,15 @@ check read, so it cannot claim more than the code accepts.
 `@normwerk/einvoice-commerce` supports sellers established in Germany, Norway, Denmark and Sweden (the Medusa plugin currently
 accepts German sellers only). A seller established elsewhere is refused (`UNSUPPORTED_SELLER_COUNTRY`).
 
-| Seller — tax rules | Buyer                                                                                          | Document                                                                    | Delivery                                                               | Since      |
-| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------- |
-| 🇩🇪 Germany         | 🇩🇪 Business or consumer in Germany                                                             | ZUGFeRD / Factur-X, `EN 16931` profile — or XRechnung 3.0, if you prefer it | File: XML, or PDF/A-3b                                                 | 0.1.0      |
-| 🇩🇪 Germany         | 🇩🇪 Public-sector buyer in Germany, with a Leitweg-ID                                           | XRechnung 3.0                                                               | File: XML, or PDF/A-3b                                                 | 0.1.0      |
-| 🇩🇪 Germany         | 🇪🇺 Any other EU member state, except Italy and Poland; Iceland, Liechtenstein and Norway (EEA) | ZUGFeRD / Factur-X, `EN 16931` profile (or Peppol BIS for NO/DK/SE/BE/NL)   | File: XML, or PDF/A-3b                                                 | 0.1.0      |
-| 🇩🇪 Germany         | 🇨🇭 🇬🇧 Switzerland and the UK                                                                   | ZUGFeRD / Factur-X, `EN 16931` profile                                      | File: XML, or PDF/A-3b                                                 | 0.1.0      |
-| 🇳🇴 Norway          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | unreleased |
-| 🇩🇰 Denmark         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | unreleased |
-| 🇸🇪 Sweden          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | unreleased |
+| Seller — tax rules | Buyer                                                                                          | Document                                                                    | Delivery                                                               | Since |
+| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----- |
+| 🇩🇪 Germany         | 🇩🇪 Business or consumer in Germany                                                             | ZUGFeRD / Factur-X, `EN 16931` profile — or XRechnung 3.0, if you prefer it | File: XML, or PDF/A-3b                                                 | 0.1.0 |
+| 🇩🇪 Germany         | 🇩🇪 Public-sector buyer in Germany, with a Leitweg-ID                                           | XRechnung 3.0                                                               | File: XML, or PDF/A-3b                                                 | 0.1.0 |
+| 🇩🇪 Germany         | 🇪🇺 Any other EU member state, except Italy and Poland; Iceland, Liechtenstein and Norway (EEA) | ZUGFeRD / Factur-X, `EN 16931` profile (or Peppol BIS for NO/DK/SE/BE/NL)   | File: XML, or PDF/A-3b                                                 | 0.1.0 |
+| 🇩🇪 Germany         | 🇨🇭 🇬🇧 Switzerland and the UK                                                                   | ZUGFeRD / Factur-X, `EN 16931` profile                                      | File: XML, or PDF/A-3b                                                 | 0.1.0 |
+| 🇳🇴 Norway          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
+| 🇩🇰 Denmark         | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
+| 🇸🇪 Sweden          | 🇪🇺 Domestic, EU/EEA (except Italy and Poland), Switzerland and the UK                          | Peppol BIS Billing 3.0 (`PEPPOL_BIS`, UBL 2.1)                              | UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`) | 0.2.0 |
 
 **Not supported:** 🇮🇹 Italy (SDI), 🇵🇱 Poland (KSeF) —
 clearance platforms with an XML of their own, which no EN 16931 document can serve; out of scope. A buyer
@@ -60,8 +60,8 @@ country its code names.
 
 ## Delivery
 
-Every document is a file stored with the order: the CII XML, or a PDF/A-3b with the XML embedded when a PDF
-is configured. It is downloaded from Medusa Admin, or by the customer through the Store API. Nothing is sent
-through a network such as Peppol.
+Every document is stored privately with the order as XML (CII or UBL 2.1) — or as a PDF/A-3b with the CII XML
+embedded when a PDF is configured — and downloaded from the store admin or by the customer through the Store/Shop
+API. Opt-in Peppol Access Point delivery is available via `@normwerk/einvoice-delivery-peppol` (disabled by default).
 
 What comes next, country by country: the [country roadmap](../README.md#country-roadmap).

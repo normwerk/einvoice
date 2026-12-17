@@ -5,8 +5,8 @@ and §12.
 
 ## Status
 
-v0.1.1 was released on 2026-12-16 (initial release v0.1.0 on 2026-10-24): the Medusa plugin and the core packages are on npm as `@normwerk/*`
-([GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.1.1), with the conformance report run
+v0.2.0 was released on 2026-12-17 (previous releases: v0.1.1 on 2026-12-16, v0.1.0 on 2026-10-24): the core packages, UBL 2.1, Peppol Access Point delivery, and both the Medusa v2 and Vendure v3 plugins are on npm as `@normwerk/*`
+([GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.0), with the conformance report run
 against the tag). The documentation of the released version is published at
 [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
 
@@ -49,9 +49,9 @@ pnpm conformance validate [--validator kosit|phive] <file.xml|file.pdf>
 Without `--validator`, XML files carrying the Peppol BIS Billing 3.0 customization ID route to `phive`,
 and XRechnung / CII XML files route to `kosit`.
 
-This is the single-file entry point: one file in, one machine-readable JSON report out. The full suite —
-all conformance levels (`AGENTS.md` §8), all fixtures, differential oracles — is `einvoice-conformance`'s
-later scope.
+This is the single-file entry point: one file in, one machine-readable JSON report out. The full suite across
+all conformance levels (`AGENTS.md` §8), fixtures, differential oracles, and round-trip checks runs via
+`pnpm conformance:*` and `node tools/conformance/release-report.mjs`.
 
 ## End-to-end suite
 

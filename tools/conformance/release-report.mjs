@@ -6,7 +6,7 @@
  * any level fails, so `release.yml` publishes nothing to npm from a red run.
  *
  * Usage: `node tools/conformance/release-report.mjs <out.md>` — after `pnpm build` and with the validator
- * images built (`docker compose -f docker/compose.conformance.yml build kosit mustang verapdf`).
+ * images built (`docker compose -f docker/compose.conformance.yml build kosit mustang verapdf phive`).
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -27,6 +27,11 @@ const LEVELS = [
     what: "UBL fixtures through KoSIT (XRechnung 3.0 UBL) and phive (Peppol BIS Billing 3.0)",
   },
   { script: "conformance:commerce", level: "L1+L2", what: "`buildInvoice` fixtures through KoSIT" },
+  {
+    script: "conformance:nordics",
+    level: "L1+L2",
+    what: "Nordic (NO, DK, SE) Peppol BIS Billing 3.0 fixtures through phive",
+  },
   {
     script: "conformance:tax-matrix",
     level: "L1+L2",

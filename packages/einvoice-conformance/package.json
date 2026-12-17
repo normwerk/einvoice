@@ -1,7 +1,7 @@
 {
   "name": "@normwerk/einvoice-conformance",
-  "version": "0.1.0",
-  "description": "Dev tooling: runs official validators (KoSIT, Mustang, veraPDF) against fixtures in Docker. Never a runtime dependency of anything shipped.",
+  "version": "0.2.0",
+  "description": "Dev tooling: runs official validators (KoSIT, phive, Mustang, veraPDF) against fixtures in Docker. Never a runtime dependency of anything shipped.",
   "type": "module",
   "license": "MIT",
   "author": "normwerk",
@@ -23,9 +23,11 @@
     "xrechnung",
     "zugferd",
     "factur-x",
+    "peppol",
     "conformance",
     "validator",
-    "kosit"
+    "kosit",
+    "phive"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

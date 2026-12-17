@@ -8,8 +8,11 @@ import type { CountryCode } from "@normwerk/einvoice-model";
 /** Where the seller may be established: Germany, Norway, Denmark, and Sweden. */
 export const SUPPORTED_SELLER_COUNTRIES: readonly CountryCode[] = ["DE", "NO", "DK", "SE"];
 
-/** The release the support below arrived in. */
+/** The release German seller support arrived in. */
 export const SUPPORTED_SINCE = "0.1.0";
+
+/** The release Nordic (Norway, Denmark, Sweden) seller support arrived in. */
+export const NORDICS_SUPPORTED_SINCE = "0.2.0";
 
 /**
  * The 27 EU member states (ISO 3166-1 alpha-2), current as of this repo's

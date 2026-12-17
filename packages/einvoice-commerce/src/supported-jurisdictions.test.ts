@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buyerCountrySupport,
   describeSupport,
+  NORDICS_SUPPORTED_SINCE,
   specialVatTerritory,
   SUPPORTED_SELLER_COUNTRIES,
 } from "./supported-jurisdictions.js";
@@ -78,5 +79,6 @@ describe("supported jurisdictions (T-077)", () => {
     expect(line).toContain("seller DE");
     expect(line).toContain("not supported: IT, PL");
     expect(line).not.toMatch(/planned|0\.2/i);
+    expect(NORDICS_SUPPORTED_SINCE).toBe("0.2.0");
   });
 });

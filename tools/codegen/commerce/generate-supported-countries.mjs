@@ -19,6 +19,7 @@ import {
   CLEARANCE_MODEL_COUNTRIES,
   EEA_NON_EU_COUNTRIES,
   NON_EEA_ACCEPTED_COUNTRIES,
+  NORDICS_SUPPORTED_SINCE,
   SPECIAL_VAT_TERRITORY_RULES,
   SUPPORTED_SELLER_COUNTRIES,
   SUPPORTED_SINCE,
@@ -122,7 +123,7 @@ const rows = [
     `${flag("EU")} Domestic, EU/EEA (except ${clearanceNames}), ${capitalize(beyondNames)}`,
     peppol,
     "UBL 2.1 XML (`@normwerk/einvoice-commerce` + `@normwerk/einvoice-ubl`)",
-    "unreleased",
+    NORDICS_SUPPORTED_SINCE,
   ]),
 ];
 
@@ -202,9 +203,9 @@ ${territories.join("\n")}
 
 ## Delivery
 
-Every document is a file stored with the order: the CII XML, or a PDF/A-3b with the XML embedded when a PDF
-is configured. It is downloaded from Medusa Admin, or by the customer through the Store API. Nothing is sent
-through a network such as Peppol.
+Every document is stored privately with the order as XML (CII or UBL 2.1) — or as a PDF/A-3b with the CII XML
+embedded when a PDF is configured — and downloaded from the store admin or by the customer through the Store/Shop
+API. Opt-in Peppol Access Point delivery is available via \`@normwerk/einvoice-delivery-peppol\` (disabled by default).
 
 What comes next, country by country: the [country roadmap](../README.md#country-roadmap).
 `;

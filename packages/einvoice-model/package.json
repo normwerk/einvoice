@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-model",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Generated EN 16931 types, code lists, and JSON Schema (model layer: no logic, no I/O).",
   "type": "module",
   "license": "MIT",

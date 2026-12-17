@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-xml",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Deterministic XML serialization plan engine for EN 16931 (CII and UBL).",
   "type": "module",
   "license": "MIT",

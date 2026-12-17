@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-vendure",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "EN 16931 e-invoicing for Vendure v3 (XRechnung 3.0, ZUGFeRD / Factur-X, Peppol BIS Billing 3.0), issued on fulfillment and credited on refund.",
   "author": "normwerk",
   "license": "MIT",
