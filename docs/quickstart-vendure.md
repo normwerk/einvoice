@@ -108,3 +108,10 @@ mutation {
   }
 }
 ```
+
+Or run the CLI exporter against your Vendure worker configuration to write a PII-free `report.json` and planned `xml/` artifacts for Docker validation (`pnpm conformance dry-run <outDir>`):
+
+```bash
+npx einvoice-vendure-dry-run --config ./vendure-config.js --out ./einvoice-dry-run
+npx @normwerk/einvoice-conformance dry-run ./einvoice-dry-run
+```

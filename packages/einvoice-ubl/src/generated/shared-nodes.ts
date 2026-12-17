@@ -287,7 +287,13 @@ function buyerPartyNode(): PlanNode {
             name: cac("PartyLegalEntity"),
             children: [
               { kind: "value", name: cbc("RegistrationName"), from: "name", bt: "BT-44" },
-              { kind: "value", name: cbc("CompanyID"), from: "legalRegistrationIdentifier", bt: "BT-47" },
+              {
+                kind: "value",
+                name: cbc("CompanyID"),
+                from: "legalRegistrationIdentifier",
+                attributes: [{ name: "schemeID", from: "legalRegistrationIdentifierScheme" }],
+                bt: "BT-47",
+              },
             ],
           },
         ],
@@ -488,6 +494,12 @@ export function buildDocumentPlan(isCreditNote: boolean): PlanNode {
           { kind: "value", name: cbc("StartDate"), from: "startDate", format: "date-iso", bt: "BT-73" },
           { kind: "value", name: cbc("EndDate"), from: "endDate", format: "date-iso", bt: "BT-74" },
         ],
+      },
+      {
+        kind: "element",
+        name: cac("OrderReference"),
+        when: "orderReference",
+        children: [{ kind: "value", name: cbc("ID"), from: "orderReference", bt: "BT-13" }],
       },
       {
         kind: "repeat",

@@ -42,8 +42,9 @@ sibling packages; this adapter stays thin and platform-specific.
     checks
   - Admin REST download: `GET /einvoice-admin/documents/:id/:artifact` (`xml` | `pdf`), enforcing
     `Permission.ReadOrder` and `ctx.session?.apiType === "admin"`.
-- **Dry-run simulation:** `EinvoiceDryRunService` plans invoices across orders without touching database rows,
-  counters, storage, or events.
+- **Dry-run simulation & CLI export:** `EinvoiceDryRunService` plans invoices across orders without touching database rows,
+  counters, storage, or events. The `einvoice-vendure-dry-run` CLI exports a PII-free `report.json` + `xml/` directory for
+  [`@normwerk/einvoice-conformance`](https://www.npmjs.com/package/@normwerk/einvoice-conformance) (`npx @normwerk/einvoice-conformance dry-run <outDir>`).
 
 ## Install
 

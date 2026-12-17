@@ -67,6 +67,11 @@ export interface VendureDryRunReport {
   readonly assessments: readonly DryRunAssessment[];
 }
 
+export interface VendureDryRunResult {
+  readonly report: VendureDryRunReport;
+  readonly xml: ReadonlyMap<string, string>;
+}
+
 class DryRunInvoiceRegister implements InvoiceRecordSource {
   private readonly planned = new Map<string, InvoiceRecordForPlan[]>();
   private readonly plannedKeys = new Set<string>();
@@ -143,6 +148,17 @@ export class EinvoiceDryRunService {
    * counter increments, storage writes, or EventBus emissions.
    */
   async runDryRun(ctx: RequestContext, input: DryRunInput = {}): Promise<VendureDryRunReport> {
+    return (await this.runDryRunWithXml(ctx, input)).report;
+  }
+
+  /**
+   * Same zero-write dry-run simulation as `runDryRun`, also returning planned XML documents
+   * keyed by fulfillment id for local conformance export (`exportVendureDryRun`).
+   */
+  async runDryRunWithXml(
+    ctx: RequestContext,
+    input: DryRunInput = {},
+  ): Promise<VendureDryRunResult> {
     const sellerCountry = this.einvoiceService.options.seller.countryCode;
     const fromDay = toIsoDateOrNull(input.fromDate);
     const toDay = toIsoDateOrNull(input.toDate);
@@ -189,6 +205,7 @@ export class EinvoiceDryRunService {
       configuredVerifier === undefined ? undefined : new CachingVatIdVerifier(configuredVerifier);
 
     const assessments: DryRunAssessment[] = [];
+    const xml = new Map<string, string>();
     let countedOrders = 0;
     let countedFulfillments = 0;
     let alreadyInvoiced = 0;
@@ -302,13 +319,17 @@ export class EinvoiceDryRunService {
               },
               plan.buildOptions,
             );
-            await serializeInvoiceForProfile(built.invoice, plan.profile);
+            const { xml: serializedXml } = await serializeInvoiceForProfile(
+              built.invoice,
+              plan.profile,
+            );
             register.add(orderId, {
               idempotencyKey: invoiceIdempotencyKey(orderId, fulfillmentId),
               invoicedLines: buildPlannedLineValues(plan.shipment, built),
               includesShipping: plan.shipment.includesShipping,
             });
             if (reported) {
+              xml.set(fulfillmentId, serializedXml);
               if (plan.notice === null) {
                 wouldIssue += 1;
                 assessments.push({
@@ -352,29 +373,32 @@ export class EinvoiceDryRunService {
 
     const now = this.einvoiceService.options.now?.() ?? new Date();
     return {
-      schemaVersion: 1,
-      generatedAt: now.toISOString().replace(/\.\d{3}Z$/, "Z"),
-      scope: {
-        fromDate: fromDay,
-        toDate: toDay,
-        orders: countedOrders,
-        fulfillments: countedFulfillments,
-        alreadyInvoiced,
-        canceled,
+      report: {
+        schemaVersion: 1,
+        generatedAt: now.toISOString().replace(/\.\d{3}Z$/, "Z"),
+        scope: {
+          fromDate: fromDay,
+          toDate: toDay,
+          orders: countedOrders,
+          fulfillments: countedFulfillments,
+          alreadyInvoiced,
+          canceled,
+        },
+        summary: {
+          wouldIssue,
+          wouldIssueWithNotice,
+          wouldRefuse,
+          notAssessed,
+        },
+        vatIdChecks: verifier?.counts() ?? {
+          distinct: 0,
+          valid: 0,
+          invalid: 0,
+          unavailable: 0,
+        },
+        assessments,
       },
-      summary: {
-        wouldIssue,
-        wouldIssueWithNotice,
-        wouldRefuse,
-        notAssessed,
-      },
-      vatIdChecks: verifier?.counts() ?? {
-        distinct: 0,
-        valid: 0,
-        invalid: 0,
-        unavailable: 0,
-      },
-      assessments,
+      xml,
     };
   }
 }

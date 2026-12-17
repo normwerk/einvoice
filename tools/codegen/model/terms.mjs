@@ -180,6 +180,21 @@ export const terms = [
     source:
       "not asserted by name in the base EN 16931 Schematron (it's optional there) — read directly in the XRechnung-specific layer (KoSIT validator-configuration-xrechnung, Apache-2.0, XRechnung-CII-validation.xsl, rule BR-DE-15: 'Das Element \"Buyer reference\" (BT-10) muss übermittelt werden.'), which mandates it for the DE CIUS profile",
   },
+  {
+    id: "BT-13",
+    name: "Purchase order reference",
+    kind: "BT",
+    tsType: "string",
+    required: false,
+    repeats: false,
+    group: "Invoice",
+    verified: "e-invoice-eu-schema",
+    source:
+      '@e-invoice-eu/core@3.3.0 dist/e-invoice-eu.esm.js: title:"Purchase order reference" on ' +
+      'cbc:ID under cac:OrderReference whose description ends "Business terms: BT-13" — the same ' +
+      'description ("An identifier of a referenced purchase order, issued by the Buyer.") also appears ' +
+      "on docs.peppol.eu's cac:OrderReference/cbc:ID page (Peppol BIS Billing 3.0 UBL syntax).",
+  },
 
   // --- BG-3 Preceding invoice reference (credit notes) ---
   {
@@ -410,6 +425,20 @@ export const terms = [
     group: "BuyerParty",
     verified: "extraction",
     source: "text near BT-47",
+  },
+  {
+    id: "BT-47-1",
+    name: "Buyer legal registration identifier identification scheme identifier",
+    kind: "BT",
+    tsType: "string",
+    required: false,
+    repeats: false,
+    group: "BuyerParty",
+    verified: "e-invoice-eu-schema",
+    source:
+      '@e-invoice-eu/core@3.3.0 dist/e-invoice-eu.esm.js: title:"Buyer legal registration identifier identification scheme identifier" ' +
+      "on cbc:CompanyID@schemeID under cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity (the '-1' suffix " +
+      "follows BT-30-1/BT-34-1's own scheme-qualifier convention, not a separate EN 16931 BT number).",
   },
   {
     id: "BT-48",

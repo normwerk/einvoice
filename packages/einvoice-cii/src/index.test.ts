@@ -318,6 +318,29 @@ describe("serializeCii", () => {
     );
   });
 
+  it("serializes BT-47-1 legalRegistrationIdentifierScheme on BuyerTradeParty and BT-13 BuyerOrderReferencedDocument", () => {
+    const base = loadFixture("de-b2b-standard");
+    const invoice: Invoice = {
+      ...base,
+      orderReference: "PO-2026-88",
+      buyer: {
+        ...base.buyer,
+        legalRegistrationIdentifier: "10000009",
+        legalRegistrationIdentifierScheme: "0184",
+      },
+    };
+    const { xml } = serializeCii(invoice, { profile: "en16931-cii" });
+    expect(xml).toContain(
+      '<ram:SpecifiedLegalOrganization><ram:ID schemeID="0184">10000009</ram:ID></ram:SpecifiedLegalOrganization>',
+    );
+    expect(xml).toContain(
+      "<ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>PO-2026-88</ram:IssuerAssignedID></ram:BuyerOrderReferencedDocument>",
+    );
+    expect(xml.indexOf("</ram:BuyerTradeParty>")).toBeLessThan(
+      xml.indexOf("<ram:BuyerOrderReferencedDocument>"),
+    );
+  });
+
   it("serializeWithPlan preserves two-argument CII defaults for v0.1 callers", () => {
     const invoice = loadFixture("de-b2b-standard");
     expect(serializeWithPlan(invoicePlan, invoice)).toBe(

@@ -69,7 +69,7 @@ describe("mapOrderToCommerceInvoiceInput", () => {
       currency: "EUR",
       correctedInvoice: undefined,
     });
-    expect(input.seller).toBe(SELLER);
+    expect(input.seller).toEqual(SELLER);
     expect(input.buyer).toEqual({
       name: "Buyer GmbH",
       countryCode: "DE",
@@ -664,5 +664,40 @@ describe("issueDateInSellerTimeZone (P-48)", () => {
   it("follows Berlin's summer time (UTC+2)", () => {
     expect(issueDateInSellerTimeZone("DE", new Date("2026-06-30T22:30:00Z"))).toBe("2026-07-01");
     expect(issueDateInSellerTimeZone("DE", new Date("2026-06-30T21:30:00Z"))).toBe("2026-06-30");
+  });
+
+  it("uses Oslo, Copenhagen, and Stockholm time zones for Nordic sellers (T-220)", () => {
+    for (const country of ["NO", "DK", "SE"] as const) {
+      expect(issueDateInSellerTimeZone(country, new Date("2026-12-31T23:30:00Z"))).toBe(
+        "2027-01-01",
+      );
+      expect(issueDateInSellerTimeZone(country, new Date("2026-06-30T22:30:00Z"))).toBe(
+        "2026-07-01",
+      );
+    }
+  });
+
+  it("strips vatArea from CommerceParty seller and maps it to taxContext.sellerJurisdiction (T-220)", () => {
+    const input = mapOrderToCommerceInvoiceInput(
+      baseOrder({ currency_code: "nok" }),
+      baseOptions({
+        seller: {
+          name: "Eksempel AS",
+          countryCode: "NO",
+          addressLine1: "Storgata 1",
+          city: "Oslo",
+          postCode: "0150",
+          vatIdentifier: "NO987654325MVA",
+          legalRegistrationIdentifier: "987654325",
+          legalRegistrationIdentifierScheme: "0192",
+          additionalLegalInformation: "Foretaksregisteret",
+          vatArea: "non-EU",
+        },
+      }),
+    );
+    expect("vatArea" in input.seller).toBe(false);
+    expect(input.seller.legalRegistrationIdentifierScheme).toBe("0192");
+    expect(input.seller.additionalLegalInformation).toBe("Foretaksregisteret");
+    expect(input.taxContext.sellerJurisdiction).toEqual({ country: "NO", vatArea: "non-EU" });
   });
 });

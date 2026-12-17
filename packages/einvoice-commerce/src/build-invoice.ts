@@ -473,6 +473,22 @@ function resolveSellerParty(
   };
 }
 
+function resolveBuyerParty(buyer: CommerceParty): Invoice["buyer"] {
+  let legalRegistrationIdentifierScheme = buyer.legalRegistrationIdentifierScheme;
+  if (
+    legalRegistrationIdentifierScheme === undefined &&
+    buyer.countryCode === "DK" &&
+    buyer.legalRegistrationIdentifier !== undefined &&
+    validateDkCvr(buyer.legalRegistrationIdentifier)
+  ) {
+    legalRegistrationIdentifierScheme = "0184";
+  }
+  return {
+    ...mapParty(buyer),
+    legalRegistrationIdentifierScheme,
+  };
+}
+
 function mapParty(party: CommerceParty) {
   return {
     name: party.name,
@@ -742,16 +758,13 @@ export function buildInvoice(
         "input.payment.terms has no equivalent field in the current Invoice model (BT-20 unmapped) — dropped.",
     });
   }
-  if (
-    input.references?.orderReference !== undefined ||
-    input.references?.contractReference !== undefined
-  ) {
-    // BT-13 (order reference) / BT-12 (contract reference) — also not modeled yet; same honesty as
-    // payment.terms above rather than a field that silently goes nowhere.
+  if (input.references?.contractReference !== undefined) {
+    // BT-12 (contract reference) — not modeled yet; same honesty as payment.terms above rather than a
+    // field that silently goes nowhere.
     warnings.push({
       code: "order-contract-reference-not-mapped",
       message:
-        "input.references.orderReference/contractReference have no equivalent field in the current Invoice model (BT-13/BT-12 unmapped) — dropped.",
+        "input.references.contractReference has no equivalent field in the current Invoice model (BT-12 unmapped) — dropped.",
     });
   }
   if (input.customs !== undefined) {
@@ -1074,6 +1087,7 @@ export function buildInvoice(
     specificationIdentifier: specificationIdentifierFor(profile),
     businessProcessType: PEPPOL_BILLING_PROCESS_TYPE,
     buyerReference: leitwegId ?? input.references?.buyerReference,
+    orderReference: input.references?.orderReference,
     precedingInvoiceReferences:
       input.document.correctedInvoice !== undefined
         ? [
@@ -1084,7 +1098,7 @@ export function buildInvoice(
           ]
         : undefined,
     seller: resolvedSeller,
-    buyer: mapParty(input.buyer),
+    buyer: resolveBuyerParty(input.buyer),
     delivery: input.delivery,
     paymentInstructions:
       input.payment !== undefined

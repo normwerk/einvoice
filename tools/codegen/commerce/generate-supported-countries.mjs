@@ -177,8 +177,7 @@ check read, so it cannot claim more than the code accepts.
 
 ## Seller and buyers
 
-\`@normwerk/einvoice-commerce\` supports sellers established in ${sellerList} (the Medusa plugin currently
-accepts German sellers only). A seller established elsewhere is refused (\`UNSUPPORTED_SELLER_COUNTRY\`).
+\`@normwerk/einvoice-commerce\`, \`@normwerk/einvoice-medusa\`, and \`@normwerk/einvoice-vendure\` support sellers established in ${sellerList}. A seller established elsewhere is refused (\`UNSUPPORTED_SELLER_COUNTRY\`).
 
 ${matrix}
 

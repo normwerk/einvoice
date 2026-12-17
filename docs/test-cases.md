@@ -18,7 +18,7 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
 - `src/errors.test.ts` — `EinvoiceError`: a stable code and the link to its explanation, anchored in lower
   case with hyphens.
 
-### `einvoice-commerce` (199 tests)
+### `einvoice-commerce` (202 tests)
 
 - `src/build-invoice.test.ts` — `buildInvoice`, organized by `docs/tax-semantics.md` scenario row: domestic
   (row 1), intra-EU supply needing VAT-ID evidence and a delivery to another member state (row 3), export
@@ -83,6 +83,8 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   non-EU organisation registry evidence.
 - `src/se-vat-rates.test.ts` — Swedish VAT rate periods (`Mervärdesskattelag 2023:200` and `SFS 2026:118`
   temporary food VAT reduction from 2026-04-01 through 2027-12-31).
+- `src/browser-bundle.test.ts` — verifies zero `node:*` or Node built-in imports in `@normwerk/einvoice-commerce`
+  and `@normwerk/einvoice-model`, and bundles both cleanly for `platform: "browser"`.
 
 ### `einvoice-xml` (16 tests)
 
@@ -91,7 +93,7 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   `fromRoot` root-level attribute resolution, `when` gates, `omitEmptyElements` (`true` vs. `false` and
   `required: true`), `repeat` (`firstOnly`), and XML 1.0 character validation (`UnrepresentableCharacterError`).
 
-### `einvoice-cii` (23 tests)
+### `einvoice-cii` (24 tests)
 
 - `src/index.test.ts` — `serializeCii`: the serialization plan (`src/generated/plan.ts`, written by hand in
   generated style — there is no generator for it yet) producing the expected CII elements for the
@@ -118,7 +120,7 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   it directly rather than by reference, and a font without a name is called "(unnamed)"; an encrypted PDF is
   refused.
 
-### `einvoice-medusa` (346 tests)
+### `einvoice-medusa` (353 tests)
 
 - `src/mapping/order-to-commerce-invoice-input.test.ts` — `mapOrderToCommerceInvoiceInput`: every real
   mapping edge case documented in
@@ -274,6 +276,9 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   another order's refusal, the invoice issued, a retry still blocked saying why, 500 for a failure after
   the checks, logged by the error's class, and a credit note retried by redelivering its refund or cancellation — issued, refused again,
   or nothing left to credit.
+- `src/nordics.test.ts` — Norwegian, Danish, and Swedish sellers issuing Peppol BIS Billing 3.0 UBL invoices,
+  credit notes, and dry-run plans (including seller option validation, VAT-area pass-through, and skipping
+  PDF/A embedding).
 
 ### `einvoice-conformance` (21 tests) / `einvoice-ubl` (13 tests)
 
@@ -314,14 +319,15 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   `RECOMMAND_API_SECRET`, `RECOMMAND_COMPANY_ID`, `RECOMMAND_RECIPIENT_PEPPOL_ID`) live sandbox E2E test
   (skipped when credentials are absent).
 
-### `einvoice-vendure` (28 unit tests, 2 real Vendure E2E tests)
+### `einvoice-vendure` (34 unit tests, 2 real Vendure E2E tests)
 
 - `src/__tests__/storage-numbering.test.ts` — private `LocalEinvoiceStorageStrategy` isolation (no path traversal, no public URL) and transactional sequential `EinvoiceCounter` increments/rollbacks.
 - `src/__tests__/mapping.test.ts` — Vendure `Order`/`Fulfillment`/`Refund` mapping to commerce input (net/gross `pricesIncludeTax`, shipping lines, promotions, multi-rate tax lines, `RefundLine[]` credit notes).
 - `src/__tests__/plan-commit.test.ts` — read-only `planInvoiceForFulfillment` and `planCreditNoteForRefund` invariants (zero DB/storage/event/counter side effects), idempotency, refusal tracking, and `commitPlannedInvoice` / `commitPlannedCreditNote` + optional Peppol delivery.
 - `src/__tests__/api-security.test.ts` — Admin REST `/einvoice-admin/documents/:id/:artifact` rejection of non-admin sessions (`ctx.session?.apiType !== "admin"`), security headers, and Shop GraphQL customer ownership / `orderByCodeAccessStrategy` enforcement.
 - `src/__tests__/dry-run-plugin.test.ts` — `EinvoiceDryRunService` zero-write audit across orders, subscriber `EventBus` transitions, and plugin registration.
-- `src/e2e/vendure-einvoice.e2e.test.ts` (`pnpm --filter @normwerk/einvoice-vendure test:e2e`) — real `@vendure/testing` (`SqljsInitializer`) Vendure `3.8.3` E2E test covering order placement, payment settlement, fulfillment shipment -> XML + PDF private storage, Shop API ownership & guest boundaries, Admin REST session boundary, partial refund settlement -> credit note 381, and dry-run idempotency.
+- `src/__tests__/dry-run-export.test.ts` — `exportVendureDryRun` and `einvoice-vendure-dry-run` CLI export of PII-free `report.json` + `xml/` directories compatible with `@normwerk/einvoice-conformance` `validateDryRun`.
+- `src/e2e/vendure-einvoice.e2e.test.ts` (`pnpm --filter @normwerk/einvoice-vendure test:e2e`) — real `@vendure/testing` Vendure `3.8.3` E2E test (SQL.js by default, or PostgreSQL when `EINVOICE_VENDURE_E2E_DB=postgres`) covering order placement, payment settlement, fulfillment shipment -> XML + PDF private storage, Shop API ownership & guest boundaries, Admin REST session boundary, partial refund settlement -> credit note 381, and dry-run idempotency.
 
 ## Tooling tests (`node:test`, not part of any package)
 
@@ -356,8 +362,8 @@ completeness since it's as much a "test suite" as the vitest ones above, just on
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------- |
 | L1+L2 | Real KoSIT Validator (XSD + Schematron, incl. `BR-DE-*`)                                                                                                                                                                                                                                   | `pnpm conformance:fixtures`       | 14/14, `fixtures/`                                                                                 |
 | L1+L2 | UBL 2.1 through real KoSIT Validator (`xrechnung-3.0-ubl`) and Helger `phive` (`peppol-bis-3.0`)                                                                                                                                                                                           | `pnpm conformance:ubl-fixtures`   | 28/28 (14 KoSIT + 14 `phive`), `fixtures/`                                                         |
-| L1+L2 | Same, for `CommerceInvoiceInput` → `buildInvoice` → `serializeCii` (not just hand-built `Invoice`s)                                                                                                                                                                                        | `pnpm conformance:commerce`       | 8/8, `packages/einvoice-commerce/fixtures/`                                                        |
-| L1+L2 | Nordic seller `CommerceInvoiceInput` → `buildInvoice` → `serializeUbl` (`peppol-bis-3.0`) through Helger `phive`                                                                                                                                                                           | `pnpm conformance:nordics`        | 18/18 (6 `NO`, 6 `DK`, 6 `SE`), `packages/einvoice-commerce/fixtures-nordics/`                     |
+| L1+L2 | Same, for `CommerceInvoiceInput` → `buildInvoice` → `serializeCii` (not just hand-built `Invoice`s)                                                                                                                                                                                        | `pnpm conformance:commerce`       | 9/9, `packages/einvoice-commerce/fixtures/`                                                        |
+| L1+L2 | Nordic seller `CommerceInvoiceInput` → `buildInvoice` → `serializeUbl` (`peppol-bis-3.0`) through Helger `phive`                                                                                                                                                                           | `pnpm conformance:nordics`        | 22/22 (19 fixtures in `packages/einvoice-commerce/fixtures-nordics/` + 3 Medusa Nordic samples)    |
 | L1+L2 | Same, starting from a synthetic Medusa order through the real adapter; 3× per run for determinism                                                                                                                                                                                          | `pnpm conformance:tax-matrix`     | 22/22 (cells with a validated build-axis outcome), `packages/einvoice-medusa/fixtures/tax-matrix/` |
 | L3    | Real veraPDF `--flavour 3b` + Mustang `validate` (PDF/A-3b, XMP conformance), both ZUGFeRD profiles                                                                                                                                                                                        | `pnpm conformance:pdfa`           | 28/28 (14 fixtures × `XRECHNUNG`, `EN16931`)                                                       |
 | L4    | Differential oracle vs. `@e-invoice-eu/core` (CII)                                                                                                                                                                                                                                         | `pnpm conformance:oracle-eu`      | 14 (2 byte-identical, 12 classified, 0 unreviewed)                                                 |

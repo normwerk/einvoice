@@ -58,28 +58,34 @@ import type { InvoiceNotice } from "../../mapping/charged-reconciliation.js";
 import type { PriceNotice } from "../../mapping/price-change.js";
 import type { PdfNotice } from "../../pdf.js";
 
+export interface MedusaSellerOptions extends CommerceParty {
+  /** Optional VAT area override (`"EU"` or `"non-EU"`) passed into `TaxContext.sellerJurisdiction`. */
+  readonly vatArea?: "EU" | "non-EU" | undefined;
+}
+
 export interface EinvoiceModuleOptions {
   /**
    * The merchant's own party details — every invoice this plugin builds uses them as the seller
    * (`CommerceInvoiceInput.seller`). Besides the name, country, city and post code, the plugin refuses to
    * start without the seller's VAT-ID (`vatIdentifier`, BT-31), street (`addressLine1` — the street and
-   * house number, or a PO box), electronic address with its scheme (`electronicAddress`,
-   * `electronicAddressScheme`) and contact (`contact`: name, telephone, email).
+   * house number, or a PO box), and electronic address with its scheme (`electronicAddress`,
+   * `electronicAddressScheme`). `contact` (name, telephone, email) is required for German sellers and when
+   * `defaultProfile` is `"XRECHNUNG"` (`BR-DE-2`).
    */
-  readonly seller: CommerceParty;
+  readonly seller: MedusaSellerOptions;
   /**
    * Passed straight through to `selectProfile`'s own `preferredProfile` (`@normwerk/einvoice-commerce`)
    * — the merchant's preference for an ordinary B2B invoice. Never overrides a B2G buyer (a Leitweg-ID
    * buyer reference forces XRECHNUNG regardless — `selectProfile`'s own rule, not re-implemented here).
-   * Defaults to `selectProfile`'s own default ("EN16931") when omitted.
+   * Defaults to `selectProfile`'s own default ("EN16931" for DE, "PEPPOL_BIS" for NO/DK/SE) when omitted.
    */
   readonly defaultProfile?: EInvoiceProfileName;
   /**
    * T-070/T-071: BG-16, payment instructions — how the buyer pays the seller: a payment means code and,
-   * for a bank transfer, an IBAN. Required: every document this plugin builds declares the XRechnung 3.0
-   * CIUS, whose BR-DE-1 makes payment instructions mandatory whichever profile `selectProfile` resolves,
-   * even though `CommerceInvoiceInput.payment` is optional in its own type. `terms` (BT-20) is not in the
-   * data model yet; `buildInvoice` reports it as a warning rather than dropping it silently.
+   * for a bank transfer, an IBAN. Required: XRechnung's BR-DE-1 makes payment instructions mandatory
+   * whenever a German document declares the XRechnung CIUS, even though `CommerceInvoiceInput.payment` is
+   * optional in its own type. `terms` (BT-20) is not in the data model yet; `buildInvoice` reports it as a
+   * warning rather than dropping it silently.
    */
   readonly payment: {
     readonly means: PaymentMeansCode;
@@ -137,10 +143,10 @@ export interface EinvoiceModuleOptions {
   };
 }
 
-/** T-077: the seller countries this release supports — `SUPPORTED_SELLER_COUNTRIES` of
+/** T-077 / T-220: the seller countries this release supports — `SUPPORTED_SELLER_COUNTRIES` of
  * `@normwerk/einvoice-commerce`, restated because the options are checked synchronously when the module loads,
- * before an ESM package can be imported. `service.test.ts` checks the two agree. */
-export const SUPPORTED_SELLER_COUNTRIES: readonly string[] = ["DE"];
+ * before an ESM package can be imported. `service.test.ts` checks the two are identical. */
+export const SUPPORTED_SELLER_COUNTRIES: readonly string[] = ["DE", "NO", "DK", "SE"];
 
 export class InvalidEinvoiceModuleOptionsError extends PluginError {
   constructor(
@@ -178,16 +184,23 @@ function assertValidOptions(options: EinvoiceModuleOptions): void {
     );
   }
   if (!SUPPORTED_SELLER_COUNTRIES.includes(options.seller.countryCode)) {
-    // T-077: every VAT rule, rate and invoice requirement this plugin applies is German law, and
-    // `decideVatCategory` refuses any other seller country — but only once an order arrives. Checked here so
-    // an unsupported seller fails at boot, not on the first order.
+    // T-077 / T-220: checked here so an unsupported seller fails at boot, not on the first order.
     const country = String(options.seller.countryCode);
     throw new InvalidEinvoiceModuleOptionsError(
       `seller country "${country}" is not supported by this release of @normwerk/einvoice-medusa ` +
-        `(supported: ${SUPPORTED_SELLER_COUNTRIES.join(", ")}) — the VAT rules, rates and invoice ` +
-        `requirements it applies are German law. See ${errorDocsUrl("UNSUPPORTED_SELLER_COUNTRY")}. ` +
+        `(supported: ${SUPPORTED_SELLER_COUNTRIES.join(", ")}). ` +
+        `See ${errorDocsUrl("UNSUPPORTED_SELLER_COUNTRY")}. ` +
         `Want ${country} sooner? ${supportRequestUrl({ seller: country })}`,
       "UNSUPPORTED_SELLER_COUNTRY",
+    );
+  }
+  if (
+    options.seller.vatArea !== undefined &&
+    options.seller.vatArea !== "EU" &&
+    options.seller.vatArea !== "non-EU"
+  ) {
+    throw new InvalidEinvoiceModuleOptionsError(
+      `options.seller.vatArea must be "EU" or "non-EU" when provided.`,
     );
   }
   if (!options.seller.vatIdentifier || options.seller.vatIdentifier.trim() === "") {
@@ -222,14 +235,17 @@ function assertValidOptions(options: EinvoiceModuleOptions): void {
     );
   }
   const contact = options.seller.contact;
-  if (!contact?.name?.trim() || !contact.telephone?.trim() || !contact.email?.trim()) {
-    // BR-DE-2: every document this plugin builds declares the XRechnung 3.0 CIUS, which makes seller
-    // contact (BG-6: name, telephone, email) mandatory. `buildInvoice` refuses without it — but only once an
-    // order arrives, after a document number is taken. Checked here instead, so the plugin fails at boot,
-    // as docs/quickstart-medusa.md promises.
+  const requiresContact =
+    options.seller.countryCode === "DE" || options.defaultProfile === "XRECHNUNG";
+  if (
+    requiresContact &&
+    (!contact?.name?.trim() || !contact.telephone?.trim() || !contact.email?.trim())
+  ) {
+    // BR-DE-2: XRechnung 3.0 CIUS makes seller contact (BG-6: name, telephone, email) mandatory.
+    // Checked here so the plugin fails at boot rather than after a document number is taken.
     throw new InvalidEinvoiceModuleOptionsError(
       "options.seller.contact is required, with a non-empty name, telephone and email — the XRechnung CIUS " +
-        "every document declares makes seller contact mandatory (BR-DE-2).",
+        "makes seller contact mandatory (BR-DE-2).",
     );
   }
   if (options.payment === undefined || options.payment === null || !options.payment.means) {

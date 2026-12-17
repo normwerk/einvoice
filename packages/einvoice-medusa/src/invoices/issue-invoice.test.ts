@@ -214,6 +214,9 @@ describe("planInvoiceForFulfillment (T-211)", () => {
       expect.objectContaining({ document: expect.objectContaining({ number: "UNALLOCATED" }) }),
       {},
     );
+    expect(mocks.selectProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ sellerCountry: "DE", buyerCountry: "DE" }),
+    );
     expect(plan.check).toBe(mocks.buildInvoice.mock.results[0]?.value);
     expect(plan.notice).toBeNull();
     expect(plan.shipment.lines).toEqual([

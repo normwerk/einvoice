@@ -44,6 +44,9 @@ export const invoiceJsonSchema = {
     "buyerReference": {
       "type": "string"
     },
+    "orderReference": {
+      "type": "string"
+    },
     "precedingInvoiceReferences": {
       "type": "array",
       "items": {
@@ -140,6 +143,9 @@ export const invoiceJsonSchema = {
           "type": "string"
         },
         "legalRegistrationIdentifier": {
+          "type": "string"
+        },
+        "legalRegistrationIdentifierScheme": {
           "type": "string"
         },
         "vatIdentifier": {

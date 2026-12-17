@@ -282,9 +282,10 @@ export const invoicePlan: PlanNode = {
       children: [
         invoiceLineNode,
         {
-          // BG-4/BG-7/BG-11 group, in HeaderTradeAgreementType's own
+          // BG-4/BG-7/BG-11/BT-13 group, in HeaderTradeAgreementType's own
           // sequence order: BuyerReference, SellerTradeParty,
-          // BuyerTradeParty, ..., SellerTaxRepresentativeTradeParty.
+          // BuyerTradeParty, ..., SellerTaxRepresentativeTradeParty, ...,
+          // BuyerOrderReferencedDocument.
           kind: "element",
           name: ram("ApplicableHeaderTradeAgreement"),
           children: [
@@ -292,6 +293,12 @@ export const invoicePlan: PlanNode = {
             sellerPartyNode(),
             buyerPartyNode(),
             taxRepresentativeNode(),
+            {
+              kind: "element",
+              name: ram("BuyerOrderReferencedDocument"),
+              when: "orderReference",
+              children: [{ kind: "value", name: ram("IssuerAssignedID"), from: "orderReference", bt: "BT-13" }],
+            },
           ],
         },
         {
@@ -466,8 +473,16 @@ function buyerPartyNode(): PlanNode {
       {
         kind: "element",
         name: ram("SpecifiedLegalOrganization"),
-        from: "legalRegistrationIdentifier",
-        children: [{ kind: "value", name: ram("ID"), from: "", bt: "BT-47" }],
+        when: "legalRegistrationIdentifier",
+        children: [
+          {
+            kind: "value",
+            name: ram("ID"),
+            from: "legalRegistrationIdentifier",
+            attributes: [{ name: "schemeID", from: "legalRegistrationIdentifierScheme" }],
+            bt: "BT-47",
+          },
+        ],
       },
       {
         kind: "element",

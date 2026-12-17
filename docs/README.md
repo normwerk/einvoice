@@ -5,13 +5,12 @@ and §12.
 
 ## Status
 
-v0.2.0 was released on 2026-12-17 (previous releases: v0.1.1 on 2026-12-16, v0.1.0 on 2026-10-24): the core packages, UBL 2.1, Peppol Access Point delivery, and both the Medusa v2 and Vendure v3 plugins are on npm as `@normwerk/*`
-([GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.0), with the conformance report run
+v0.2.1 was released on 2026-12-17 (previous releases: v0.2.0 on 2026-12-17, v0.1.1 on 2026-12-16, v0.1.0 on 2026-10-24): the core packages, UBL 2.1, Peppol Access Point delivery, and both the Medusa v2 and Vendure v3 plugins are on npm as `@normwerk/*`
+([GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.1), with the conformance report run
 against the tag). The documentation of the released version is published at
 [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
 
-**Using `@normwerk/einvoice-medusa` in a Medusa v2 project or `@normwerk/einvoice-vendure` in a Vendure v3
-project?** Start at [`docs/quickstart-medusa.md`](quickstart-medusa.md) or
+**Using the core SDK directly, or integrating `@normwerk/einvoice-medusa` / `@normwerk/einvoice-vendure`?** Start at [`docs/quickstart-standalone.md`](quickstart-standalone.md), [`docs/quickstart-medusa.md`](quickstart-medusa.md), or
 [`docs/quickstart-vendure.md`](quickstart-vendure.md) instead of reading this whole index — everything below
 is for people working on this repo itself. To see what the Medusa plugin would do with your own past orders
 before you turn it on: [`docs/dry-run.md`](dry-run.md).
@@ -25,7 +24,7 @@ Generated EN 16931 types, code lists, and JSON Schema (`AGENTS.md` §6, ADR-002)
 pnpm codegen:model
 ```
 
-Coverage note: the model has 124 BT/BG terms — every term with its own explicit business rule in the base
+Coverage note: the model has 128 BT/BG terms — every term with its own explicit business rule in the base
 EN 16931 CII Schematron, the ones the XRechnung rules require, and the first two address lines of each
 address — enough to model every scenario in `docs/tax-semantics.md`, not yet the full ~155/35 BT/BG set (a
 third address line and several optional groups are missing). See the coverage note at the top of
@@ -96,6 +95,7 @@ Cross-referenced with [`docs/tax-semantics.md`](tax-semantics.md).
   - [`docs/features/einvoice-medusa.md`](features/einvoice-medusa.md) — File Module storage, the admin
     "E-Invoices" widget, the Store API download endpoint, an invoice per fulfillment, optional Peppol
     delivery (`@normwerk/einvoice-delivery-peppol`), and the events and order link a shop's own code builds on.
+- [`docs/quickstart-standalone.md`](quickstart-standalone.md) — use `@normwerk/einvoice-commerce`, `@normwerk/einvoice-cii`, `@normwerk/einvoice-ubl`, and `@normwerk/einvoice-pdfa` directly in TypeScript without Medusa or Vendure.
 - [`docs/quickstart-medusa.md`](quickstart-medusa.md) — install and configure `einvoice-medusa` in a real
   Medusa v2 project, verified end to end.
 - [`docs/quickstart-vendure.md`](quickstart-vendure.md) — install and configure `einvoice-vendure` in a real

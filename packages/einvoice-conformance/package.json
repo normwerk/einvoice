@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-conformance",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Dev tooling: runs official validators (KoSIT, phive, Mustang, veraPDF) against fixtures in Docker. Never a runtime dependency of anything shipped.",
   "type": "module",
   "license": "MIT",

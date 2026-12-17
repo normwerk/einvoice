@@ -47,6 +47,7 @@ import type {
   "resolution-mode": "import",
 };
 import { PluginError } from "../errors.js";
+import type { MedusaSellerOptions } from "../modules/einvoice/service.js";
 import type { MedusaFulfillment, ShipmentLine } from "./shipment.js";
 
 export const ORDER_QUERY_FIELDS = [
@@ -250,7 +251,7 @@ export class MissingBuyerCountryError extends PluginError {
 }
 
 export interface MapOrderOptions {
-  readonly seller: CommerceParty;
+  readonly seller: MedusaSellerOptions;
   readonly kind: "invoice" | "credit-note";
   readonly issueDate: IsoDate;
   /** BT-25/26 — required by `buildInvoice` when `kind === "credit-note"` (T-064); the caller (the
@@ -371,10 +372,13 @@ function unitPrice(item: MedusaOrderLineItem): { netPrice?: string; priceInclVat
   return item.is_tax_inclusive ? { priceInclVat: price } : { netPrice: price };
 }
 
-/** P-48: the time zone an invoice date is read in, per seller country. v0.1 covers German sellers only
- * (`decideVatCategory` refuses any other); a seller country missing here falls back to UTC, and that
- * invoice is refused downstream anyway. */
-const SELLER_TIME_ZONES: Readonly<Partial<Record<CountryCode, string>>> = { DE: "Europe/Berlin" };
+/** P-48 / T-220: the time zone an invoice date is read in, per seller country. */
+const SELLER_TIME_ZONES: Readonly<Partial<Record<CountryCode, string>>> = {
+  DE: "Europe/Berlin",
+  NO: "Europe/Oslo",
+  DK: "Europe/Copenhagen",
+  SE: "Europe/Stockholm",
+};
 
 /**
  * P-48: the calendar date of `instant` where the seller is — the invoice date (BT-2) a German seller would
@@ -692,6 +696,9 @@ export function mapOrderToCommerceInvoiceInput(
   const includesShipping = shipment?.includesShipping ?? true;
   const documentItems = covered === undefined ? order.items : covered.map(({ item }) => item);
 
+  const { vatArea, ...sellerParty } = options.seller;
+  const seller: CommerceParty = sellerParty;
+
   return {
     schemaVersion: 1,
     document: {
@@ -700,7 +707,7 @@ export function mapOrderToCommerceInvoiceInput(
       currency: order.currency_code.toUpperCase() as CurrencyCode,
       correctedInvoice: options.correctedInvoice,
     },
-    seller: options.seller,
+    seller,
     buyer: {
       name: resolveBuyerName(order, buyerAddress),
       countryCode: buyerCountry,
@@ -732,6 +739,9 @@ export function mapOrderToCommerceInvoiceInput(
     },
     taxContext: {
       sellerCountry: options.seller.countryCode,
+      ...(vatArea === undefined
+        ? {}
+        : { sellerJurisdiction: { country: options.seller.countryCode, vatArea } }),
       // assertValidOptions (service.ts) already refuses a module config without a non-empty
       // seller.vatIdentifier — this is not a fresh, unvalidated assumption.
       sellerVatId: options.seller.vatIdentifier as string,

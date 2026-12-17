@@ -12,7 +12,7 @@ import {
   testConfig,
 } from "@vendure/testing";
 import gql from "graphql-tag";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -656,6 +656,13 @@ describe("@normwerk/einvoice-vendure real Vendure 3.8.3 E2E", () => {
     const pdfBuf = Buffer.from(await adminPdfRes.arrayBuffer());
     expect(pdfBuf.subarray(0, 4).toString("ascii")).toBe("%PDF");
 
+    const xmlOutDir = process.env["EINVOICE_VENDURE_E2E_XML_OUT"];
+    if (xmlOutDir) {
+      mkdirSync(xmlOutDir, { recursive: true });
+      writeFileSync(path.join(xmlOutDir, "RE-2026-0001.xml"), xmlText, "utf8");
+      writeFileSync(path.join(xmlOutDir, "RE-2026-0001.pdf"), pdfBuf);
+    }
+
     // 7. Issue partial refund and settle -> generates Credit Note (381)
     const firstPayment = paidOrder.payments[0];
     if (!firstPayment) {
@@ -697,6 +704,12 @@ describe("@normwerk/einvoice-vendure real Vendure 3.8.3 E2E", () => {
     const cnXml = await cnXmlRes.text();
     expect(cnXml).toContain("<ram:TypeCode>381</ram:TypeCode>");
     expect(cnXml).toContain("GS-2026-0001");
+
+    const xmlOutDirCn = process.env["EINVOICE_VENDURE_E2E_XML_OUT"];
+    if (xmlOutDirCn) {
+      mkdirSync(xmlOutDirCn, { recursive: true });
+      writeFileSync(path.join(xmlOutDirCn, "GS-2026-0001.xml"), cnXml, "utf8");
+    }
 
     // 8. Run EinvoiceDryRunService via GraphQL and verify zero extra files/docs created
     const filesBeforeDryRun = listFilesRecursive(storageDir).sort();

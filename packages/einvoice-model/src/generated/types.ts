@@ -40,6 +40,8 @@ export interface Invoice {
   readonly specificationIdentifier: string;
   /** BT-10 Buyer reference (name not independently quoted in our extraction — see terms.mjs) */
   readonly buyerReference?: string | undefined;
+  /** BT-13 Purchase order reference (name not independently quoted in our extraction — see terms.mjs) */
+  readonly orderReference?: string | undefined;
   /** BG-3 Preceding Invoice reference */
   readonly precedingInvoiceReferences?: readonly PrecedingInvoiceReference[] | undefined;
   /** BG-4 Seller */
@@ -82,6 +84,8 @@ export interface BuyerParty {
   readonly name: string;
   /** BT-47 Buyer legal registration identifier */
   readonly legalRegistrationIdentifier?: string | undefined;
+  /** BT-47-1 Buyer legal registration identifier identification scheme identifier (name not independently quoted in our extraction — see terms.mjs) */
+  readonly legalRegistrationIdentifierScheme?: string | undefined;
   /** BT-48 Buyer VAT identifier */
   readonly vatIdentifier?: string | undefined;
   /** BT-55 Buyer country code */

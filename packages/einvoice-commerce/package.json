@@ -1,6 +1,6 @@
 {
   "name": "@normwerk/einvoice-commerce",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Order/refund to EN 16931 tax semantics for sellers in Germany, Norway, Denmark and Sweden. Buyers in Germany (B2B, B2C, public sector), the EU/EEA except Italy and Poland, Switzerland and the UK. Platform-agnostic: no Medusa or Vendure types.",
   "type": "module",
   "license": "MIT",

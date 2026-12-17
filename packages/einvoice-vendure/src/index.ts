@@ -40,7 +40,16 @@ export {
   type DryRunAssessmentOutcome,
   type DryRunInput,
   type VendureDryRunReport,
+  type VendureDryRunResult,
 } from "./dry-run.service.js";
+export {
+  exportVendureDryRun,
+  installedVendureDryRunVersions,
+  toConformanceDryRunReport,
+  xmlFileName,
+  type ExportVendureDryRunOptions,
+  type InstalledVendureDryRunVersions,
+} from "./dry-run-export.js";
 export { EinvoiceSubscriber } from "./einvoice.subscriber.js";
 export {
   EINVOICE_EVENTS,

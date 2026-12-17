@@ -314,8 +314,9 @@ export async function planInvoiceForFulfillment(
       shipment,
     });
 
-    // P-54: only a declared Leitweg-ID routes to XRechnung — never BT-10's free text, which is always filled.
+    // P-54 / T-220: only a declared Leitweg-ID routes to XRechnung — never BT-10's free text.
     const profile = commerce.selectProfile({
+      sellerCountry: input.seller.countryCode,
       buyerCountry: input.buyer.countryCode,
       leitwegId: input.references?.leitwegId,
       preferredProfile: einvoiceService.options.defaultProfile,

@@ -68,7 +68,7 @@ describe("EinvoiceModuleService", () => {
     ).toThrow(InvalidEinvoiceModuleOptionsError);
   });
 
-  it("rejects a seller outside Germany at startup — the VAT rules it applies are German law (T-077)", () => {
+  it("rejects a seller outside supported countries at startup (T-077, T-220)", () => {
     expect(
       () =>
         new EinvoiceModuleService(FAKE_CONTAINER, {
@@ -79,18 +79,81 @@ describe("EinvoiceModuleService", () => {
       expect.objectContaining({
         code: "UNSUPPORTED_SELLER_COUNTRY",
         message: expect.stringMatching(
-          /seller country "AT" is not supported .*\(supported: DE\).*errors#unsupported-seller-country.*Want AT sooner\? https:\/\/github\.com\/normwerk\/einvoice\/issues\/new\?template=country\.yml&title=Support\+for\+seller\+country\+AT&seller=AT&/,
+          /seller country "AT" is not supported .*\(supported: DE, NO, DK, SE\).*errors#unsupported-seller-country.*Want AT sooner\? https:\/\/github\.com\/normwerk\/einvoice\/issues\/new\?template=country\.yml&title=Support\+for\+seller\+country\+AT&seller=AT&/,
         ),
       }),
     );
   });
 
-  it("only enables seller countries that are supported by the core (T-077)", async () => {
+  it("only enables seller countries that are supported by the core (T-077, T-220)", async () => {
     const commerce = await import("@normwerk/einvoice-commerce");
-    expect(SUPPORTED_SELLER_COUNTRIES).toEqual(["DE"]);
-    for (const country of SUPPORTED_SELLER_COUNTRIES) {
-      expect(commerce.SUPPORTED_SELLER_COUNTRIES).toContain(country);
+    expect(SUPPORTED_SELLER_COUNTRIES).toEqual(commerce.SUPPORTED_SELLER_COUNTRIES);
+  });
+
+  it("accepts NO, DK, and SE sellers with optional taxRegistrationIdentifier, legalRegistrationIdentifierScheme, additionalLegalInformation, and vatArea (T-220)", () => {
+    const nordicOptions = [
+      {
+        seller: {
+          name: "Eksempel AS",
+          countryCode: "NO" as const,
+          addressLine1: "Storgata 1",
+          city: "Oslo",
+          postCode: "0150",
+          vatIdentifier: "NO987654325MVA",
+          legalRegistrationIdentifier: "987654325",
+          legalRegistrationIdentifierScheme: "0192",
+          additionalLegalInformation: "Foretaksregisteret",
+          electronicAddress: "987654325",
+          electronicAddressScheme: "0192" as const,
+          vatArea: "non-EU" as const,
+        },
+        payment: VALID_PAYMENT,
+      },
+      {
+        seller: {
+          name: "Eksempel ApS",
+          countryCode: "DK" as const,
+          addressLine1: "Strøget 1",
+          city: "København K",
+          postCode: "1050",
+          vatIdentifier: "DK12345674",
+          legalRegistrationIdentifier: "12345674",
+          legalRegistrationIdentifierScheme: "0184",
+          electronicAddress: "12345674",
+          electronicAddressScheme: "0184" as const,
+          vatArea: "EU" as const,
+        },
+        payment: VALID_PAYMENT,
+      },
+      {
+        seller: {
+          name: "Exempel AB",
+          countryCode: "SE" as const,
+          addressLine1: "Kungsgatan 1",
+          city: "Stockholm",
+          postCode: "11143",
+          vatIdentifier: "SE556000000101",
+          taxRegistrationIdentifier: "Godkänd för F-skatt",
+          legalRegistrationIdentifier: "5560000001",
+          legalRegistrationIdentifierScheme: "0007",
+          electronicAddress: "5560000001",
+          electronicAddressScheme: "0007" as const,
+          vatArea: "EU" as const,
+        },
+        payment: VALID_PAYMENT,
+      },
+    ];
+    for (const opts of nordicOptions) {
+      const service = new EinvoiceModuleService(FAKE_CONTAINER, opts);
+      expect(service.options.seller.countryCode).toBe(opts.seller.countryCode);
     }
+    expect(
+      () =>
+        new EinvoiceModuleService(FAKE_CONTAINER, {
+          seller: { ...VALID_SELLER, vatArea: "OTHER" as never },
+          payment: VALID_PAYMENT,
+        }),
+    ).toThrow(/vatArea/);
   });
 
   it("rejects a seller without contact at startup — BR-DE-2 would otherwise refuse every order (P-55)", () => {

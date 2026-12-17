@@ -2,7 +2,7 @@
 
 MIT-licensed TypeScript core for structured e-invoices ([EN 16931](https://en.wikipedia.org/wiki/CEN/TC_434)), with thin adapters for [Medusa](https://medusajs.com/) v2 and [Vendure](https://www.vendure.io/) v3: issues XRechnung 3.0, ZUGFeRD / Factur-X, and Peppol BIS Billing 3.0 invoices when an order is fulfilled, and credit notes when it is refunded or cancelled, with optional Peppol Access Point delivery.
 
-**Status: v0.2.0, released 2026-12-17.** Everything under [What it covers](#what-it-covers) is on npm as `@normwerk/*`, each package with npm provenance; the conformance report for the release is attached to the [GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.0). See [`docs/README.md`](docs/README.md) for the documentation index; the documentation of the released version is published at [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
+**Status: v0.2.1, released 2026-12-17.** Everything under [What it covers](#what-it-covers) is on npm as `@normwerk/*`, each package with npm provenance; the conformance report for the release is attached to the [GitHub release](https://github.com/normwerk/einvoice/releases/tag/v0.2.1). See [`docs/README.md`](docs/README.md) for the documentation index; the documentation of the released version is published at [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
 
 ## Contents
 
@@ -22,7 +22,7 @@ MIT-licensed TypeScript core for structured e-invoices ([EN 16931](https://en.wi
 
 ### Who it serves
 
-`@normwerk/einvoice-commerce` and `@normwerk/einvoice-vendure` support sellers in **Germany, Norway, Denmark and Sweden** (the Medusa plugin currently accepts German sellers only). What each buyer receives — the full list, with the territories refused, is
+`@normwerk/einvoice-commerce`, `@normwerk/einvoice-medusa` and `@normwerk/einvoice-vendure` support sellers in **Germany, Norway, Denmark and Sweden**. What each buyer receives — the full list, with the territories refused, is
 [`docs/supported-countries.md`](docs/supported-countries.md):
 
 <!-- supported-countries:start -->
@@ -80,7 +80,7 @@ as synthetic orders through the adapter and official validators (see
 
 Where a correct invoice cannot be derived, the plugin refuses and names the reason instead of guessing:
 
-- a seller outside Germany, Norway, Denmark or Sweden (or outside Germany in the Medusa plugin), or a Medusa release it has not been shown to work on — the plugin does not start;
+- a seller outside Germany, Norway, Denmark or Sweden, or a Medusa release it has not been shown to work on — the plugin does not start;
 - a buyer in Italy or Poland (their national clearance platforms accept no EN 16931 document), or outside
   the EU/EEA, Switzerland and the UK;
 - goods to a business in another EU member state whose VAT-ID has not been verified;
@@ -180,7 +180,15 @@ For a **Vendure v3** store (`@vendure/core@^3.8.3`, Node `>=22`):
 npm install @normwerk/einvoice-vendure @normwerk/einvoice-model @normwerk/einvoice-commerce @normwerk/einvoice-cii @normwerk/einvoice-ubl @normwerk/einvoice-pdfa @normwerk/einvoice-delivery-peppol
 ```
 
-See the [Vendure quickstart](docs/quickstart-vendure.md) for plugin registration, TypeORM migrations, dashboard integration, and optional Peppol delivery.
+See the [Vendure quickstart](docs/quickstart-vendure.md) for plugin registration, TypeORM migrations, dashboard integration, CLI dry-run export, and optional Peppol delivery.
+
+For a **standalone TypeScript / Node.js application** without Medusa or Vendure (core packages bundle cleanly for browsers/edge runtimes as well):
+
+```bash
+npm install @normwerk/einvoice-commerce @normwerk/einvoice-model @normwerk/einvoice-xml @normwerk/einvoice-cii @normwerk/einvoice-ubl @normwerk/einvoice-pdfa
+```
+
+See the [standalone TypeScript SDK quickstart](docs/quickstart-standalone.md) for copy-pasteable XRechnung CII, ZUGFeRD PDF/A-3b, and Peppol BIS Billing 3.0 UBL examples.
 
 ## Country roadmap
 

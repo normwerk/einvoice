@@ -1,14 +1,14 @@
 # `@normwerk/einvoice-medusa`
 
-A thin Medusa v2 plugin for German e-invoicing (XRechnung 3.0 / ZUGFeRD, EN 16931): subscribes to
+A thin Medusa v2 plugin for EN 16931 e-invoicing (XRechnung 3.0, ZUGFeRD / Factur-X, and Peppol BIS Billing 3.0): subscribes to
 `order.fulfillment_created`, `order.fulfillment_canceled`, `payment.refunded` and `order.canceled` — an invoice
 per fulfillment, a credit note per refund or cancellation — maps the order to
 [`@normwerk/einvoice-commerce`](https://www.npmjs.com/package/@normwerk/einvoice-commerce)'s invoice model,
 and stores the result — idempotently, with no duplicate documents on event redelivery. No tax logic and no
-XML live in this package; that's `@normwerk/einvoice-commerce`/`@normwerk/einvoice-cii`'s job, kept
+XML live in this package; that's `@normwerk/einvoice-commerce`, `@normwerk/einvoice-cii`, and `@normwerk/einvoice-ubl`'s job, kept
 platform-agnostic.
 
-The seller is in Germany. What each buyer receives — the full list, with the territories refused, is in
+The seller is established in Germany, Norway, Denmark, or Sweden. What each buyer receives — the full list, with the territories refused, is in
 [`docs/supported-countries.md`](https://github.com/normwerk/einvoice/blob/main/docs/supported-countries.md):
 
 <!-- supported-countries:start -->
@@ -64,7 +64,7 @@ it.
 | 2.12.6         | 41/41            | yes       |                                                                                                                                                                                                                                         |
 | below 2.12     | —                | no        | Not run: the test store does not start on these releases yet                                                                                                                                                                            |
 
-Invoices and credit notes are issued for a seller in Germany only; the plugin refuses to start with any
+Invoices and credit notes are issued for a seller established in Germany, Norway, Denmark, or Sweden; the plugin refuses to start with any
 other seller country. Buyers can be in Germany (businesses, consumers, public-sector buyers), elsewhere in
 the EU/EEA except Italy and Poland (their clearance platforms take no EN 16931 document), Switzerland or
 the UK.

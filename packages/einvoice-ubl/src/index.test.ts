@@ -114,9 +114,15 @@ describe("serializeUbl", () => {
       buyer: {
         ...base.buyer,
         legalRegistrationIdentifier: "FR-RCS-123",
+        legalRegistrationIdentifierScheme: "0002",
       },
+      orderReference: "PO-2026-001",
     };
     const { xml } = serializeUbl(invoice, { profile: "xrechnung-3.0-ubl" });
+    expect(xml).toContain("<cac:OrderReference><cbc:ID>PO-2026-001</cbc:ID></cac:OrderReference>");
+    expect(xml.indexOf("<cac:OrderReference>")).toBeLessThan(
+      xml.indexOf("<cac:AccountingSupplierParty>"),
+    );
     expect(xml).toContain(
       "<cac:PartyIdentification><cbc:ID>SELLER-01</cbc:ID></cac:PartyIdentification>",
     );
@@ -126,6 +132,8 @@ describe("serializeUbl", () => {
     expect(xml).toContain(
       '<cac:PartyLegalEntity><cbc:RegistrationName>Muster Handels AG</cbc:RegistrationName><cbc:CompanyID schemeID="0002">HRB 99999</cbc:CompanyID><cbc:CompanyLegalForm>Foretaksregisteret</cbc:CompanyLegalForm></cac:PartyLegalEntity>',
     );
+    expect(xml).toContain("<cac:AccountingCustomerParty><cac:Party>");
+    expect(xml).toContain('<cbc:CompanyID schemeID="0002">FR-RCS-123</cbc:CompanyID>');
     expect(xml).toContain("<cac:TaxRepresentativeParty><cac:PartyName><cbc:Name>");
   });
 
@@ -229,7 +237,7 @@ describe("serializeUbl", () => {
     );
   });
 
-  it("enforces profile-specific buyerReference requirement for peppol-bis-3.0 and xrechnung-3.0-ubl", () => {
+  it("enforces profile-specific buyerReference / orderReference requirement for peppol-bis-3.0 and xrechnung-3.0-ubl", () => {
     const base = loadFixture("de-b2b-standard");
     const noRef: Invoice = { ...base, buyerReference: undefined };
 
@@ -241,6 +249,17 @@ describe("serializeUbl", () => {
         code: "INVALID_UBL_PROFILE_REQUIREMENT",
         rule: "PEPPOL-EN16931-R003",
       }),
+    );
+
+    const withOrderRefOnly: Invoice = { ...noRef, orderReference: "PO-2026-42" };
+    const peppolWithOrderRef = serializeUbl(withOrderRefOnly, { profile: "peppol-bis-3.0" });
+    expect(peppolWithOrderRef.xml).toContain(
+      "<cac:OrderReference><cbc:ID>PO-2026-42</cbc:ID></cac:OrderReference>",
+    );
+    expect(peppolWithOrderRef.xml).not.toContain("BuyerReference");
+
+    expect(() => serializeUbl(withOrderRefOnly, { profile: "xrechnung-3.0-ubl" })).toThrow(
+      expect.objectContaining({ code: "INVALID_UBL_PROFILE_REQUIREMENT", rule: "BR-DE-15" }),
     );
 
     expect(() => serializeUbl(noRef, { profile: "xrechnung-3.0-ubl" })).toThrow(

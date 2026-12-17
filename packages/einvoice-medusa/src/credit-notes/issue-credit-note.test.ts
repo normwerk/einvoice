@@ -176,6 +176,9 @@ describe("planCreditNote (T-211)", () => {
       expect.objectContaining({ document: expect.objectContaining({ number: "UNALLOCATED" }) }),
       {},
     );
+    expect(mocks.selectProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ sellerCountry: "DE", buyerCountry: "DE" }),
+    );
     expect(plan).toMatchObject({ check: mocks.buildInvoice.mock.results[0]?.value });
     expect(basePdf).not.toHaveBeenCalled();
     expect(mocks.serializeCii).not.toHaveBeenCalled();

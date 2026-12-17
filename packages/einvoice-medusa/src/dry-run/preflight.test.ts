@@ -9,14 +9,16 @@ function makeContainer({
   applied = pluginMigrations(),
   config = {},
   vatIdVerifier,
+  sellerCountry = "DE",
 }: {
   readonly taxRegions?: readonly unknown[];
   readonly applied?: readonly string[];
   readonly config?: unknown;
   readonly vatIdVerifier?: unknown;
+  readonly sellerCountry?: string;
 }): MedusaContainer {
   const registry = new Map<unknown, unknown>([
-    [EINVOICE_MODULE, { options: { seller: { countryCode: "DE" }, vatIdVerifier } }],
+    [EINVOICE_MODULE, { options: { seller: { countryCode: sellerCountry }, vatIdVerifier } }],
     [ContainerRegistrationKeys.QUERY, { graph: vi.fn(async () => ({ data: taxRegions })) }],
     [
       ContainerRegistrationKeys.PG_CONNECTION,
@@ -58,6 +60,27 @@ describe("checkPreflight (T-214)", () => {
     expect(warned.find(({ check }) => check === "tax-rates")).toMatchObject({
       status: "pass",
       withoutVat: ["AT"],
+    });
+  });
+
+  it("checks tax-rates against a Nordic seller's country (NO, DK, SE)", async () => {
+    const norway = { country_code: "no", province_code: null, tax_rates: [{ rate: 25 }] };
+    const pass = await checkPreflight(makeContainer({ taxRegions: [norway], sellerCountry: "NO" }));
+    expect(pass.find(({ check }) => check === "tax-rates")).toEqual({
+      check: "tax-rates",
+      status: "pass",
+      sellerCountry: "NO",
+      withoutVat: [],
+    });
+
+    const fail = await checkPreflight(
+      makeContainer({ taxRegions: [GERMANY], sellerCountry: "SE" }),
+    );
+    expect(fail.find(({ check }) => check === "tax-rates")).toEqual({
+      check: "tax-rates",
+      status: "fail",
+      sellerCountry: "SE",
+      withoutVat: ["SE"],
     });
   });
 

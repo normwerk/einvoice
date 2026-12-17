@@ -265,6 +265,7 @@ export async function planCreditNote(
     });
 
     const profile = commerce.selectProfile({
+      sellerCountry: input.seller.countryCode,
       buyerCountry: input.buyer.countryCode,
       leitwegId: input.references?.leitwegId,
       preferredProfile: einvoiceService.options.defaultProfile,

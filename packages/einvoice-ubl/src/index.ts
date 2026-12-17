@@ -70,10 +70,14 @@ export class InvalidUblProfileRequirementError extends EinvoiceError<UblErrorCod
 }
 
 function validateProfileRequirements(invoice: Invoice, profile: UblProfile): void {
-  if (profile === "peppol-bis-3.0" && !invoice.buyerReference?.trim()) {
+  if (
+    profile === "peppol-bis-3.0" &&
+    !invoice.buyerReference?.trim() &&
+    !invoice.orderReference?.trim()
+  ) {
     throw new InvalidUblProfileRequirementError(
       "PEPPOL-EN16931-R003",
-      "buyerReference (BT-10) is required for profile peppol-bis-3.0 when no order reference is present.",
+      "Either buyerReference (BT-10) or orderReference (BT-13) is required for profile peppol-bis-3.0.",
     );
   }
   if (profile === "xrechnung-3.0-ubl" && !invoice.buyerReference?.trim()) {

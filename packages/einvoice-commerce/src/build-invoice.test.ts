@@ -1151,17 +1151,26 @@ describe("buildInvoice — input validation", () => {
     expect(small.warnings.map((w) => w.code)).not.toContain("buyer-street-missing");
   });
 
-  it("surfaces unmapped-field warnings rather than silently dropping them", () => {
+  it("surfaces unmapped-field warnings rather than silently dropping them, while mapping orderReference (BT-13)", () => {
     const input = domesticInput({
       payment: { means: "58", terms: "Net 30" },
-      references: { orderReference: "PO-1", contractReference: "CT-1" },
+      references: { buyerReference: "REF-1", orderReference: "PO-1", contractReference: "CT-1" },
       customs: { incoterm: "DAP" },
     });
     const result = buildInvoice(input);
+    expect(result.invoice.orderReference).toBe("PO-1");
     const codes = result.warnings.map((w) => w.code);
     expect(codes).toContain("payment-terms-not-mapped");
     expect(codes).toContain("order-contract-reference-not-mapped");
     expect(codes).toContain("customs-not-mapped");
+
+    const orderRefOnly = buildInvoice(
+      domesticInput({ references: { buyerReference: "REF-1", orderReference: "PO-2" } }),
+    );
+    expect(orderRefOnly.invoice.orderReference).toBe("PO-2");
+    expect(orderRefOnly.warnings.map((w) => w.code)).not.toContain(
+      "order-contract-reference-not-mapped",
+    );
   });
 });
 
@@ -1476,6 +1485,23 @@ describe("buildInvoice — Nordics & Peppol BIS (T-067/T-068)", () => {
       },
     };
     expect(buildInvoice(base).invoice.seller.legalRegistrationIdentifierScheme).toBe("0184");
+    const withBuyerCvr = buildInvoice({
+      ...base,
+      buyer: { ...base.buyer, legalRegistrationIdentifier: "10000009" },
+      references: { orderReference: "PO-DK-99" },
+    });
+    expect(withBuyerCvr.invoice.buyer.legalRegistrationIdentifierScheme).toBe("0184");
+    expect(withBuyerCvr.invoice.orderReference).toBe("PO-DK-99");
+    expect(
+      buildInvoice({
+        ...base,
+        buyer: {
+          ...base.buyer,
+          legalRegistrationIdentifier: "10000009",
+          legalRegistrationIdentifierScheme: "0002",
+        },
+      }).invoice.buyer.legalRegistrationIdentifierScheme,
+    ).toBe("0002");
     expect(() =>
       buildInvoice({ ...base, seller: { ...DK_SELLER, legalRegistrationIdentifier: undefined } }),
     ).toThrow(MissingSellerLegalRegistrationError);
