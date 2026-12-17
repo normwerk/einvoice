@@ -10,10 +10,11 @@ v0.1.1 was released on 2026-12-16 (initial release v0.1.0 on 2026-10-24): the Me
 against the tag). The documentation of the released version is published at
 [normwerk.dev/einvoice/docs](https://normwerk.dev/einvoice/docs/).
 
-**Using `@normwerk/einvoice-medusa` in a Medusa v2 project?** Start at
-[`docs/quickstart-medusa.md`](quickstart-medusa.md) instead of reading this whole index — everything below
-is for people working on this repo itself. To see what the plugin would do with your own past orders before
-you turn it on: [`docs/dry-run.md`](dry-run.md).
+**Using `@normwerk/einvoice-medusa` in a Medusa v2 project or `@normwerk/einvoice-vendure` in a Vendure v3
+project?** Start at [`docs/quickstart-medusa.md`](quickstart-medusa.md) or
+[`docs/quickstart-vendure.md`](quickstart-vendure.md) instead of reading this whole index — everything below
+is for people working on this repo itself. To see what the Medusa plugin would do with your own past orders
+before you turn it on: [`docs/dry-run.md`](dry-run.md).
 
 ## `einvoice-model`
 
@@ -90,10 +91,12 @@ Cross-referenced with [`docs/tax-semantics.md`](tax-semantics.md).
 - [`docs/manual-testing.md`](manual-testing.md) — scenarios that cannot be automated.
 - [`docs/e2e.md`](e2e.md) — `pnpm e2e`: a real Medusa v2 store, installed from a disposable registry, run
   through a real order and checked against the real conformance validators.
-- [`docs/adr/`](adr/README.md) — architecture decision records (ADR-001…007).
+- [`docs/adr/`](adr/README.md) — architecture decision records (ADR-001…008).
 - `docs/features/<feature>.md` — per-feature docs, added as features ship.
   - [`docs/features/einvoice-medusa.md`](features/einvoice-medusa.md) — File Module storage, the admin
     "E-Invoices" widget, the Store API download endpoint, an invoice per fulfillment, optional Peppol
     delivery (`@normwerk/einvoice-delivery-peppol`), and the events and order link a shop's own code builds on.
 - [`docs/quickstart-medusa.md`](quickstart-medusa.md) — install and configure `einvoice-medusa` in a real
   Medusa v2 project, verified end to end.
+- [`docs/quickstart-vendure.md`](quickstart-vendure.md) — install and configure `einvoice-vendure` in a real
+  Vendure v3 project, verified end to end.

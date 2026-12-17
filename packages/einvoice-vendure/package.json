@@ -1,0 +1,106 @@
+{
+  "name": "@normwerk/einvoice-vendure",
+  "version": "0.1.0",
+  "description": "EN 16931 e-invoicing for Vendure v3 (XRechnung 3.0, ZUGFeRD / Factur-X, Peppol BIS Billing 3.0), issued on fulfillment and credited on refund.",
+  "author": "normwerk",
+  "license": "MIT",
+  "homepage": "https://normwerk.dev",
+  "bugs": "https://github.com/normwerk/einvoice/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/normwerk/einvoice.git",
+    "directory": "packages/einvoice-vendure"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./events": {
+      "types": "./dist/events.d.ts",
+      "default": "./dist/events.js"
+    },
+    "./dashboard": {
+      "types": "./dist/dashboard/index.d.ts",
+      "default": "./dist/dashboard/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.js",
+    "!dist/**/*.test.js.map",
+    "!dist/**/*.test.d.ts",
+    "!dist/**/*.test.d.ts.map",
+    "!dist/**/__tests__/**"
+  ],
+  "keywords": [
+    "vendure",
+    "vendure-plugin",
+    "e-invoicing",
+    "xrechnung",
+    "en16931",
+    "zugferd",
+    "factur-x",
+    "peppol"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.dashboard.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.dashboard.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.mts",
+    "coverage": "vitest run --coverage",
+    "prepack": "node ../../tools/publish/strip-test-output.mjs dist"
+  },
+  "dependencies": {
+    "@normwerk/einvoice-cii": "workspace:*",
+    "@normwerk/einvoice-commerce": "workspace:*",
+    "@normwerk/einvoice-delivery-peppol": "workspace:*",
+    "@normwerk/einvoice-model": "workspace:*",
+    "@normwerk/einvoice-pdfa": "workspace:*",
+    "@normwerk/einvoice-ubl": "workspace:*"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/graphql": "~14.0.0",
+    "@normwerk/einvoice-conformance": "workspace:*",
+    "@types/express": "^5.0.1",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.0.4",
+    "@vendure/common": "3.8.3",
+    "@vendure/core": "3.8.3",
+    "@vendure/dashboard": "3.8.3",
+    "@vendure/testing": "3.8.3",
+    "graphql": "^16.14.2",
+    "graphql-tag": "^2.12.6",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "rxjs": "^7.8.1",
+    "sql.js": "1.14.2",
+    "typeorm": "^0.3.21"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^12.0.0",
+    "@nestjs/graphql": "^14.0.0",
+    "@vendure/common": "^3.8.3",
+    "@vendure/core": "^3.8.3",
+    "@vendure/dashboard": "^3.8.3",
+    "graphql": "^16.0.0",
+    "graphql-tag": "^2.12.0",
+    "typeorm": "^0.3.21"
+  },
+  "peerDependenciesMeta": {
+    "@vendure/dashboard": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

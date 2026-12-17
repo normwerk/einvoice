@@ -63,6 +63,11 @@ export const DEV_ALLOWED_LICENSES = new Set([
   "CC0-1.0",
   "CC-BY-4.0",
   "MPL-2.0",
+  // Public-domain-equivalent license used by `isbot` (transitive devDependency of `@vendure/dashboard`).
+  "Unlicense",
+  // SIL Open Font License 1.1 used by `@fontsource-variable/{inter,public-sans,geist-mono}` fonts pulled
+  // in dev-only by `@vendure/dashboard`; never shipped in published tarballs.
+  "OFL-1.1",
 ]);
 
 /**
@@ -136,6 +141,26 @@ export const ACKNOWLEDGED_PROPRIETARY_DEV_DEPENDENCIES = new Set([
   "@medusajs/audit",
 ]);
 
+/**
+ * Host platform packages (dev-tier only) whose upstream distribution is dual-licensed copyleft / commercial
+ * rather than permissive, acknowledged explicitly by package name rather than widening `DEV_ALLOWED_LICENSES`
+ * to allow arbitrary copyleft packages. Never consulted for the runtime closure.
+ *
+ * - `@vendure/core`, `@vendure/common`, `@vendure/testing`, `@vendure/dashboard`, `@vendure-io/ui`,
+ *   `@vendure-io/design-tokens`: Vendure 3.x is dual-licensed `GPL-3.0-or-later` / Vendure Commercial License
+ *   (VCL). `@normwerk/einvoice-vendure` keeps `@vendure/*` strictly in `peerDependencies` and
+ *   `devDependencies` (never in runtime `dependencies` and never redistributed in published tarballs), while
+ *   `@normwerk/einvoice-vendure` itself remains MIT-licensed.
+ */
+export const ACKNOWLEDGED_HOST_PLATFORM_DEV_DEPENDENCIES = new Set([
+  "@vendure/core",
+  "@vendure/common",
+  "@vendure/testing",
+  "@vendure/dashboard",
+  "@vendure-io/ui",
+  "@vendure-io/design-tokens",
+]);
+
 export const KNOWN_DEV_LICENSE_OVERRIDES = new Map([
   ["@medusajs/admin-sdk", "MIT"],
   ["@medusajs/admin-shared", "MIT"],
@@ -151,6 +176,8 @@ export const KNOWN_DEV_LICENSE_OVERRIDES = new Map([
   ["@medusajs/link-modules", "MIT"],
   ["connect-dynamodb", "MIT"],
   ["spawndamnit", "MIT"],
+  // `cli-table@0.3.11` omits `license` in `package.json`, while its shipped `LICENSE` file is plain MIT.
+  ["cli-table", "MIT"],
 ]);
 
 /**
@@ -179,17 +206,14 @@ export function normalizeLicenseField(packageJson) {
   if (typeof raw === "string") {
     const expression = raw.trim();
     const match = /^\((.+)\)$/.exec(expression);
-    if (match === null) {
-      return { identifiers: [expression], requiresAll: false };
-    }
-    const inner = match[1] ?? "";
+    const inner = (match === null ? expression : (match[1] ?? "")).trim();
     if (inner.includes(" AND ")) {
       return { identifiers: inner.split(" AND ").map((s) => s.trim()), requiresAll: true };
     }
     if (inner.includes(" OR ")) {
       return { identifiers: inner.split(" OR ").map((s) => s.trim()), requiresAll: false };
     }
-    return { identifiers: [inner.trim()], requiresAll: false };
+    return { identifiers: [inner], requiresAll: false };
   }
   if (typeof raw === "object" && !Array.isArray(raw) && typeof raw.type === "string") {
     return { identifiers: [raw.type], requiresAll: false };

@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  ACKNOWLEDGED_HOST_PLATFORM_DEV_DEPENDENCIES,
   DEV_ALLOWED_LICENSES,
+  KNOWN_DEV_LICENSE_OVERRIDES,
   RUNTIME_ALLOWED_LICENSES,
   isLicenseAllowed,
   normalizeLicenseField,
@@ -112,4 +114,72 @@ test("DEV_ALLOWED_LICENSES permits MPL-2.0 while RUNTIME_ALLOWED_LICENSES reject
   const normalized = normalizeLicenseField({ license: "MPL-2.0" });
   assert.equal(isLicenseAllowed(normalized, DEV_ALLOWED_LICENSES), true);
   assert.equal(isLicenseAllowed(normalized, RUNTIME_ALLOWED_LICENSES), false);
+});
+
+test("normalizeLicenseField: unparenthesized AND and OR expressions", () => {
+  // victory-vendor's own license field ("MIT AND ISC") lacks outer parentheses.
+  assert.deepEqual(normalizeLicenseField({ license: "MIT AND ISC" }), {
+    identifiers: ["MIT", "ISC"],
+    requiresAll: true,
+  });
+  assert.deepEqual(normalizeLicenseField({ license: "MIT OR Apache-2.0" }), {
+    identifiers: ["MIT", "Apache-2.0"],
+    requiresAll: false,
+  });
+  assert.equal(
+    isLicenseAllowed(normalizeLicenseField({ license: "MIT AND ISC" }), DEV_ALLOWED_LICENSES),
+    true,
+  );
+  assert.equal(
+    isLicenseAllowed(
+      normalizeLicenseField({ license: "MIT AND GPL-3.0-or-later" }),
+      DEV_ALLOWED_LICENSES,
+    ),
+    false,
+  );
+});
+
+test("DEV_ALLOWED_LICENSES permits Unlicense and OFL-1.1 dev-only while keeping GPL-3.0-or-later disallowed", () => {
+  assert.equal(
+    isLicenseAllowed(normalizeLicenseField({ license: "Unlicense" }), DEV_ALLOWED_LICENSES),
+    true,
+  );
+  assert.equal(
+    isLicenseAllowed(normalizeLicenseField({ license: "OFL-1.1" }), DEV_ALLOWED_LICENSES),
+    true,
+  );
+  assert.equal(
+    isLicenseAllowed(normalizeLicenseField({ license: "Unlicense" }), RUNTIME_ALLOWED_LICENSES),
+    false,
+  );
+  assert.equal(
+    isLicenseAllowed(normalizeLicenseField({ license: "OFL-1.1" }), RUNTIME_ALLOWED_LICENSES),
+    false,
+  );
+  assert.equal(
+    isLicenseAllowed(normalizeLicenseField({ license: "GPL-3.0-or-later" }), DEV_ALLOWED_LICENSES),
+    false,
+  );
+  assert.equal(
+    isLicenseAllowed(
+      normalizeLicenseField({ license: "GPL-3.0-or-later" }),
+      RUNTIME_ALLOWED_LICENSES,
+    ),
+    false,
+  );
+});
+
+test("ACKNOWLEDGED_HOST_PLATFORM_DEV_DEPENDENCIES and cli-table MIT override are scoped to Vendure 3.x host packages", () => {
+  assert.deepEqual(
+    [...ACKNOWLEDGED_HOST_PLATFORM_DEV_DEPENDENCIES].sort(),
+    [
+      "@vendure-io/design-tokens",
+      "@vendure-io/ui",
+      "@vendure/common",
+      "@vendure/core",
+      "@vendure/dashboard",
+      "@vendure/testing",
+    ].sort(),
+  );
+  assert.equal(KNOWN_DEV_LICENSE_OVERRIDES.get("cli-table"), "MIT");
 });

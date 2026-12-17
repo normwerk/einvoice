@@ -48,5 +48,6 @@ export const PUBLISHED_PACKAGE_DIRS = [
   "einvoice-delivery-peppol",
   "einvoice-pdfa",
   "einvoice-medusa",
+  "einvoice-vendure",
   "einvoice-conformance",
 ] as const;

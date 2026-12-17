@@ -314,6 +314,15 @@ Run all of them: `pnpm test` (per-package: `pnpm --filter <package> test`).
   `RECOMMAND_API_SECRET`, `RECOMMAND_COMPANY_ID`, `RECOMMAND_RECIPIENT_PEPPOL_ID`) live sandbox E2E test
   (skipped when credentials are absent).
 
+### `einvoice-vendure` (28 unit tests, 2 real Vendure E2E tests)
+
+- `src/__tests__/storage-numbering.test.ts` — private `LocalEinvoiceStorageStrategy` isolation (no path traversal, no public URL) and transactional sequential `EinvoiceCounter` increments/rollbacks.
+- `src/__tests__/mapping.test.ts` — Vendure `Order`/`Fulfillment`/`Refund` mapping to commerce input (net/gross `pricesIncludeTax`, shipping lines, promotions, multi-rate tax lines, `RefundLine[]` credit notes).
+- `src/__tests__/plan-commit.test.ts` — read-only `planInvoiceForFulfillment` and `planCreditNoteForRefund` invariants (zero DB/storage/event/counter side effects), idempotency, refusal tracking, and `commitPlannedInvoice` / `commitPlannedCreditNote` + optional Peppol delivery.
+- `src/__tests__/api-security.test.ts` — Admin REST `/einvoice-admin/documents/:id/:artifact` rejection of non-admin sessions (`ctx.session?.apiType !== "admin"`), security headers, and Shop GraphQL customer ownership / `orderByCodeAccessStrategy` enforcement.
+- `src/__tests__/dry-run-plugin.test.ts` — `EinvoiceDryRunService` zero-write audit across orders, subscriber `EventBus` transitions, and plugin registration.
+- `src/e2e/vendure-einvoice.e2e.test.ts` (`pnpm --filter @normwerk/einvoice-vendure test:e2e`) — real `@vendure/testing` (`SqljsInitializer`) Vendure `3.8.3` E2E test covering order placement, payment settlement, fulfillment shipment -> XML + PDF private storage, Shop API ownership & guest boundaries, Admin REST session boundary, partial refund settlement -> credit note 381, and dry-run idempotency.
+
 ## Tooling tests (`node:test`, not part of any package)
 
 Run together: `node --test tools/codegen/model/*.test.mjs tools/conformance/oracle-e-invoice-eu/*.test.mjs tools/conformance/oracle-stackforge-facturx/*.test.mjs tools/conformance/roundtrip-mustang/*.test.mjs tools/license-scan/*.test.mjs tools/rates/*.test.mjs`
@@ -419,7 +428,7 @@ Spanish one 21%.
 ## CI wiring
 
 `.github/workflows/ci.yml` runs, across seven jobs: typecheck, lint, the full vitest suite with its coverage
-floors, the `node --test` tooling suite, `pnpm license-scan`, three codegen gates that must give a zero diff
+floors, `pnpm --filter @normwerk/einvoice-vendure test:e2e`, the `node --test` tooling suite, `pnpm license-scan`, three codegen gates that must give a zero diff
 on a clean tree (`einvoice-model`, `einvoice-pdfa`'s ICC profile and fonts, and the whole `pnpm codegen`,
 which includes the mapping reference and the supported-countries page), three L4-oracle-report-is-up-to-date
 checks, a Docker smoke test against a vendored KoSIT test document, and the five fixture-based conformance

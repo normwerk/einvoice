@@ -35,6 +35,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  ACKNOWLEDGED_HOST_PLATFORM_DEV_DEPENDENCIES,
   ACKNOWLEDGED_PROPRIETARY_DEV_DEPENDENCIES,
   DEV_ALLOWED_LICENSES,
   KNOWN_DEV_LICENSE_OVERRIDES,
@@ -185,7 +186,9 @@ function walkClosure(startDir, fieldName, allowedSet, tier, state) {
       license: licenseDisplay,
     });
     const acknowledged =
-      tier === "dev" && ACKNOWLEDGED_PROPRIETARY_DEV_DEPENDENCIES.has(depPackageJson.name);
+      tier === "dev" &&
+      (ACKNOWLEDGED_PROPRIETARY_DEV_DEPENDENCIES.has(depPackageJson.name) ||
+        ACKNOWLEDGED_HOST_PLATFORM_DEV_DEPENDENCIES.has(depPackageJson.name));
     if (!acknowledged && !isLicenseAllowed(normalized, allowedSet)) {
       state.violations.push({ tier, key, license: licenseDisplay });
     }
